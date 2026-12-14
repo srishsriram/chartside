@@ -1,13 +1,14 @@
-"""Patient-scoped hybrid search over note chunks.
+"""Hybrid search over note chunks (patient-scoped) and guideline chunks.
 
-Two parameterized queries, both filtered by patient_id in SQL:
-- vector: exact cosine distance over the patient's chunks (no ANN index needed)
+Two parameterized queries per search, both filtered in SQL by the search's scope
+(one patient's notes, or the guideline corpus):
+- vector: exact cosine distance over the scope's chunks (no ANN index needed)
 - full text: ts_rank_cd over the generated tsvector
 
 The full-text query ORs the question's terms, because a natural-language question
 almost never has every term in one chunk. ts_rank_cd has no IDF, so with OR a word
 like "patient" (in 43% of chunks) let boilerplate Social History chunks win every
-keyword ranking. Terms found in more than COMMON_TERM_SHARE of note chunks are
+keyword ranking. Terms found in more than COMMON_TERM_SHARE of a corpus's chunks are
 dropped from the keyword query: each note has about six chunks, so a term that
 appears in every note sits near 16.6% and carries no information.
 The two rankings are fused with reciprocal rank fusion.
@@ -16,7 +17,7 @@ The two rankings are fused with reciprocal rank fusion.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, LiteralString
 
 import psycopg
 
@@ -26,30 +27,26 @@ RRF_K = 60
 CANDIDATES = 50
 COMMON_TERM_SHARE = 0.15
 
-VECTOR_SQL = """
-SELECT id FROM chunks
-WHERE patient_id = %(patient_id)s AND source_type = 'note' AND embedding IS NOT NULL
-ORDER BY embedding <=> %(embedding)s
-LIMIT %(limit)s
-"""
-
-FULLTEXT_SQL = """
-SELECT id FROM chunks
-WHERE patient_id = %(patient_id)s AND source_type = 'note' AND tsv @@ %(tsquery)s::tsquery
-ORDER BY ts_rank_cd(tsv, %(tsquery)s::tsquery) DESC, id
-LIMIT %(limit)s
-"""
+# Where each search looks. Note search is always scoped to one patient in SQL.
+NOTE_SCOPE: LiteralString = "source_type = 'note' AND patient_id = %(patient_id)s"
+GUIDELINE_SCOPE: LiteralString = "source_type = 'guideline' AND patient_id IS NULL"
 
 QUERY_LEXEMES_SQL = "SELECT lexeme FROM unnest(to_tsvector('english', %(query)s))"
 
-COMMON_TERMS_SQL = """
+COMMON_TERMS_SQL: dict[str, LiteralString] = {
+    "note": """
 SELECT word FROM ts_stat('SELECT tsv FROM chunks WHERE source_type = ''note''')
 WHERE ndoc > %(share)s * (SELECT count(*) FROM chunks WHERE source_type = 'note')
-"""
+""",
+    "guideline": """
+SELECT word FROM ts_stat('SELECT tsv FROM chunks WHERE source_type = ''guideline''')
+WHERE ndoc > %(share)s * (SELECT count(*) FROM chunks WHERE source_type = 'guideline')
+""",
+}
 
 HITS_SQL = "SELECT id, source_ref, text, metadata FROM chunks WHERE id = ANY(%(ids)s)"
 
-_common_terms: frozenset[str] | None = None
+_common_terms: dict[str, frozenset[str]] = {}
 
 
 @dataclass(frozen=True)
@@ -59,6 +56,20 @@ class SearchHit:
     text: str
     metadata: dict[str, Any]
     score: float
+
+
+def vector_sql(scope: LiteralString) -> LiteralString:
+    return (
+        "SELECT id FROM chunks WHERE " + scope + " AND embedding IS NOT NULL "
+        "ORDER BY embedding <=> %(embedding)s LIMIT %(limit)s"
+    )
+
+
+def fulltext_sql(scope: LiteralString) -> LiteralString:
+    return (
+        "SELECT id FROM chunks WHERE " + scope + " AND tsv @@ %(tsquery)s::tsquery "
+        "ORDER BY ts_rank_cd(tsv, %(tsquery)s::tsquery) DESC, id LIMIT %(limit)s"
+    )
 
 
 def rrf_fuse(rankings: list[list[str]], k: int = RRF_K) -> list[tuple[str, float]]:
@@ -84,47 +95,77 @@ def keyword_tsquery(lexemes: list[str], common: frozenset[str]) -> str | None:
     return " | ".join("'" + lex.replace("'", "''") + "'" for lex in kept)
 
 
-def common_terms(conn: psycopg.Connection) -> frozenset[str]:
-    """Lexemes in more than COMMON_TERM_SHARE of note chunks, computed once per process."""
-    global _common_terms
-    if _common_terms is None:
-        _common_terms = frozenset(column(conn, COMMON_TERMS_SQL, {"share": COMMON_TERM_SHARE}))
-    return _common_terms
+def common_terms(conn: psycopg.Connection, source_type: str) -> frozenset[str]:
+    """Lexemes in more than COMMON_TERM_SHARE of a corpus's chunks, computed once per process."""
+    if source_type not in _common_terms:
+        _common_terms[source_type] = frozenset(
+            column(conn, COMMON_TERMS_SQL[source_type], {"share": COMMON_TERM_SHARE})
+        )
+    return _common_terms[source_type]
 
 
-def column(conn: psycopg.Connection, sql: str, params: dict[str, Any]) -> list[str]:
+def column(conn: psycopg.Connection, sql: LiteralString, params: dict[str, Any]) -> list[str]:
     with conn.cursor() as cur:
-        cur.execute(sql, params)  # type: ignore[arg-type]
+        cur.execute(sql, params)
         return [row[0] for row in cur.fetchall()]
 
 
-def keyword_ranking(conn: psycopg.Connection, patient_id: str, query: str) -> list[str]:
-    tsquery = keyword_tsquery(column(conn, QUERY_LEXEMES_SQL, {"query": query}),
-                              common_terms(conn))
+def keyword_ranking(
+    conn: psycopg.Connection,
+    scope: LiteralString,
+    source_type: str,
+    params: dict[str, Any],
+    query: str,
+) -> list[str]:
+    lexemes = column(conn, QUERY_LEXEMES_SQL, {"query": query})
+    tsquery = keyword_tsquery(lexemes, common_terms(conn, source_type))
     if tsquery is None:
         return []
-    return column(conn, FULLTEXT_SQL, {
-        "patient_id": patient_id, "tsquery": tsquery, "limit": CANDIDATES,
-    })
+    return column(conn, fulltext_sql(scope), {**params, "tsquery": tsquery, "limit": CANDIDATES})
 
 
-def vector_ranking(conn: psycopg.Connection, patient_id: str, query: str) -> list[str]:
-    return column(conn, VECTOR_SQL, {
-        "patient_id": patient_id, "embedding": embed_query(query), "limit": CANDIDATES,
-    })
+def vector_ranking(
+    conn: psycopg.Connection, scope: LiteralString, params: dict[str, Any], query: str
+) -> list[str]:
+    embedding = embed_query(query)
+    return column(conn, vector_sql(scope), {**params, "embedding": embedding, "limit": CANDIDATES})
+
+
+def fused_hits(
+    conn: psycopg.Connection,
+    scope: LiteralString,
+    source_type: str,
+    params: dict[str, Any],
+    query: str,
+    k: int,
+) -> list[SearchHit]:
+    rankings = [
+        vector_ranking(conn, scope, params, query),
+        keyword_ranking(conn, scope, source_type, params, query),
+    ]
+    fused = rrf_fuse(rankings)[:k]
+    with conn.cursor() as cur:
+        cur.execute(HITS_SQL, {"ids": [doc_id for doc_id, _ in fused]})
+        rows = {row[0]: row for row in cur.fetchall()}
+    return [
+        SearchHit(
+            id=doc_id,
+            source_ref=rows[doc_id][1],
+            text=rows[doc_id][2],
+            metadata=rows[doc_id][3],
+            score=score,
+        )
+        for doc_id, score in fused
+    ]
 
 
 def hybrid_search(
     conn: psycopg.Connection, patient_id: str, query: str, k: int = 10
 ) -> list[SearchHit]:
     """Top-k chunks of one patient's notes for a natural-language query."""
-    rankings = [vector_ranking(conn, patient_id, query), keyword_ranking(conn, patient_id, query)]
-    fused = rrf_fuse(rankings)[:k]
-    with conn.cursor() as cur:
-        cur.execute(HITS_SQL, {"ids": [doc_id for doc_id, _ in fused]})
-        rows = {row[0]: row for row in cur.fetchall()}
-    return [
-        SearchHit(id=doc_id, source_ref=rows[doc_id][1], text=rows[doc_id][2],
-                  metadata=rows[doc_id][3], score=score)
-        for doc_id, score in fused
-    ]
+    return fused_hits(conn, NOTE_SCOPE, "note", {"patient_id": patient_id}, query, k)
+
+
+def guideline_search(conn: psycopg.Connection, query: str, k: int = 10) -> list[SearchHit]:
+    """Top-k chunks of the guideline corpus (not patient data) for a query."""
+    return fused_hits(conn, GUIDELINE_SCOPE, "guideline", {}, query, k)

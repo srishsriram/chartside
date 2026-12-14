@@ -16,13 +16,21 @@ import dagster as dg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from ingestion.chunking import MAX_WORDS, OVERLAP_WORDS, chunk_note, leading_date
+from ingestion.chunking import (
+    MAX_WORDS,
+    OVERLAP_WORDS,
+    chunk_guideline,
+    chunk_note,
+    leading_date,
+)
 from ingestion.db import connect
 from ingestion.deid import deidentify
 from ingestion.fhir import TABLE_COLUMNS, flatten_bundle, patient_name_tokens, resources_by_type
 from retrieval.embed import EMBEDDING_MODEL, embed_passages
 
-RAW_FHIR_DIR = Path(__file__).resolve().parent.parent / "data" / "raw" / "fhir"
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+RAW_FHIR_DIR = DATA_DIR / "raw" / "fhir"
+GUIDELINES_DIR = DATA_DIR / "guidelines"
 FHIR_TABLES = [
     "document_references", "medication_requests", "observations",
     "conditions", "encounters", "patients",
@@ -95,10 +103,13 @@ def deidentified_notes(context: dg.AssetExecutionContext) -> dg.MaterializeResul
 
 @dg.asset(deps=[deidentified_notes])
 def chunks() -> dg.MaterializeResult:
-    """Section-aware chunks of the de-identified notes (embeddings filled in next)."""
+    """Section-aware chunks of the de-identified notes (embeddings filled in next).
+
+    Only note chunks are replaced; guideline chunks have their own asset.
+    """
     total = 0
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("TRUNCATE chunks")
+        cur.execute("DELETE FROM chunks WHERE source_type = 'note'")
         cur.execute(
             "SELECT id, patient_id, encounter_id, to_char(note_date, 'YYYY-MM-DD'), text_deid "
             "FROM document_references ORDER BY patient_id, note_date"
@@ -143,3 +154,31 @@ def embeddings(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
             done += len(batch)
             context.log.info(f"embedded {done}/{len(rows)} chunks")
     return dg.MaterializeResult(metadata={"embedded": done, "model": EMBEDDING_MODEL})
+
+
+@dg.asset
+def guideline_chunks(context: dg.AssetExecutionContext) -> dg.MaterializeResult:
+    """Chunks and embeddings of the guideline corpus in data/guidelines/ (no patient_id).
+
+    Independent of the note assets, so refreshing guidelines never re-embeds notes.
+    """
+    files = sorted(GUIDELINES_DIR.glob("*.md"))
+    if not files:
+        raise dg.Failure(f"no guideline files in {GUIDELINES_DIR}; run data/fetch_guidelines.py")
+    all_chunks = [
+        chunk for path in files
+        for chunk in chunk_guideline(path.stem, path.read_text(encoding="utf-8"))
+    ]
+    vectors = embed_passages(chunk.text for chunk in all_chunks)
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM chunks WHERE source_type = 'guideline'")
+        cur.executemany(
+            "INSERT INTO chunks (id, source_type, patient_id, source_ref, text, embedding, "
+            "metadata) VALUES (%s, 'guideline', NULL, %s, %s, %s, %s)",
+            [
+                (chunk.id, chunk.source_ref, chunk.text, vector, Jsonb(chunk.metadata))
+                for chunk, vector in zip(all_chunks, vectors, strict=True)
+            ],
+        )
+    context.log.info(f"{len(all_chunks)} guideline chunks from {len(files)} files")
+    return dg.MaterializeResult(metadata={"chunks": len(all_chunks), "files": len(files)})

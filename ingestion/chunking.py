@@ -80,3 +80,35 @@ def chunk_note(
                 metadata={"section": section, "note_date": note_date, "chunk_index": n},
             ))
     return chunks
+
+
+_GUIDELINE_SOURCE = re.compile(r"^<!-- source: (\S+)")
+_GUIDELINE_TITLE = re.compile(r"^title: (.+?)\s*$", re.MULTILINE)
+
+
+def chunk_guideline(
+    slug: str,
+    text: str,
+    max_words: int = MAX_WORDS,
+    overlap: int = OVERLAP_WORDS,
+) -> list[Chunk]:
+    """Chunks for one guideline file from data/guidelines/ (see data/fetch_guidelines.py).
+
+    Ids are `guideline:<slug>:<n>`. Each chunk starts with `[title | section]`.
+    """
+    title_match = _GUIDELINE_TITLE.search(text)
+    source_match = _GUIDELINE_SOURCE.match(text)
+    title = title_match.group(1) if title_match else slug
+    source_url = source_match.group(1) if source_match else ""
+    chunks: list[Chunk] = []
+    for section, body in split_sections(text):
+        for window in word_windows(body, max_words, overlap):
+            n = len(chunks)
+            chunks.append(Chunk(
+                id=f"guideline:{slug}:{n}",
+                source_ref=slug,
+                text=f"[{title} | {section}]\n{window}",
+                metadata={"title": title, "section": section, "source_url": source_url,
+                          "chunk_index": n},
+            ))
+    return chunks

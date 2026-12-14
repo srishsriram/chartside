@@ -17,10 +17,12 @@ from mcp_server.calculators import CALCULATORS, calculate, input_fields
 from mcp_server.db import connect
 from mcp_server.drafts import create_pending_draft
 from mcp_server.fhir_queries import FhirQuery, run_fhir_query
+from retrieval.search import guideline_search as search_guidelines
 from retrieval.search import hybrid_search
 
 ACTOR = "agent"
 CHART_SEARCH_K = 5
+GUIDELINE_SEARCH_K = 5
 
 CalculatorName = Literal["egfr_ckd_epi_2021", "cha2ds2_vasc", "has_bled", "bmi"]
 assert set(CalculatorName.__args__) == set(CALCULATORS)
@@ -88,6 +90,28 @@ def chart_search(patient_id: str, request_id: str, query: str) -> dict[str, Any]
         return {"chunks": [{"id": hit.id, "text": hit.text} for hit in hits]}
 
     return audited(db(), ACTOR, "chart_search", args, run)
+
+
+@server.tool(
+    description=(
+        "Search public US guidelines (USPSTF recommendations, CDC adult immunization "
+        "schedule, CDC 2022 opioid prescribing guideline). Not patient data. Returns "
+        "chunks starting with [guideline | section], each with an id to cite."
+    )
+)
+def guideline_search(patient_id: str, request_id: str, query: str) -> dict[str, Any]:
+    args = {"patient_id": patient_id, "request_id": request_id, "query": query}
+
+    def run() -> dict[str, Any]:
+        hits = search_guidelines(db(), query, k=GUIDELINE_SEARCH_K)
+        return {
+            "chunks": [
+                {"id": hit.id, "text": hit.text, "source_url": hit.metadata.get("source_url")}
+                for hit in hits
+            ]
+        }
+
+    return audited(db(), ACTOR, "guideline_search", args, run)
 
 
 def calc_description() -> str:

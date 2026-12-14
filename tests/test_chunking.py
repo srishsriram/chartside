@@ -1,4 +1,10 @@
-from ingestion.chunking import chunk_note, leading_date, split_sections, word_windows
+from ingestion.chunking import (
+    chunk_guideline,
+    chunk_note,
+    leading_date,
+    split_sections,
+    word_windows,
+)
 
 NOTE = """
 2021-03-14
@@ -50,3 +56,22 @@ def test_chunk_ids_headers_and_metadata() -> None:
     assert chunks[1].text.startswith("[2021-03-14 | Assessment and Plan]\n")
     assert chunks[1].metadata["section"] == "Assessment and Plan"
     assert all(c.source_ref == "note-1" for c in chunks)
+
+
+def test_guideline_chunks_carry_title_section_and_source() -> None:
+    text = (
+        "<!-- source: https://example.gov/rec | retrieved: 2026-12-14 | public domain -->\n"
+        "title: Hypertension in Adults: Screening\n\n"
+        "# Recommendation Summary\n\nScreen adults for hypertension. Grade: A\n\n"
+        "# Screening Intervals\n\nEvery year in adults 40 years or older.\n"
+    )
+    chunks = chunk_guideline("uspstf-hypertension-screening", text)
+    assert [c.id for c in chunks] == [
+        "guideline:uspstf-hypertension-screening:0",
+        "guideline:uspstf-hypertension-screening:1",
+    ]
+    assert chunks[1].text == (
+        "[Hypertension in Adults: Screening | Screening Intervals]\n"
+        "Every year in adults 40 years or older."
+    )
+    assert chunks[0].metadata["source_url"] == "https://example.gov/rec"
