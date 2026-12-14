@@ -121,6 +121,7 @@
 - **Images:** API 845 MB (84 Python packages, ingestion left out), UI 418 MB. Trivy: 25 fixable HIGH findings before, 0 after (all Debian base packages).
 - **Smoke subset:** 25 cassettes, replay in about 5 s with no model or database, 25/25 correct and verified. With `MAX_TOOL_CALLS=1` it reports 7 of 25 changed, so it catches a real regression.
 - **Tests:** 100 passing; they and the smoke replay also pass with the database and model addresses pointing nowhere.
+- **CI on PR #1:** green in about 5 minutes wall clock (run 49401202487): python 37 s, ui 41 s, images 2 min 37 s (api) and 2 min 49 s (ui) including Trivy with 0 findings, helm 4 min 17 s (k3d cluster, image import, `helm install --wait` deployed in about 20 s, then `/healthz`, `/patients` and the UI's proxy checked). `publish` is skipped on PRs.
 
 **What broke.**
 - **RAM read 94.7% with everything up, over the 90% line where the playbook says to switch to Phoenix.** Stopping all of Langfuse only moved it to 94.3%. The real cause was the Docker WSL VM holding about 5 GB of page cache from the day's image and UI builds. Dropping the cache returned about 4 GB; measured the same way for both, Langfuse is 88.5% and Phoenix 84.3%, so Langfuse stayed.
@@ -128,6 +129,7 @@
 - **Trivy failed both images** on Debian packages with fixes available (glibc, OpenSSL, zstd, util-linux, PAM, zlib). Both runtime stages now `apt-get upgrade`.
 - **FastAPI makes its own HTTP span**, so the trace root is `POST /patients/{patient_id}/ask`, with `request ask` under it. The tracing test now expects that.
 - **Next.js 16** differs from what the scaffold's comments suggest: route params are Promises, route types come from `next typegen`, and a `package-lock.json` in the home folder made it pick the wrong workspace root (fixed with `outputFileTracingRoot` and `turbopack.root`).
+- **CI's first run failed the `ui` job:** `node --test lib/` searches a directory on Node 26 (local) but Node 24 (CI, and the UI image) treats it as a file. The script now passes a glob.
 - **My leftover `next start`** kept port 3000 after its task was stopped (its `node` child survived); stopped by PID before the UI container could start.
 - **kubectl's current context is a cloud cluster** on this machine. A client-side dry run tried to reach it for schema validation and failed to authenticate; nothing was applied. The chart is checked offline (`helm lint`, `helm template`, then the three images run read-only and non-root in Docker), and installed for real only on CI's k3d.
 
