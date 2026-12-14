@@ -65,4 +65,6 @@ Guardrails against overengineering:
 
 ## Current milestone
 
-M1: model runs locally. Write `models/download.ps1` and `models/serve.ps1` (profiles: `quality` = MedGemma 2 26B-A4B UD-Q4_K_XL with expert offload; E4B at UD-Q4_K_XL, UD-Q6_K_XL and UD-Q8_K_XL; `--n-cpu-moe` as a parameter). Then stop. The user runs it, tunes offload, and reports the VRAM, RAM and tok/s numbers to record in `evals/results/m1_baseline.json`.
+M2: data and retrieval. Synthea data for 100 patients in `data/raw/`, Postgres 16 + pgvector in Docker Compose, numbered migrations for the FHIR tables, `chunks` and `audit_log`, the Dagster ingestion assets, hybrid search (vector + full-text with reciprocal rank fusion, scoped by `patient_id` in SQL), and the eval harness with the structured Q&A and retrieval suites. No LLM calls: retrieval evals don't need the model. Done when `docker compose up` loads 100 patients and the retrieval baseline (recall@5, recall@10, MRR) is recorded.
+
+M1 is done (tag `m1`). Baseline in `evals/results/m1_baseline.json`. Serve the model with `.\models\serve.ps1 -Profile quality`.
