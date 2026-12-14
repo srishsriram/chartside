@@ -9,6 +9,8 @@ COPY . .
 RUN npm run build
 
 FROM node:24-slim
+# Pick up Debian security fixes newer than the base image (Trivy gates on fixable HIGH/CRITICAL).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 # npm is not needed to run server.js; removing it drops its bundled dependencies from the scan.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app

@@ -13,6 +13,8 @@ ENV FASTEMBED_CACHE_PATH=/app/models
 RUN .venv/bin/python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5')"
 
 FROM python:3.12-slim
+# Pick up Debian security fixes newer than the base image (Trivy gates on fixable HIGH/CRITICAL).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin chartside
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
