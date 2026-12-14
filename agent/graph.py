@@ -129,7 +129,11 @@ def build_graph(
         draft_id = state.get("draft_id")
         for call in pending_calls(state):
             entry: dict[str, Any] = {"name": call.name, "arguments": call.arguments}
-            with span(f"tool {call.name}", **{"tool.arguments": clipped(call.arguments)}) as cur:
+            attributes = {
+                "langfuse.observation.type": "tool",
+                "langfuse.observation.input": clipped(call.arguments),
+            }
+            with span(f"tool {call.name}", **attributes) as cur:
                 if used >= MAX_TOOL_CALLS:
                     text, entry["refused"] = REFUSED, True
                 else:
