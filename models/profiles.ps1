@@ -13,13 +13,7 @@ $ModelProfiles = [ordered]@{
     'e4b-q8'  = @{ Repo = 'unsloth/medgemma-2-E4B-it-GGUF';     File = 'medgemma-2-E4B-it-UD-Q8_K_XL.gguf';     Moe = $false }
 }
 
-function Read-DotEnvValue([string]$Name) {
-    $envFile = Join-Path $RepoRoot '.env'
-    if (-not (Test-Path $envFile)) { return $null }
-    $line = Get-Content $envFile | Where-Object { $_ -match "^\s*$Name\s*=" } | Select-Object -First 1
-    if (-not $line) { return $null }
-    return ($line -split '=', 2)[1].Trim().Trim('"').Trim("'")
-}
+. (Join-Path $RepoRoot 'scripts\dotenv.ps1')
 
 # MODELS_DIR comes from the environment, or from .env. It must be an absolute
 # path outside the repo so weights can never be committed.
