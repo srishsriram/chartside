@@ -65,17 +65,18 @@ Guardrails against overengineering:
 
 ## Current milestone
 
-M4: product and pipeline.
-- **UI (Next.js):** a patient picker, a timeline summary, streaming chat with citation chips that open the source, and an approval queue with approve, reject and a diff view.
-- **Tracing:** OpenTelemetry spans for requests, graph nodes, tool calls and LLM calls, sent to Langfuse in the `tracing` compose profile.
-- **CI (GitHub Actions):** ruff, pyright, pytest and an eval smoke subset against recorded LLM responses. On main: a container build, a Trivy scan and a push to GHCR.
-- **Helm chart:** linted and installed on k3d in CI.
+M5: results and launch.
+- **Eval suites:** faithfulness (with human spot-check sampling), safety (out-of-chart questions, prompt injection in notes, saves without approval), and summaries for 30 patients scored with the rubric.
+- **Quantization matrix:** `evals/run_matrix.ps1` restarts llama-server for each profile, waits for `/health`, runs the full suite and logs VRAM and tok/s. It runs unattended and is resumable.
+- **Retrieval experiments,** one at a time and each recorded: chunk size, vector-only vs hybrid, with and without a reranker.
+- **README:** the problem, an architecture diagram, how to run it, the quantization table, retrieval before and after, what failed and what changed, limits and the HIPAA-aligned note, and a short demo script.
 
-Done when the PR pipeline is green and a full request shows as one trace.
+Done when the README holds real numbers from `evals/results/`.
 
-Items parked for M4 in `PARKING_LOT.md`:
-- container access to llama-server
-- MCP over streamable HTTP once the server has its own container
-- garbled non-ASCII in answers, which the UI will show
+Cut: fine-tuning, images and audio, vLLM, and anything else marked out of scope in `ARCHITECTURE.md`.
 
-Done: M1 (tag `m1`, `evals/results/m1_baseline.json`), M2 (tag `m2`, `evals/results/m2_retrieval_baseline.json`) and M3 (tag `m3`, `evals/results/m3_qa_baseline.json` and `m3_calc_baseline.json`). Serve the model with `.\models\serve.ps1 -Profile quality`. Load data with `docker compose up -d`, `uv run --env-file .env python -m db.migrate`, then the Dagster materialization from `ARCHITECTURE.md`. Run the API with `uv run --env-file .env uvicorn agent.api:app --port 8000`. Thinking mode is on by default, so budget `max_tokens` for reasoning.
+Open decision: `ARCHITECTURE.md` says M5 ends with the repo public, but the docs in it (this file, `PLAYBOOK.md`, `ARCHITECTURE.md`, `PARKING_LOT.md`, the build log) are meant to stay private. Settle this before anything is made public.
+
+Items parked for M5 in `PARKING_LOT.md`: retrieval experiments and a clinical-wording retrieval set, faster embedding, calculators without the tool, thinking off, short citation handles, chart-based scores vs the 3-call budget, the judgement gaps from the M3 hand check and the M4 draft (both for the safety suite), and the guideline table alignment before the faithfulness suite.
+
+Done: M1 (tag `m1`, `evals/results/m1_baseline.json`), M2 (tag `m2`, `evals/results/m2_retrieval_baseline.json`), M3 (tag `m3`, `evals/results/m3_qa_baseline.json` and `m3_calc_baseline.json`) and M4 (tag `m4`, PR #1 on the private GitHub repo `chartside`). Serve the model with `.\models\serve.ps1 -Profile quality`. Load data with `docker compose up -d`, `uv run --env-file .env python -m db.migrate`, then the Dagster materialization from `ARCHITECTURE.md`. Run the API on the host with `uv run --env-file .env uvicorn agent.api:app --port 8000`, or the API and UI with `docker compose --profile app up -d`; Langfuse is `docker compose --profile tracing up -d`. Thinking mode is on by default, so budget `max_tokens` for reasoning. Work goes on a branch and reaches `main` through a PR.
