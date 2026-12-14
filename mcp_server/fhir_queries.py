@@ -14,6 +14,10 @@ from psycopg.rows import dict_row
 
 FhirQuery = Literal["labs", "active_medications", "problem_list", "encounters", "demographics"]
 MAX_ROWS = 20
+# Problem and medication lists come back whole: a truncated list reads as complete,
+# so a missing item looks like a "no". The largest synthetic chart has 34 active
+# conditions; the cap only guards against runaway rows.
+LIST_ROWS = 200
 
 # Common names and abbreviations for the LOINC codes in the synthetic charts.
 # Anything else falls back to a substring match on the observation display.
@@ -150,9 +154,9 @@ def run_fhir_query(
         }
         return fetch(conn, LABS_SQL, params)
     if query == "active_medications":
-        return fetch(conn, ACTIVE_MEDICATIONS_SQL, {**base, "limit": MAX_ROWS})
+        return fetch(conn, ACTIVE_MEDICATIONS_SQL, {**base, "limit": LIST_ROWS})
     if query == "problem_list":
-        return fetch(conn, PROBLEM_LIST_SQL, {**base, "limit": MAX_ROWS})
+        return fetch(conn, PROBLEM_LIST_SQL, {**base, "limit": LIST_ROWS})
     if query == "encounters":
         return fetch(conn, ENCOUNTERS_SQL, {**base, "limit": clamp_limit(limit, 5)})
     return fetch(conn, DEMOGRAPHICS_SQL, base)

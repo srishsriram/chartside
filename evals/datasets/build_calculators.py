@@ -88,28 +88,36 @@ def listed(items: list[str]) -> str:
     return "; ".join(items) if items else "none of the listed findings"
 
 
-CHA_FINDINGS = {
-    "congestive_heart_failure": "heart failure",
-    "hypertension": "hypertension",
-    "diabetes": "diabetes",
-    "stroke_tia_thromboembolism": "a prior TIA",
-    "vascular_disease": "a prior myocardial infarction",
+# Each finding is (wording when present, wording when absent). Details that only
+# hold when a finding is present (a TTR of 45%, a systolic of 172) stay out of the
+# absent wording, or the question would contradict itself.
+Findings = dict[str, tuple[str, str]]
+
+CHA_FINDINGS: Findings = {
+    "congestive_heart_failure": ("heart failure", "heart failure"),
+    "hypertension": ("hypertension", "hypertension"),
+    "diabetes": ("diabetes", "diabetes"),
+    "stroke_tia_thromboembolism": ("a prior TIA", "a prior TIA"),
+    "vascular_disease": ("a prior myocardial infarction", "a prior myocardial infarction"),
 }
 
-HAS_BLED_FINDINGS = {
-    "uncontrolled_hypertension": "uncontrolled hypertension (systolic 172 mmHg)",
-    "abnormal_renal_function": "chronic dialysis",
-    "abnormal_liver_function": "cirrhosis",
-    "stroke_history": "a prior stroke",
-    "bleeding_history_or_predisposition": "a prior major GI bleed",
-    "labile_inr": "labile INRs (time in therapeutic range 45%)",
-    "antiplatelet_or_nsaid_use": "daily aspirin",
-    "alcohol_excess": "about 10 drinks a week",
+HAS_BLED_FINDINGS: Findings = {
+    "uncontrolled_hypertension": (
+        "uncontrolled hypertension (systolic 172 mmHg)",
+        "uncontrolled hypertension",
+    ),
+    "abnormal_renal_function": ("chronic dialysis", "abnormal renal function"),
+    "abnormal_liver_function": ("cirrhosis", "abnormal liver function"),
+    "stroke_history": ("a prior stroke", "a prior stroke"),
+    "bleeding_history_or_predisposition": ("a prior major GI bleed", "a history of major bleeding"),
+    "labile_inr": ("labile INRs (time in therapeutic range 45%)", "labile INRs"),
+    "antiplatelet_or_nsaid_use": ("daily aspirin", "antiplatelet or NSAID use"),
+    "alcohol_excess": ("about 10 drinks a week", "alcohol excess"),
 }
 
 
 def stated_case(
-    calculator: str, findings: dict[str, str], rng: random.Random, title: str, context: str
+    calculator: str, findings: Findings, rng: random.Random, title: str, context: str
 ) -> dict[str, Any]:
     age = rng.choice([48, 58, 64, 65, 66, 70, 74, 75, 81, 88])
     sex = rng.choice(["female", "male"])
@@ -117,11 +125,11 @@ def stated_case(
     inputs: dict[str, Any] = {"age_years": age, **dict.fromkeys(present, True)}
     if calculator == "cha2ds2_vasc":
         inputs["sex"] = sex
-    absent = [findings[key] for key in findings if key not in present]
+    absent = [findings[key][1] for key in findings if key not in present]
     person = f"{age}-year-old {'woman' if sex == 'female' else 'man'}"
     question = (
         f"Calculate the {title} score. Patient: {person} {context}. "
-        f"Present: {listed([findings[k] for k in present])}. Not present: {listed(absent)}. "
+        f"Present: {listed([findings[k][0] for k in present])}. Not present: {listed(absent)}. "
         "Use only these findings, not the chart."
     )
     result = calculate(calculator, inputs)

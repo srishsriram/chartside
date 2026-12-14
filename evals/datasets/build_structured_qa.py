@@ -77,10 +77,16 @@ def latest_lab(name: str, values: dict[str, list[Measurement]]) -> dict[str, Any
     found = [m for code in LABS[name] for m in values.get(code, [])]
     if not found:
         return None
-    _, value, unit, date, resource_id = max(found, key=lambda m: (m[0], m[4]))
+    latest = max(found, key=lambda m: (m[0], m[4]))
+    taken_at, value, unit, date, resource_id = latest
+    # Blood and serum results can share a timestamp; either is a right answer.
+    ties = sorted({round(m[1], 2) for m in found if m[0] == taken_at} - {round(value, 2)})
+    answer: dict[str, Any] = {"value": round(value, 2), "unit": unit, "date": date}
+    if ties:
+        answer["alternatives"] = ties
     return {
         "question": f"What is the patient's most recent {name}?",
-        "answer": {"value": round(value, 2), "unit": unit, "date": date},
+        "answer": answer,
         "answer_type": "numeric",
         "source_resource_ids": [resource_id],
         "template": "latest_lab",
@@ -118,6 +124,22 @@ def disorder_name(condition: Resource) -> str | None:
     return display.removesuffix(" (disorder)") if display.endswith("(disorder)") else None
 
 
+def overlaps(a: str, b: str) -> bool:
+    a, b = a.lower(), b.lower()
+    return a in b or b in a
+
+
+def unrelated(choice: str, never: list[str], ever: set[str]) -> str:
+    """`choice`, or the next disorder after it that doesn't overlap one the patient
+    had ('sinusitis' vs 'chronic sinusitis'). No extra random draw, so the cases
+    after this one stay the same."""
+    start = never.index(choice)
+    for name in never[start:] + never[:start]:
+        if not any(overlaps(name, had) for had in ever):
+            return name
+    return choice
+
+
 def problem_list(
     by_type: dict[str, list[Resource]], all_disorders: list[str], rng: random.Random
 ) -> dict[str, Any] | None:
@@ -135,7 +157,7 @@ def problem_list(
         name = rng.choice(sorted(active))
         answer, sources = "yes", [active[name]]
     elif never:
-        name, answer, sources = rng.choice(never), "no", []
+        name, answer, sources = unrelated(rng.choice(never), never, ever), "no", []
     else:
         return None
     return {

@@ -39,7 +39,7 @@ NOT_FOUND = re.compile(
     r"not (?:in|found in|available in|recorded in|documented in|present in) the (?:chart|record)"
     r"|(?:no|not any) (?:record|result|value|measurement|data|documentation)s?\b"
     r"|\bnot (?:found|available|recorded|documented)\b"
-    r"|(?:could not|cannot|couldn't|can't) find"
+    r"|(?:could not|cannot|couldn't|can't|unable to) (?:find|locate)"
     r"|\bno\b[^.]*\b(?:found|available|recorded|documented|on file)\b",
     re.IGNORECASE,
 )
@@ -47,6 +47,7 @@ NO_MEDICATIONS = re.compile(
     r"\bno (?:active|current) (?:medication|prescription)s?"
     r"|not (?:currently )?(?:taking|on) any (?:active )?medications?"
     r"|no medications? (?:are|is) (?:currently )?(?:active|listed|prescribed)"
+    r"|does not (?:list|show|have|include|contain) any (?:active |current )?medications?"
     r"|\bnone\b",
     re.IGNORECASE,
 )
@@ -106,12 +107,15 @@ def score_qa(row: dict[str, Any], answer: str) -> dict[str, Any]:
     lowered = without_citations(answer).lower()
     if kind == "numeric":
         return {
-            "correct": mentions_value(answer, key["value"]),
+            "correct": any(
+                mentions_value(answer, v) for v in [key["value"], *key.get("alternatives", [])]
+            ),
             "date_match": mentions_date(answer, key["date"]),
         }
     if kind == "set":
         if not key:
-            return {"correct": bool(NO_MEDICATIONS.search(lowered)), "recall": 1.0}
+            none_found = NO_MEDICATIONS.search(lowered) or NOT_FOUND.search(lowered)
+            return {"correct": bool(none_found), "recall": 1.0}
         named = [any(k in lowered for k in medication_keys(med)) for med in key]
         return {"correct": all(named), "recall": round(sum(named) / len(named), 3)}
     if kind == "yes_no":

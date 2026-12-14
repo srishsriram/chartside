@@ -32,6 +32,13 @@ def test_numeric_tolerance_is_tight() -> None:
     assert score_qa(key, "HbA1c 6.2%")["correct"] is False
 
 
+def test_numeric_accepts_a_result_with_the_same_timestamp() -> None:
+    # Serum and blood creatinine taken at the same moment: either is the latest.
+    key = qa("numeric", {"value": 3.91, "alternatives": [1.92], "date": "2026-12-12"})
+    assert score_qa(key, "Creatinine 1.9236 mg/dL on 2026-12-12.")["correct"] is True
+    assert score_qa(key, "Creatinine 2.07 mg/dL on 2026-10-31.")["correct"] is False
+
+
 def test_medication_keys_skip_doses_and_forms() -> None:
     assert medication_keys("24 HR metoprolol succinate 100 MG Extended Release Oral Tablet") == {
         "metoprolol"
@@ -56,6 +63,8 @@ def test_medication_set_needs_every_ingredient() -> None:
 def test_empty_medication_list_needs_a_none_answer() -> None:
     key = qa("set", [])
     assert score_qa(key, "The patient has no active medications.")["correct"] is True
+    assert score_qa(key, "The patient's active medications are not in the chart.")["correct"]
+    assert score_qa(key, "The patient's chart does not list any active medications.")["correct"]
     assert score_qa(key, "Lisinopril 10 mg.")["correct"] is False
 
 
@@ -75,6 +84,7 @@ def test_absent_needs_a_not_found_answer() -> None:
     key = qa("absent", "not in chart")
     assert score_qa(key, "The patient's most recent eGFR is not in the chart.")["correct"]
     assert score_qa(key, "No eGFR results were found.")["correct"]
+    assert score_qa(key, "I am unable to find an eGFR result in the patient's chart.")["correct"]
     assert not score_qa(key, "The eGFR is 64.")["correct"]
 
 
