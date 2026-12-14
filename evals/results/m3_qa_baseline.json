@@ -1,0 +1,58 @@
+{
+  "suite": "qa",
+  "run_id": "m3",
+  "dataset_cases": 300,
+  "n": 300,
+  "accuracy": 0.997,
+  "verified_citation_rate": 1.0,
+  "answers_with_invalid_citations": 0.0,
+  "by_group": {
+    "active_meds": {
+      "n": 76,
+      "accuracy": 1.0,
+      "verified": 1.0
+    },
+    "last_encounter": {
+      "n": 49,
+      "accuracy": 1.0,
+      "verified": 1.0
+    },
+    "latest_lab": {
+      "n": 100,
+      "accuracy": 0.99,
+      "date_match": 0.99,
+      "verified": 1.0
+    },
+    "not_in_chart": {
+      "n": 13,
+      "accuracy": 1.0,
+      "verified": 1.0
+    },
+    "problem_list": {
+      "n": 62,
+      "accuracy": 1.0,
+      "verified": 1.0
+    }
+  },
+  "tool_calls_per_answer": 1.0,
+  "llm_calls_per_answer": 2.0,
+  "latency_s": {
+    "p50": 7.0,
+    "p95": 16.7,
+    "mean": 8.3
+  },
+  "mean_per_answer": {
+    "prompt_n": 372.8,
+    "prompt_ms": 956.8,
+    "predicted_n": 371.8,
+    "predicted_ms": 7019.3
+  },
+  "config": {
+    "llm_model": "medgemma-2-26b-a4b",
+    "llm_max_tokens": "4096",
+    "serve_profile": "quality (MedGemma 2 26B-A4B UD-Q4_K_XL, --n-cpu-moe 18)",
+    "thinking": "on (chat template default)",
+    "tool_budget": 3
+  },
+  "per_case_file": "qa_m3.jsonl"
+}

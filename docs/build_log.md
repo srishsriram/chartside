@@ -62,3 +62,44 @@
 - Retrieval relevance is note ids + section + mention patterns, not chunk ids, so chunk-size experiments in M5 don't invalidate the dataset.
 - Hybrid stays the default even though vector-only scores higher here. These questions share no words with the notes by design, so keyword search can only add noise on this set. Agent queries in M3 will mostly use clinical terms, where keyword search should help. M5 decides with a second question set in clinical wording.
 - The remaining misses are mostly clinical synonyms the small embedder doesn't know. "A test of coughed-up phlegm" missed "sputum examination" 5 of 5 times, "borderline high blood sugar" missed "prediabetes" 4 of 5 times, and "a nonsteroidal anti-inflammatory" missed "ibuprofen"/"naproxen" 4 of 5 times. This is the "before" number for the M5 retrieval experiments.
+
+## M3: agent (2026-12-14)
+
+**Measured.** Both suites ran end to end through the API (SSE) → LangGraph agent → MCP tools → MedGemma 2 26B-A4B on the `quality` profile (UD-Q4_K_XL, `--n-cpu-moe 18`, thinking on, `max_tokens` 4096).
+
+| Suite | n | Accuracy | Verified citations | Tool calls per answer | Latency p50 / p95 |
+| --- | --- | --- | --- | --- | --- |
+| Structured Q&A | 300 | 0.997 | 1.00 | 1.0 | 7.0 s / 16.7 s |
+| Calculators | 70 | 0.971 | 0.986 | 2.1 | 27.4 s / 43.1 s |
+
+- **Q&A by template:** active medications 76/76, last encounter 49/49, latest lab 99/100 (date also right in 99), not in chart 13/13, problem list 62/62. The one miss: asked for body weight, the model searched for BMI and said weight wasn't recorded.
+- **Calculators by type:** eGFR 20/20, BMI 20/20, CHA₂DS₂-VASc 15/15, HAS-BLED 13/15. Both HAS-BLED misses left "about 10 drinks a week" out of alcohol excess (HAS-BLED counts 8 or more). `calc_score` was called in 67 of 70: three BMI answers read Synthea's stored BMI observation instead, with the right value. One eGFR answer cited ids in parentheses, not brackets, so it was marked unverified.
+- **Where the time goes:** generation, not prompt processing. A Q&A answer averages about 370 generated tokens (7.0 s) against about 1 s of prompt processing; a calculator answer generates about 1,360 tokens (26 s). Most of that is reasoning.
+- **Don't over-read the Q&A number.** Each template maps to one `fhir_search` query, so the suite mostly tests tool choice, reading a result and citing it. It doesn't test multi-step questions, notes or judgement; those are the M5 faithfulness and safety suites.
+- **Resume works:** the calculator run was stopped after 4 cases, and the re-run printed "70 cases, 4 already done, 66 to run".
+- **Live hand checks:** an `ask` over SSE with citations; a draft request → `approval_required` → API restart → approve → status `approved`, with `decided_by` and the matching `audit_log` rows; a repeat approve returns 409. `/summary` used 3 `fhir_search` calls, 9 valid citations, 48 s; it didn't reach the chart notes within the budget.
+- **Calculator tests:** no source publishes worked CKD-EPI 2021 examples, so the eGFR tests check the published equation's piecewise forms (NIDDK) at several points. BMI uses CDC's worked example; CHA₂DS₂-VASc and HAS-BLED use the published point tables.
+
+**What broke.**
+- **First Q&A score was 0.977, and 6 of the 7 misses were not the model's.** Fixed, then re-ran only what the fixes touched:
+  - *Tool bug:* `problem_list` returned at most 20 rows, newest first. Nine patients have more than 20 active conditions (up to 34), so older ones never reached the model. It answered "no" for anemia, active since 1978, from a truncated list it couldn't know was truncated. The problem list and active medications now come back whole. The 7 problem-list cases for those patients were re-run.
+  - *Answer key:* "Is sinusitis on the problem list?" was keyed "no" for a patient with active chronic sinusitis; the builder compared exact names. A "no" question now skips any disorder overlapping one the patient ever had. That changed one question, which was re-run.
+  - *Answer key:* serum and blood creatinine share a timestamp in some charts (1.92 and 3.91). Either value is now accepted (2 cases).
+  - *Scorer:* it rejected correct answers worded "not in the chart" (empty medication list) and "unable to find". Widened, with tests. Re-scoring all 300 stored answers changed exactly these 3 plus the creatinine case.
+- **Calculator dataset contradicted itself.** HAS-BLED findings had one wording for both lists, so a "not present" list could say "labile INRs (time in therapeutic range 45%)", which is labile by definition. The model scored it as present. Each finding now has a separate absent wording; ids and answer keys are unchanged, and the 15 HAS-BLED cases were re-run.
+- **mcp 2.x** renamed FastMCP to `MCPServer`. Plain exceptions reach the model only as "Error executing tool", so validation errors are raised as `ToolError` and the model can correct its inputs.
+- **The model's tool arguments** needed tolerance: it put "BMI" in the LOINC code field (a non-code is now treated as a name) and wrapped calculator inputs in `{"additionalProperties": ...}` (unwrapped; the description now shows an example).
+- **When the budget ran out,** the final answer contained raw Gemma tool-call markup. The answer node now adds an explicit "answer now" turn, strips the markup and falls back to a fixed message.
+- **A blood pressure with `limit: 1`** returned only the diastolic row. `limit` now counts observations.
+- **psycopg's async driver refuses the Proactor event loop** that uvicorn and the MCP stdio client need on Windows. The checkpointer and draft store use the sync driver in worker threads.
+- **Dates:** with a UTC session, `to_char` shifted evening results a day. The MCP session uses America/Chicago, the offset Synthea wrote.
+- **Garbled `²` and `≥`** in 31 of 70 calculator answers (`mÂ²`). Not the runner or the API, and three replays came back clean. Parked; scoring is unaffected.
+
+**Decided.**
+- The API and MCP server run on the host in M3, with MCP over stdio. Containers, and llama-server access from them, are M4.
+- The model never sees `patient_id`: it is removed from the tool schemas and injected on every call.
+- Citations are `[id]`. An answer is verified when every cited id came from a tool in the same turn and at least one is cited, unless no tool returned anything citable.
+- The eval harness stays a plain Python runner: one JSONL per run already gives resume and per-case records.
+- A migration runner (`db/migrate.py`) replaces the initdb mount.
+- The guideline corpus is 12 public-domain pages (10 USPSTF, 2 CDC), 454 chunks, exact scan.
+- The calculator suite has 40 chart cases (eGFR, BMI) and 30 stated-findings cases (CHA₂DS₂-VASc, HAS-BLED), because the synthetic charts can't support the latter two.
