@@ -65,21 +65,17 @@ Guardrails against overengineering:
 
 ## Current milestone
 
-M3: agent. The MCP server with the five tools in `ARCHITECTURE.md`, each call written to `audit_log`:
-- `fhir_search`, parameterized
-- `chart_search`, which reuses `retrieval/search.py`
-- `guideline_search`, which needs the guideline corpus loaded
-- `calc_score`
-- `draft_note`, which only creates pending drafts
+M4: product and pipeline.
+- **UI (Next.js):** a patient picker, a timeline summary, streaming chat with citation chips that open the source, and an approval queue with approve, reject and a diff view.
+- **Tracing:** OpenTelemetry spans for requests, graph nodes, tool calls and LLM calls, sent to Langfuse in the `tracing` compose profile.
+- **CI (GitHub Actions):** ruff, pyright, pytest and an eval smoke subset against recorded LLM responses. On main: a container build, a Trivy scan and a push to GHCR.
+- **Helm chart:** linted and installed on k3d in CI.
 
-Calculators for eGFR CKD-EPI 2021, CHA₂DS₂-VASc, HAS-BLED and BMI, with unit tests against published reference values. The LangGraph agent: plan, up to 3 tool calls, an answer with citations, a citation check, and an approval interrupt before `draft_note` commits. The FastAPI endpoints with SSE streaming. A resumable eval runner for the structured Q&A and calculator suites. The LLM is mocked in tests; only the eval runner calls `LLM_BASE_URL`. Done when both suites run end to end against the `quality` profile.
+Done when the PR pipeline is green and a full request shows as one trace.
 
-Items parked for M3 in `PARKING_LOT.md`:
+Items parked for M4 in `PARKING_LOT.md`:
 - container access to llama-server
-- the guideline corpus
-- a migration runner
-- the eval harness choice
+- MCP over streamable HTTP once the server has its own container
+- garbled non-ASCII in answers, which the UI will show
 
-Thinking mode is on by default, so budget `max_tokens` for reasoning (see `docs/build_log.md`, M1).
-
-Done: M1 (tag `m1`, `evals/results/m1_baseline.json`) and M2 (tag `m2`, `evals/results/m2_retrieval_baseline.json`). Serve the model with `.\models\serve.ps1 -Profile quality`. Load data with `docker compose up -d`, then run the Dagster materialization from `ARCHITECTURE.md`.
+Done: M1 (tag `m1`, `evals/results/m1_baseline.json`), M2 (tag `m2`, `evals/results/m2_retrieval_baseline.json`) and M3 (tag `m3`, `evals/results/m3_qa_baseline.json` and `m3_calc_baseline.json`). Serve the model with `.\models\serve.ps1 -Profile quality`. Load data with `docker compose up -d`, `uv run --env-file .env python -m db.migrate`, then the Dagster materialization from `ARCHITECTURE.md`. Run the API with `uv run --env-file .env uvicorn agent.api:app --port 8000`. Thinking mode is on by default, so budget `max_tokens` for reasoning.
