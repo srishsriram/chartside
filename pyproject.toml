@@ -29,7 +29,7 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.pyright]
 pythonVersion = "3.12"
-include = ["ingestion", "retrieval", "evals", "tests"]
+include = ["db", "ingestion", "retrieval", "evals", "tests"]
 typeCheckingMode = "standard"
 venvPath = "."
 venv = ".venv"
