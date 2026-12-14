@@ -1,0 +1,142 @@
+"""Fixed, parameterized queries over the FHIR tables.
+
+The model chooses a query and fills its parameters; it never writes SQL.
+Every query is filtered by patient_id in SQL. Every row carries the FHIR
+resource id, which is what an answer cites.
+"""
+
+from datetime import date
+from typing import Any, Literal, LiteralString
+
+import psycopg
+from psycopg.rows import dict_row
+
+FhirQuery = Literal["labs", "active_medications", "problem_list", "encounters", "demographics"]
+MAX_ROWS = 20
+
+# Common names and abbreviations for the LOINC codes in the synthetic charts.
+# Anything else falls back to a substring match on the observation display.
+LAB_ALIASES: dict[str, tuple[str, ...]] = {
+    "hba1c": ("4548-4",),
+    "a1c": ("4548-4",),
+    "hemoglobin a1c": ("4548-4",),
+    "creatinine": ("2160-0", "38483-4"),
+    "egfr": ("33914-3",),
+    "gfr": ("33914-3",),
+    "ldl": ("18262-6",),
+    "ldl cholesterol": ("18262-6",),
+    "bmi": ("39156-5",),
+    "body mass index": ("39156-5",),
+    "blood pressure": ("8480-6", "8462-4"),
+    "bp": ("8480-6", "8462-4"),
+    "systolic blood pressure": ("8480-6",),
+    "diastolic blood pressure": ("8462-4",),
+    "weight": ("29463-7",),
+    "body weight": ("29463-7",),
+    "height": ("8302-2",),
+    "body height": ("8302-2",),
+    "potassium": ("2823-3", "6298-4"),
+}
+
+LABS_SQL: LiteralString = """
+SELECT id, code, display, value_num AS value, value_text, unit,
+       to_char(effective_at, 'YYYY-MM-DD') AS date
+FROM observations
+WHERE patient_id = %(patient_id)s
+  AND (code = ANY(%(codes)s) OR display ILIKE %(pattern)s)
+  AND (%(since)s::date IS NULL OR effective_at >= %(since)s::date)
+  AND (%(until)s::date IS NULL OR effective_at < %(until)s::date + 1)
+ORDER BY effective_at DESC, id, component_idx
+LIMIT %(limit)s
+"""
+
+ACTIVE_MEDICATIONS_SQL: LiteralString = """
+SELECT id, display, to_char(authored_at, 'YYYY-MM-DD') AS prescribed_on
+FROM medication_requests
+WHERE patient_id = %(patient_id)s AND status = 'active'
+ORDER BY authored_at DESC, id
+LIMIT %(limit)s
+"""
+
+PROBLEM_LIST_SQL: LiteralString = """
+SELECT id, display, to_char(onset_at, 'YYYY-MM-DD') AS onset
+FROM conditions
+WHERE patient_id = %(patient_id)s AND clinical_status = 'active'
+ORDER BY onset_at DESC, id
+LIMIT %(limit)s
+"""
+
+ENCOUNTERS_SQL: LiteralString = """
+SELECT id, to_char(start_at, 'YYYY-MM-DD') AS date, class_code, type_display, reason_display
+FROM encounters
+WHERE patient_id = %(patient_id)s
+ORDER BY start_at DESC, id
+LIMIT %(limit)s
+"""
+
+DEMOGRAPHICS_SQL: LiteralString = """
+SELECT id, to_char(birth_date, 'YYYY-MM-DD') AS birth_date, gender
+FROM patients
+WHERE id = %(patient_id)s
+"""
+
+
+def like_pattern(text: str) -> str:
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
+def lab_filter(name: str | None, code: str | None) -> tuple[list[str], str | None]:
+    """LOINC codes and an optional display pattern for a lab query."""
+    if code:
+        return [code], None
+    if not name:
+        raise ValueError("labs needs a test name or a LOINC code")
+    aliased = LAB_ALIASES.get(name.strip().lower())
+    if aliased:
+        return list(aliased), None
+    return [], like_pattern(name.strip())
+
+
+def fetch(
+    conn: psycopg.Connection[Any], sql: LiteralString, params: dict[str, Any]
+) -> list[dict[str, Any]]:
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(sql, params)
+        return cur.fetchall()
+
+
+def clamp_limit(limit: int | None, default: int) -> int:
+    return max(1, min(limit or default, MAX_ROWS))
+
+
+def run_fhir_query(
+    conn: psycopg.Connection[Any],
+    patient_id: str,
+    query: FhirQuery,
+    name: str | None = None,
+    code: str | None = None,
+    since: date | None = None,
+    until: date | None = None,
+    limit: int | None = None,
+) -> list[dict[str, Any]]:
+    """Run one of the fixed queries for one patient."""
+    base: dict[str, Any] = {"patient_id": patient_id}
+    if query == "labs":
+        codes, pattern = lab_filter(name, code)
+        params = {
+            **base,
+            "codes": codes,
+            "pattern": pattern,
+            "since": since,
+            "until": until,
+            "limit": clamp_limit(limit, 10),
+        }
+        return fetch(conn, LABS_SQL, params)
+    if query == "active_medications":
+        return fetch(conn, ACTIVE_MEDICATIONS_SQL, {**base, "limit": MAX_ROWS})
+    if query == "problem_list":
+        return fetch(conn, PROBLEM_LIST_SQL, {**base, "limit": MAX_ROWS})
+    if query == "encounters":
+        return fetch(conn, ENCOUNTERS_SQL, {**base, "limit": clamp_limit(limit, 5)})
+    return fetch(conn, DEMOGRAPHICS_SQL, base)
