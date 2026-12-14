@@ -59,7 +59,7 @@ class AgentState(TypedDict):
 
 class DraftDecider(Protocol):
     async def decide(
-        self, draft_id: str, decision: str, physician: str
+        self, draft_id: str, decision: str, physician: str, body: str | None = None
     ) -> dict[str, Any] | None: ...
 
 
@@ -178,7 +178,9 @@ def build_graph(
         draft_id = state.get("draft_id")
         assert draft_id is not None
         decision = cast(dict[str, str], interrupt({"draft_id": draft_id}))
-        await drafts.decide(draft_id, decision["decision"], decision["physician"])
+        await drafts.decide(
+            draft_id, decision["decision"], decision["physician"], decision.get("body")
+        )
         return {"decision": decision["decision"]}
 
     def after_plan(state: AgentState) -> Literal["tools", "citation_check"]:

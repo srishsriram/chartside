@@ -122,5 +122,5 @@ def test_draft_waits_for_physician_approval_before_committing() -> None:
 
     resume = Command(resume={"decision": "approve", "physician": "dr-test"})
     done = asyncio.run(graph.ainvoke(resume, config))
-    assert drafts.decisions == [(draft_id, "approve", "dr-test")]
+    assert drafts.decisions == [(draft_id, "approve", "dr-test", None)]
     assert done["decision"] == "approve"

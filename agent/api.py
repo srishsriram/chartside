@@ -12,7 +12,12 @@ POST /patients/{id}/ask and /summary stream Server-Sent Events:
   approval_required a draft waits for a physician {"draft_id"}
   error             the request failed            {"message"}
 Drafts are listed, approved and rejected through /drafts. Approving or rejecting
-resumes the agent thread that is waiting on that draft.
+resumes the agent thread that is waiting on that draft; an approval can carry the
+physician's edited text.
+
+Read-only views for the UI, with no model involved: GET /patients, GET
+/patients/{id}/overview and GET /patients/{id}/sources/{source_id} (what a citation
+points to). GET /healthz is for probes.
 """
 
 import json
@@ -37,6 +42,7 @@ from langgraph.types import Command
 from psycopg.rows import DictRow, dict_row
 from pydantic import BaseModel, Field
 
+from agent.chart import ChartReader
 from agent.checkpoint import ThreadedPostgresSaver
 from agent.config import load_settings
 from agent.graph import AgentState, build_graph
@@ -57,10 +63,17 @@ class Drafts(Protocol):
     async def list(self, status: str | None) -> list[dict[str, Any]]: ...
 
 
+class Chart(Protocol):
+    async def patients(self) -> list[dict[str, Any]]: ...
+    async def overview(self, patient_id: str) -> dict[str, Any] | None: ...
+    async def source(self, patient_id: str, source_id: str) -> dict[str, Any] | None: ...
+
+
 @dataclass(frozen=True)
 class Services:
     graph: Graph
     drafts: Drafts
+    chart: Chart
 
 
 class AskRequest(BaseModel):
@@ -69,6 +82,10 @@ class AskRequest(BaseModel):
 
 class DecisionRequest(BaseModel):
     physician: str = Field(min_length=1, max_length=100)
+
+
+class ApprovalRequest(DecisionRequest):
+    body: str | None = Field(default=None, min_length=1, max_length=20000)
 
 
 Lifespan = Callable[[FastAPI], AbstractAsyncContextManager[None]]
@@ -94,7 +111,7 @@ async def production_lifespan(app: FastAPI) -> AsyncGenerator[None]:
                 settings.llm_base_url, settings.llm_model, settings.llm_max_tokens
             )
             graph = build_graph(llm, McpToolRunner(client), drafts, saver)
-            app.state.services = Services(graph, drafts)
+            app.state.services = Services(graph, drafts, ChartReader(settings.database_url))
             yield
 
 
@@ -168,6 +185,28 @@ def create_app(lifespan: Lifespan = production_lifespan) -> FastAPI:
         state = new_state(patient_id, system, text)
         return StreamingResponse(agent_events(svc.graph, state), media_type="text/event-stream")
 
+    @app.get("/healthz")
+    async def healthz() -> dict[str, str]:  # pyright: ignore[reportUnusedFunction]
+        return {"status": "ok"}
+
+    @app.get("/patients")
+    async def patients(request: Request) -> list[dict[str, Any]]:  # pyright: ignore[reportUnusedFunction]
+        return await services(request).chart.patients()
+
+    @app.get("/patients/{patient_id}/overview")
+    async def overview(request: Request, patient_id: str) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
+        found = await services(request).chart.overview(patient_id)
+        if found is None:
+            raise HTTPException(404, "unknown patient")
+        return found
+
+    @app.get("/patients/{patient_id}/sources/{source_id}")
+    async def source(request: Request, patient_id: str, source_id: str) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
+        found = await services(request).chart.source(patient_id, source_id)
+        if found is None:
+            raise HTTPException(404, "no such source for this patient")
+        return found
+
     @app.post("/patients/{patient_id}/ask")
     async def ask(request: Request, patient_id: str, body: AskRequest) -> StreamingResponse:  # pyright: ignore[reportUnusedFunction]
         return await stream(request, patient_id, ASK_SYSTEM, body.question)
@@ -180,8 +219,19 @@ def create_app(lifespan: Lifespan = production_lifespan) -> FastAPI:
     async def list_drafts(request: Request, status: str | None = "pending") -> list[dict[str, Any]]:  # pyright: ignore[reportUnusedFunction]
         return await services(request).drafts.list(status)
 
+    @app.get("/drafts/{draft_id}")
+    async def get_draft(request: Request, draft_id: uuid.UUID) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
+        draft = await services(request).drafts.get(str(draft_id))
+        if draft is None:
+            raise HTTPException(404, "unknown draft")
+        return draft
+
     async def decide(
-        request: Request, draft_id: uuid.UUID, decision: str, physician: str
+        request: Request,
+        draft_id: uuid.UUID,
+        decision: str,
+        physician: str,
+        body: str | None = None,
     ) -> dict[str, Any]:
         svc = services(request)
         draft = await svc.drafts.get(str(draft_id))
@@ -193,7 +243,7 @@ def create_app(lifespan: Lifespan = production_lifespan) -> FastAPI:
         snapshot = await svc.graph.aget_state(config)
         if not snapshot.interrupts:
             raise HTTPException(409, "no agent run is waiting on this draft")
-        resume = Command(resume={"decision": decision, "physician": physician})
+        resume = Command(resume={"decision": decision, "physician": physician, "body": body})
         await svc.graph.ainvoke(resume, config)
         decided = await svc.drafts.get(str(draft_id))
         assert decided is not None
@@ -201,9 +251,9 @@ def create_app(lifespan: Lifespan = production_lifespan) -> FastAPI:
 
     @app.post("/drafts/{draft_id}/approve")
     async def approve(
-        request: Request, draft_id: uuid.UUID, body: DecisionRequest
+        request: Request, draft_id: uuid.UUID, body: ApprovalRequest
     ) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
-        return await decide(request, draft_id, "approve", body.physician)
+        return await decide(request, draft_id, "approve", body.physician, body.body)
 
     @app.post("/drafts/{draft_id}/reject")
     async def reject(

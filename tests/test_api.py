@@ -11,7 +11,9 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from agent.api import Services, create_app
 from agent.graph import build_graph
-from tests.fakes import FakeDrafts, FakeLlm, FakeTools, load, reply_from
+from tests.fakes import FakeChart, FakeDrafts, FakeLlm, FakeTools, load, reply_from
+
+OBS = "3c65036d-d175-f867-c8f4-1e611fd9259a"
 
 
 def client_for(fixture_name: str) -> tuple[TestClient, FakeDrafts, dict[str, Any]]:
@@ -26,7 +28,8 @@ def client_for(fixture_name: str) -> tuple[TestClient, FakeDrafts, dict[str, Any
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-        app.state.services = Services(graph, drafts)
+        chart = FakeChart(fixture["patient_id"], {OBS: {"kind": "observation", "id": OBS}})
+        app.state.services = Services(graph, drafts, chart)
         yield
 
     return TestClient(create_app(lifespan)), drafts, fixture
@@ -83,7 +86,36 @@ def test_draft_is_pending_until_a_physician_approves_it() -> None:
         approved = client.post(f"/drafts/{draft_id}/approve", json={"physician": "dr-test"})
         assert approved.status_code == 200
         assert approved.json()["status"] == "approved"
-        assert drafts.decisions == [(draft_id, "approve", "dr-test")]
+        assert drafts.decisions == [(draft_id, "approve", "dr-test", None)]
 
         again = client.post(f"/drafts/{draft_id}/reject", json={"physician": "dr-test"})
         assert again.status_code == 409
+
+
+def test_approval_carries_the_physicians_edit() -> None:
+    client, drafts, fixture = client_for("draft")
+    with client:
+        stream = events(
+            client.post(
+                f"/patients/{fixture['patient_id']}/ask", json={"question": fixture["question"]}
+            ).text
+        )
+        draft_id = stream[-1][1]["draft_id"]
+        edited = "BP 128/82 at today's visit. Recheck in 3 months."
+        response = client.post(
+            f"/drafts/{draft_id}/approve", json={"physician": "dr-test", "body": edited}
+        )
+        assert response.status_code == 200
+        assert drafts.decisions == [(draft_id, "approve", "dr-test", edited)]
+
+
+def test_read_only_chart_views() -> None:
+    client, _, fixture = client_for("bmi")
+    patient = fixture["patient_id"]
+    with client:
+        assert client.get("/healthz").json() == {"status": "ok"}
+        assert [p["id"] for p in client.get("/patients").json()] == [patient]
+        assert client.get(f"/patients/{patient}/overview").status_code == 200
+        assert client.get("/patients/nobody/overview").status_code == 404
+        assert client.get(f"/patients/{patient}/sources/{OBS}").json()["kind"] == "observation"
+        assert client.get(f"/patients/nobody/sources/{OBS}").status_code == 404

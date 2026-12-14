@@ -75,7 +75,7 @@ class FakeDrafts:
     def __init__(self, patients: tuple[str, ...] = ()) -> None:
         self.patients = set(patients)
         self.rows: dict[str, dict[str, Any]] = {}
-        self.decisions: list[tuple[str, str, str]] = []
+        self.decisions: list[tuple[str, str, str, str | None]] = []
 
     def add(self, draft_id: str, patient_id: str, thread_id: str) -> None:
         self.rows[draft_id] = {
@@ -85,8 +85,10 @@ class FakeDrafts:
             "status": "pending",
         }
 
-    async def decide(self, draft_id: str, decision: str, physician: str) -> dict[str, Any] | None:
-        self.decisions.append((draft_id, decision, physician))
+    async def decide(
+        self, draft_id: str, decision: str, physician: str, body: str | None = None
+    ) -> dict[str, Any] | None:
+        self.decisions.append((draft_id, decision, physician, body))
         row = self.rows.get(draft_id)
         if row is not None:
             row["status"] = {"approve": "approved", "reject": "rejected"}[decision]
@@ -101,3 +103,24 @@ class FakeDrafts:
 
     async def list(self, status: str | None) -> list[dict[str, Any]]:
         return [r for r in self.rows.values() if status is None or r["status"] == status]
+
+
+class FakeChart:
+    """The API's read-only chart views, from fixed data."""
+
+    def __init__(
+        self, patient_id: str = "", sources: dict[str, dict[str, Any]] | None = None
+    ) -> None:
+        self.patient_id = patient_id
+        self.sources = sources or {}
+
+    async def patients(self) -> list[dict[str, Any]]:
+        return [{"id": self.patient_id, "gender": "female", "age_years": 61}]
+
+    async def overview(self, patient_id: str) -> dict[str, Any] | None:
+        if patient_id != self.patient_id:
+            return None
+        return {"patient": {"id": patient_id}, "problems": [], "medications": [], "encounters": []}
+
+    async def source(self, patient_id: str, source_id: str) -> dict[str, Any] | None:
+        return self.sources.get(source_id) if patient_id == self.patient_id else None

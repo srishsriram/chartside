@@ -14,10 +14,13 @@ from psycopg.types.json import Jsonb
 
 DRAFT_COLUMNS = (
     "id::text AS id, patient_id, thread_id, title, body, citations, status, "
-    "created_at, decided_at, decided_by"
+    "created_at, decided_at, decided_by, approved_body, edited"
 )
+# On approval, approved_body is the physician's edit if there is one, else the draft.
 DECIDE_SQL = (
-    "UPDATE drafts SET status = %(status)s, decided_at = now(), decided_by = %(physician)s "
+    "UPDATE drafts SET status = %(status)s, decided_at = now(), decided_by = %(physician)s, "
+    "approved_body = CASE WHEN %(status)s = 'approved' THEN coalesce(%(body)s, body) END, "
+    "edited = CASE WHEN %(status)s = 'approved' THEN coalesce(%(body)s, body) <> body END "
     "WHERE id = %(id)s AND status = 'pending' RETURNING " + DRAFT_COLUMNS
 )
 AUDIT_SQL = "INSERT INTO audit_log (actor, tool, args, result_hash) VALUES (%s, %s, %s, %s)"
@@ -59,19 +62,22 @@ class DraftStore:
 
         return await asyncio.to_thread(run)
 
-    async def decide(self, draft_id: str, decision: str, physician: str) -> dict[str, Any] | None:
-        """Move a pending draft to approved or rejected; None if it was not pending."""
+    async def decide(
+        self, draft_id: str, decision: str, physician: str, body: str | None = None
+    ) -> dict[str, Any] | None:
+        """Move a pending draft to approved or rejected; None if it was not pending.
+        `body` is the physician's edited text, used only on approval."""
         status = STATUS_BY_DECISION[decision]
+        params = {"status": status, "physician": physician, "id": draft_id, "body": body}
 
         def run() -> dict[str, Any] | None:
             with self.connect() as conn, conn.transaction():
-                row = (
-                    conn.cursor(row_factory=dict_row)
-                    .execute(DECIDE_SQL, {"status": status, "physician": physician, "id": draft_id})
-                    .fetchone()
-                )
+                row = conn.cursor(row_factory=dict_row).execute(DECIDE_SQL, params).fetchone()
                 if row is not None:
-                    args = {"draft_id": draft_id, "decision": decision}
+                    args: dict[str, Any] = {"draft_id": draft_id, "decision": decision}
+                    if status == "approved":
+                        args["edited"] = row["edited"]
+                        args["chars_before_after"] = [len(row["body"]), len(row["approved_body"])]
                     digest = json.dumps({"status": status}, sort_keys=True)
                     conn.execute(
                         AUDIT_SQL,
