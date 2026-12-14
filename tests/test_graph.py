@@ -6,74 +6,14 @@ tool results recorded with them, FakeDrafts records approval decisions.
 
 import asyncio
 import json
-from pathlib import Path
 from typing import Any
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from agent.graph import FINAL_ANSWER_NUDGE, MAX_TOOL_CALLS, NO_ANSWER, AgentState, build_graph
-from agent.llm import LlmReply, Message, OnToken, ToolCall, ToolSpec
-from agent.tools import ToolResult
-
-FIXTURES = Path(__file__).parent / "fixtures" / "llm"
-REQUEST_ID = "test-request"
-
-
-def load(name: str) -> dict[str, Any]:
-    return json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
-
-
-def reply_from(raw: dict[str, Any]) -> LlmReply:
-    return LlmReply(
-        content=raw["content"],
-        reasoning=raw.get("reasoning", ""),
-        tool_calls=[ToolCall(c["id"], c["name"], c["arguments"]) for c in raw["tool_calls"]],
-        timings=raw.get("timings", {}),
-    )
-
-
-class FakeLlm:
-    def __init__(self, replies: list[LlmReply]) -> None:
-        self.replies = list(replies)
-        self.calls: list[tuple[list[Message], list[ToolSpec] | None]] = []
-
-    async def complete(
-        self, messages: list[Message], tools: list[ToolSpec] | None, on_token: OnToken
-    ) -> LlmReply:
-        self.calls.append((messages, tools))
-        return self.replies.pop(0)
-
-
-class FakeTools:
-    def __init__(self, results: list[dict[str, Any]]) -> None:
-        self.results = list(results)
-        self.calls: list[tuple[str, dict[str, Any], str, str]] = []
-
-    async def specs(self) -> list[dict[str, Any]]:
-        return [{"type": "function", "function": {"name": "fhir_search", "parameters": {}}}]
-
-    async def call(
-        self, name: str, arguments: dict[str, Any], patient_id: str, request_id: str
-    ) -> ToolResult:
-        self.calls.append((name, arguments, patient_id, request_id))
-        recorded = self.results.pop(0)
-        assert recorded["name"] == name
-        return ToolResult(
-            text=recorded["text"],
-            is_error=recorded["is_error"],
-            ids=frozenset(recorded["ids"]),
-            data=recorded["data"],
-        )
-
-
-class FakeDrafts:
-    def __init__(self) -> None:
-        self.decisions: list[tuple[str, str, str]] = []
-
-    async def decide(self, draft_id: str, decision: str, physician: str) -> dict[str, Any] | None:
-        self.decisions.append((draft_id, decision, physician))
-        return {"id": draft_id}
+from agent.llm import LlmReply, ToolCall
+from tests.fakes import REQUEST_ID, FakeDrafts, FakeLlm, FakeTools, load, reply_from
 
 
 def inputs(patient_id: str, question: str) -> AgentState:

@@ -39,16 +39,23 @@ LAB_ALIASES: dict[str, tuple[str, ...]] = {
     "potassium": ("2823-3", "6298-4"),
 }
 
+# `limit` counts observations, not rows: a blood pressure is one observation stored
+# as two component rows (systolic, diastolic) that share its id.
 LABS_SQL: LiteralString = """
-SELECT id, code, display, value_num AS value, value_text, unit,
-       to_char(effective_at, 'YYYY-MM-DD') AS date
-FROM observations
-WHERE patient_id = %(patient_id)s
-  AND (code = ANY(%(codes)s) OR display ILIKE %(pattern)s)
-  AND (%(since)s::date IS NULL OR effective_at >= %(since)s::date)
-  AND (%(until)s::date IS NULL OR effective_at < %(until)s::date + 1)
-ORDER BY effective_at DESC, id, component_idx
-LIMIT %(limit)s
+WITH matched AS (
+    SELECT id, component_idx, code, display, value_num, value_text, unit, effective_at
+    FROM observations
+    WHERE patient_id = %(patient_id)s
+      AND (code = ANY(%(codes)s) OR display ILIKE %(pattern)s)
+      AND (%(since)s::date IS NULL OR effective_at >= %(since)s::date)
+      AND (%(until)s::date IS NULL OR effective_at < %(until)s::date + 1)
+), latest AS (
+    SELECT id FROM matched GROUP BY id ORDER BY max(effective_at) DESC, id LIMIT %(limit)s
+)
+SELECT m.id, m.code, m.display, m.value_num AS value, m.value_text, m.unit,
+       to_char(m.effective_at, 'YYYY-MM-DD') AS date
+FROM matched m JOIN latest USING (id)
+ORDER BY m.effective_at DESC, m.id, m.component_idx
 """
 
 ACTIVE_MEDICATIONS_SQL: LiteralString = """
