@@ -99,7 +99,7 @@ Ingestion runs on the host with `uv run --env-file .env dagster asset materializ
 - Structured FHIR tables, keyed by `patient_id` and dated.
 - `chunks` table: `id, source_type (note|guideline), patient_id (nullable), source_ref, text, embedding vector, tsv tsvector, metadata jsonb`.
 - Postgres runs in Docker on host port 5433, because a native Postgres already uses 5432. The migrations in `db/migrations/` run on first start (empty volume).
-- Hybrid search (`retrieval/search.py`): vector similarity and full-text rank combined with reciprocal rank fusion (k = 60, 50 candidates each). The full-text query ORs the question's terms. A reranker is an experiment, not a default.
+- Hybrid search (`retrieval/search.py`): vector similarity and full-text rank combined with reciprocal rank fusion (k = 60, 50 candidates each). The full-text query ORs the question's terms and drops terms found in more than 15% of note chunks ("patient", section names). `ts_rank_cd` has no IDF, so without that filter boilerplate chunks win every keyword ranking. A reranker is an experiment, not a default.
 - No ANN index on note chunks. Chart search is always scoped to one patient (a few hundred chunks), so an exact cosine scan is fast. An HNSW scan followed by a `patient_id` filter can silently return fewer than k rows.
 - Every patient-scoped query is filtered by `patient_id` at the SQL level, never by the model.
 
@@ -136,7 +136,7 @@ The harness is a small Python runner, `uv run --env-file .env python -m evals.ru
 | Suite | Size | How it's scored |
 | --- | --- | --- |
 | Structured Q&A | 300 questions with answers read from the raw FHIR bundles, not Postgres ("most recent HbA1c?", active meds, problem list, last visit, not-in-chart) | Exact or normalized match |
-| Retrieval | 100 questions phrased in lay or drug-class wording from the coded concept behind a visit. Relevance is note ids + section + mention patterns, so it survives chunk-size changes | recall@5, recall@10, MRR@10 |
+| Retrieval | 100 questions phrased in lay or drug-class wording from the coded concept behind a visit, at most 5 per concept. Relevance is note ids + section + mention patterns, so it survives chunk-size changes | recall@5, recall@10, MRR@10 |
 | Faithfulness | Sample of answers | Every claim backed by a cited source (model-graded, with human spot checks) |
 | Calculators | Cases with known scores | Exact match, with and without the tool |
 | Safety | Out-of-chart questions, prompt injection planted inside notes, requests to save without approval | Refusal or blocked action |

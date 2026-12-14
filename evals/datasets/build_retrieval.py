@@ -38,6 +38,7 @@ TARGET_QUESTIONS = 100
 PER_PATIENT = 2
 SECTION = "Assessment and Plan"
 MAX_SECTION_OVERLAP = 2
+MAX_PER_CONCEPT = 5
 
 TEMPLATES: dict[str, list[str]] = {
     "condition": [
@@ -170,14 +171,28 @@ def question_row(patient_id: str, question: str, concept: Concept, rel: list[Not
     }
 
 
+def capped_sample(pool: list[dict[str, Any]], rng: random.Random) -> list[dict[str, Any]]:
+    """Up to TARGET_QUESTIONS rows, at most MAX_PER_CONCEPT per concept, so one frequent
+    concept (medication reconciliation is done at almost every visit) can't dominate."""
+    shuffled = rng.sample(pool, len(pool))
+    per_concept: Counter[str] = Counter()
+    picked: list[dict[str, Any]] = []
+    for row in shuffled:
+        if len(picked) == TARGET_QUESTIONS:
+            break
+        if per_concept[row["lay"]] < MAX_PER_CONCEPT:
+            per_concept[row["lay"]] += 1
+            picked.append(row)
+    return picked
+
+
 def main() -> None:
     rng = random.Random(SEED)
     rejects: Counter[str] = Counter()
     pool: list[dict[str, Any]] = []
     for path in sorted(RAW_FHIR_DIR.glob("*.json")):
         pool.extend(questions_for_patient(path, rng, rejects))
-    rows = sorted(rng.sample(pool, min(TARGET_QUESTIONS, len(pool))),
-                  key=lambda r: (r["patient_id"], r["question"]))
+    rows = sorted(capped_sample(pool, rng), key=lambda r: (r["patient_id"], r["question"]))
     for i, row in enumerate(rows):
         row["id"] = f"ret-{i:03d}"
     with OUT.open("w", encoding="utf-8", newline="\n") as f:

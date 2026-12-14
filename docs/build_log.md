@@ -24,15 +24,26 @@
 - Loaded into Postgres: 6,208 encounters, 4,544 conditions, 104,463 observation rows (blood pressure split into components), 6,760 medication requests and 6,208 notes.
 - 37,358 chunks, all embedded.
 - Ingestion took 24 minutes: flatten 18 s, Presidio 3 min, chunking 2 s, embeddings 20.5 min on the CPU.
-- **Retrieval baseline (hybrid search, bge-small, 200-word chunks, n=100): recall@5 0.50, recall@10 0.62, MRR@10 0.36.** By kind:
+- **Retrieval baseline (hybrid search, bge-small, 200-word chunks, n=100, 36 concepts with at most 5 questions each): recall@5 0.62, recall@10 0.76, MRR@10 0.46.** By kind:
 
   | Kind | n | recall@5 | recall@10 |
   | --- | --- | --- | --- |
-  | Procedures | 32 | 0.63 | 0.72 |
-  | Conditions | 42 | 0.45 | 0.60 |
-  | Medications | 26 | 0.42 | 0.54 |
+  | Conditions | 49 | 0.61 | 0.73 |
+  | Medications | 31 | 0.61 | 0.81 |
+  | Procedures | 20 | 0.65 | 0.75 |
 
   Every question has at least one relevant chunk in the database, so each miss is a retrieval failure. Details are in `evals/results/m2_retrieval_baseline.json`.
+- **Same 100 questions, other configurations:**
+
+  | Configuration | recall@5 | recall@10 | MRR@10 |
+  | --- | --- | --- | --- |
+  | Hybrid with the original full-text query (bug below) | 0.48 | 0.63 | 0.36 |
+  | Hybrid, fixed (the baseline) | 0.62 | 0.76 | 0.46 |
+  | Vector only | 0.72 | 0.84 | 0.59 |
+
+- **Hand checks:**
+  - 20 of 20 Q&A pairs matched the raw FHIR.
+  - None of 10 retrieval questions gave the answer away.
 
 **What broke.**
 - Java wasn't on PATH (JDK 17 was installed, but the shell was stale). The script now uses `JAVA_HOME` when it's set.
@@ -41,10 +52,13 @@
 - Dagster rejects the `context` annotation when `from __future__ import annotations` turns it into a string. Removed that import from `assets.py`.
 - spaCy NER tagged lowercase clinical terms as identifiers (`covid-19` and `mrna` as LOCATION, `bee venom` as PERSON) and missed Synthea names like `Adán600`. Fixed with a per-patient name deny list, by dropping NER hits with no uppercase letter, and by not redacting URLs.
 - Postgres renders `note_date` in UTC, which shifted evening visits a day forward. Chunk headers now take the date from the note's first line.
+- **Full-text bug, found by hand searches after the first baseline (recall@10 0.62).** The keyword query ORs its terms, and `ts_rank_cd` has no IDF. Every question contains "patient" (in 43% of chunks), so boilerplate Social History chunks, which say "Patient" six times, topped the keyword ranking for every question. Fusion then pushed them above the right chunk. Fixed by dropping query terms that appear in more than 15% of note chunks: each note has about six chunks, so a term found in every note sits near 16.6%. The cutoff was set from the term statistics before re-running the eval.
+- **Dataset skew.** 19 of the first 100 retrieval questions were "medication reconciliation", which happens at almost every visit and is easy to retrieve. Capped at 5 questions per concept and regenerated. The cap alone barely moved the old search (0.62 → 0.63).
 
 **Decided.**
 - Ingestion runs on the host and compose runs only Postgres, which keeps the WSL2 budget at 8 GB. Postgres is on port 5433 because a native Postgres has 5432.
 - No ANN index. Patient-scoped search is an exact scan over about 370 chunks.
-- The full-text side ORs the query terms, because natural-language questions never match on AND.
+- The full-text side ORs the query terms, because natural-language questions never match on AND. It skips terms that are in more than 15% of note chunks.
 - Retrieval relevance is note ids + section + mention patterns, not chunk ids, so chunk-size experiments in M5 don't invalidate the dataset.
-- The baseline's main weakness is clinical synonyms: "chest cold" doesn't find "acute bronchitis", and "camera exam of the large bowel" doesn't find "colonoscopy". This is the "before" number for the M5 retrieval experiments.
+- Hybrid stays the default even though vector-only scores higher here. These questions share no words with the notes by design, so keyword search can only add noise on this set. Agent queries in M3 will mostly use clinical terms, where keyword search should help. M5 decides with a second question set in clinical wording.
+- The remaining misses are mostly clinical synonyms the small embedder doesn't know. "A test of coughed-up phlegm" missed "sputum examination" 5 of 5 times, "borderline high blood sugar" missed "prediabetes" 4 of 5 times, and "a nonsteroidal anti-inflammatory" missed "ibuprofen"/"naproxen" 4 of 5 times. This is the "before" number for the M5 retrieval experiments.
