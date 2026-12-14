@@ -65,6 +65,21 @@ Guardrails against overengineering:
 
 ## Current milestone
 
-M2: data and retrieval. Synthea data for 100 patients in `data/raw/`, Postgres 16 + pgvector in Docker Compose, numbered migrations for the FHIR tables, `chunks` and `audit_log`, the Dagster ingestion assets, hybrid search (vector + full-text with reciprocal rank fusion, scoped by `patient_id` in SQL), and the eval harness with the structured Q&A and retrieval suites. No LLM calls: retrieval evals don't need the model. Done when `docker compose up` loads 100 patients and the retrieval baseline (recall@5, recall@10, MRR) is recorded.
+M3: agent. The MCP server with the five tools in `ARCHITECTURE.md`, each call written to `audit_log`:
+- `fhir_search`, parameterized
+- `chart_search`, which reuses `retrieval/search.py`
+- `guideline_search`, which needs the guideline corpus loaded
+- `calc_score`
+- `draft_note`, which only creates pending drafts
 
-M1 is done (tag `m1`). Baseline in `evals/results/m1_baseline.json`. Serve the model with `.\models\serve.ps1 -Profile quality`.
+Calculators for eGFR CKD-EPI 2021, CHA₂DS₂-VASc, HAS-BLED and BMI, with unit tests against published reference values. The LangGraph agent: plan, up to 3 tool calls, an answer with citations, a citation check, and an approval interrupt before `draft_note` commits. The FastAPI endpoints with SSE streaming. A resumable eval runner for the structured Q&A and calculator suites. The LLM is mocked in tests; only the eval runner calls `LLM_BASE_URL`. Done when both suites run end to end against the `quality` profile.
+
+Items parked for M3 in `PARKING_LOT.md`:
+- container access to llama-server
+- the guideline corpus
+- a migration runner
+- the eval harness choice
+
+Thinking mode is on by default, so budget `max_tokens` for reasoning (see `docs/build_log.md`, M1).
+
+Done: M1 (tag `m1`, `evals/results/m1_baseline.json`) and M2 (tag `m2`, `evals/results/m2_retrieval_baseline.json`). Serve the model with `.\models\serve.ps1 -Profile quality`. Load data with `docker compose up -d`, then run the Dagster materialization from `ARCHITECTURE.md`.
