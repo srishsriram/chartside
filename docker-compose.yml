@@ -1,6 +1,10 @@
-# Postgres 16 + pgvector only. Ingestion, the MCP server, the API and the evals
-# run on the host with uv. Apply the schema with
-# `uv run --env-file .env python -m db.migrate` after the container is healthy.
+# docker compose up -d                    Postgres 16 + pgvector only (ingestion, evals and
+#                                         dev servers run on the host with uv)
+# docker compose --profile app up -d      + the API (with its MCP server) and the UI
+#
+# Apply the schema with `uv run --env-file .env python -m db.migrate` after Postgres is
+# healthy; the api service also applies it on start. The model runs natively on Windows
+# (llama-server on 127.0.0.1:8080); Docker Desktop forwards host.docker.internal to it.
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -18,6 +22,44 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    image: chartside-api:dev
+    command: ["sh", "-c", "python -m db.migrate && exec uvicorn agent.api:app --host 0.0.0.0 --port 8000"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      LLM_BASE_URL: http://host.docker.internal:8080/v1
+      LLM_MODEL: ${LLM_MODEL}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-4096}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ui:
+    profiles: ["app"]
+    build:
+      context: ui
+    image: chartside-ui:dev
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 512m
 
 volumes:
   pgdata:
