@@ -4,9 +4,6 @@ version = "0.1.0"
 description = "Local-first physician chart assistant (synthetic data only)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "dagster>=1.13.33",
-    "dagster-webserver>=1.13.33",
-    "en-core-web-lg",
     "fastapi>=0.168.0",
     "fastembed>=0.9.1",
     "httpx>=0.29.0",
@@ -14,9 +11,9 @@ dependencies = [
     "langgraph-checkpoint-postgres>=3.3.0",
     "mcp>=2.3.0",
     "openai>=3.69.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.1",
+    "opentelemetry-sdk>=1.46.1",
     "pgvector>=0.5.1",
-    "presidio-analyzer>=2.2.366",
-    "presidio-anonymizer>=2.2.366",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "uvicorn>=0.56.0",
@@ -24,6 +21,8 @@ dependencies = [
 
 [tool.uv]
 package = false
+# Ingestion (Dagster, Presidio, spaCy) stays out of the API image: --no-group ingest.
+default-groups = ["dev", "ingest"]
 
 [tool.uv.sources]
 en-core-web-lg = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl" }
@@ -48,6 +47,13 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [dependency-groups]
+ingest = [
+    "dagster>=1.13.33",
+    "dagster-webserver>=1.13.33",
+    "en-core-web-lg",
+    "presidio-analyzer>=2.2.366",
+    "presidio-anonymizer>=2.2.366",
+]
 dev = [
     "pyright>=1.1.414",
     "pytest>=9.2.0",

@@ -1,6 +1,13 @@
-# Postgres 16 + pgvector only. Ingestion, the MCP server, the API and the evals
-# run on the host with uv. Apply the schema with
-# `uv run --env-file .env python -m db.migrate` after the container is healthy.
+# docker compose up -d                    Postgres 16 + pgvector only (ingestion, evals and
+#                                         dev servers run on the host with uv)
+# docker compose --profile app up -d      + the API (with its MCP server) and the UI
+# docker compose --profile tracing up -d  + Langfuse (web on localhost:3100, worker,
+#                                         ClickHouse, Redis, MinIO; its metadata lives in
+#                                         a `langfuse` database on the same Postgres)
+#
+# Apply the schema with `uv run --env-file .env python -m db.migrate` after Postgres is
+# healthy; the api service also applies it on start. The model runs natively on Windows
+# (llama-server on 127.0.0.1:8080); Docker Desktop forwards host.docker.internal to it.
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -19,5 +26,174 @@ services:
       timeout: 3s
       retries: 20
 
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    image: chartside-api:dev
+    command: ["sh", "-c", "python -m db.migrate && exec uvicorn agent.api:app --host 0.0.0.0 --port 8000"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      LLM_BASE_URL: http://host.docker.internal:8080/v1
+      LLM_MODEL: ${LLM_MODEL}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-4096}
+      # Tracing is on when .env sets OTEL_EXPORTER_OTLP_ENDPOINT (the host address);
+      # inside Docker the same switch points at Langfuse on the compose network.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:+http://langfuse-web:3000/api/public/otel}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ui:
+    profiles: ["app"]
+    build:
+      context: ui
+    image: chartside-ui:dev
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 512m
+
+  # --- tracing profile: Langfuse v4, adapted from langfuse/langfuse docker-compose.yml ---
+  langfuse-db:
+    profiles: ["tracing"]
+    image: pgvector/pgvector:pg16
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    command: ["sh", "-c", "psql -tAc \"select 1 from pg_database where datname = 'langfuse'\" | grep -q 1 || psql -c 'create database langfuse'"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  langfuse-worker:
+    profiles: ["tracing"]
+    image: docker.langfuse.com/langfuse/langfuse-worker:${LANGFUSE_IMAGE_TAG:-4}
+    depends_on: &langfuse-depends-on
+      langfuse-db:
+        condition: service_completed_successfully
+      clickhouse:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment: &langfuse-env
+      NEXTAUTH_URL: http://localhost:3100
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/langfuse
+      SALT: ${LANGFUSE_SALT}
+      ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY}
+      TELEMETRY_ENABLED: "false"
+      CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_PASSWORD}
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+      LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: minio
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_PASSWORD}
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://minio:9000
+      LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_AUTH: ${LANGFUSE_REDIS_PASSWORD}
+    mem_limit: 768m
+
+  langfuse-web:
+    profiles: ["tracing"]
+    image: docker.langfuse.com/langfuse/langfuse:${LANGFUSE_IMAGE_TAG:-4}
+    depends_on: *langfuse-depends-on
+    environment:
+      <<: *langfuse-env
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET}
+      # Headless init: org, project, API keys and a login, so nothing needs clicking.
+      LANGFUSE_INIT_ORG_ID: chartside
+      LANGFUSE_INIT_ORG_NAME: chartside
+      LANGFUSE_INIT_PROJECT_ID: chartside
+      LANGFUSE_INIT_PROJECT_NAME: chartside
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
+      LANGFUSE_INIT_USER_EMAIL: ${LANGFUSE_INIT_USER_EMAIL}
+      LANGFUSE_INIT_USER_NAME: admin
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD}
+    ports:
+      - "127.0.0.1:3100:3000"
+    mem_limit: 1536m
+
+  clickhouse:
+    profiles: ["tracing"]
+    image: docker.io/clickhouse/clickhouse-server:26.3.62.3
+    user: "101:101"
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD}
+    volumes:
+      - langfuse_clickhouse_data:/var/lib/clickhouse
+      - langfuse_clickhouse_logs:/var/log/clickhouse-server
+    mem_limit: 1536m
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    profiles: ["tracing"]
+    image: cgr.dev/chainguard/minio
+    entrypoint: sh
+    command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: ${LANGFUSE_MINIO_PASSWORD}
+    volumes:
+      - langfuse_minio_data:/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  redis:
+    profiles: ["tracing"]
+    image: docker.io/redis:7
+    command: --requirepass ${LANGFUSE_REDIS_PASSWORD} --maxmemory-policy noeviction
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${LANGFUSE_REDIS_PASSWORD}", "--no-auth-warning", "ping"]
+      interval: 3s
+      timeout: 10s
+      retries: 10
+
 volumes:
   pgdata:
+  langfuse_clickhouse_data:
+  langfuse_clickhouse_logs:
+  langfuse_minio_data:

@@ -32,6 +32,8 @@ class LlmReply:
 
 
 class ChatModel(Protocol):
+    model: str
+
     async def complete(
         self, messages: list[Message], tools: list[ToolSpec] | None, on_token: OnToken
     ) -> LlmReply: ...

@@ -13,7 +13,8 @@
   then does the draft's status change.
 
 Progress is emitted through LangGraph's custom stream: {"type": "status"} per tool
-call and {"type": "token"} per answer token.
+call and {"type": "token"} per answer token. Each node, LLM call and tool call is
+an OpenTelemetry span (see agent/tracing.py).
 """
 
 import json
@@ -27,8 +28,9 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import interrupt
 
 from agent.citations import check_citations
-from agent.llm import ChatModel, LlmReply, Message, ToolCall
+from agent.llm import ChatModel, LlmReply, Message, ToolCall, ToolSpec
 from agent.tools import ToolRunner
+from agent.tracing import clipped, record_generation, span, traced_node
 
 MAX_TOOL_CALLS = 3
 FINAL_ANSWER_NUDGE = (
@@ -59,7 +61,7 @@ class AgentState(TypedDict):
 
 class DraftDecider(Protocol):
     async def decide(
-        self, draft_id: str, decision: str, physician: str
+        self, draft_id: str, decision: str, physician: str, body: str | None = None
     ) -> dict[str, Any] | None: ...
 
 
@@ -102,8 +104,15 @@ def build_graph(
     drafts: DraftDecider,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
 ) -> CompiledStateGraph[AgentState, None, AgentState, AgentState]:
+    async def complete(messages: list[Message], specs: list[ToolSpec] | None) -> LlmReply:
+        with span("llm chat") as current:
+            reply = await llm.complete(messages, specs, on_token)
+            output = {"content": reply.content, "tool_calls": [c.name for c in reply.tool_calls]}
+            record_generation(current, llm.model, messages[-3:], output, reply.timings)
+            return reply
+
     async def plan(state: AgentState) -> dict[str, Any]:
-        reply = await llm.complete(state["messages"], await tools.specs(), on_token)
+        reply = await complete(state["messages"], await tools.specs())
         update: dict[str, Any] = {
             "messages": [*state["messages"], assistant_message(reply)],
             "llm_calls": [*state.get("llm_calls", []), reply.timings],
@@ -120,25 +129,38 @@ def build_graph(
         draft_id = state.get("draft_id")
         for call in pending_calls(state):
             entry: dict[str, Any] = {"name": call.name, "arguments": call.arguments}
-            if used >= MAX_TOOL_CALLS:
-                text, entry["refused"] = REFUSED, True
-            else:
-                used += 1
-                emit({"type": "status", "tool": call.name, "arguments": call.arguments})
-                try:
-                    result = await tools.call(
-                        call.name,
-                        parse_arguments(call.arguments),
-                        state["patient_id"],
-                        state["request_id"],
-                    )
-                except ValueError as exc:
-                    text, entry["is_error"] = f"Error: invalid arguments: {exc}", True
+            attributes = {
+                "langfuse.observation.type": "tool",
+                "langfuse.observation.input": clipped(call.arguments),
+            }
+            with span(f"tool {call.name}", **attributes) as cur:
+                if used >= MAX_TOOL_CALLS:
+                    text, entry["refused"] = REFUSED, True
                 else:
-                    text, entry["is_error"] = result.text, result.is_error
-                    returned |= result.ids
-                    if call.name == "draft_note" and not result.is_error and result.data:
-                        draft_id = str(result.data["id"])
+                    used += 1
+                    emit({"type": "status", "tool": call.name, "arguments": call.arguments})
+                    try:
+                        result = await tools.call(
+                            call.name,
+                            parse_arguments(call.arguments),
+                            state["patient_id"],
+                            state["request_id"],
+                        )
+                    except ValueError as exc:
+                        text, entry["is_error"] = f"Error: invalid arguments: {exc}", True
+                    else:
+                        text, entry["is_error"] = result.text, result.is_error
+                        returned |= result.ids
+                        cur.set_attribute("tool.cited_ids", len(result.ids))
+                        if call.name == "draft_note" and not result.is_error and result.data:
+                            draft_id = str(result.data["id"])
+                cur.set_attributes(
+                    {
+                        "tool.refused": bool(entry.get("refused")),
+                        "tool.is_error": bool(entry.get("is_error")),
+                        "langfuse.observation.output": clipped(text),
+                    }
+                )
             log.append(entry)
             messages.append({"role": "tool", "tool_call_id": call.id, "content": text})
         return {
@@ -151,7 +173,7 @@ def build_graph(
 
     async def answer(state: AgentState) -> dict[str, Any]:
         nudge: Message = {"role": "user", "content": FINAL_ANSWER_NUDGE}
-        reply = await llm.complete([*state["messages"], nudge], None, on_token)
+        reply = await complete([*state["messages"], nudge], None)
         text = RAW_TOOL_CALL.sub("", reply.content).strip() or NO_ANSWER
         return {
             "messages": [*state["messages"], nudge, assistant_message(reply)],
@@ -178,7 +200,9 @@ def build_graph(
         draft_id = state.get("draft_id")
         assert draft_id is not None
         decision = cast(dict[str, str], interrupt({"draft_id": draft_id}))
-        await drafts.decide(draft_id, decision["decision"], decision["physician"])
+        await drafts.decide(
+            draft_id, decision["decision"], decision["physician"], decision.get("body")
+        )
         return {"decision": decision["decision"]}
 
     def after_plan(state: AgentState) -> Literal["tools", "citation_check"]:
@@ -191,11 +215,11 @@ def build_graph(
         return "approval" if state.get("draft_id") else "__end__"
 
     graph = StateGraph(AgentState)
-    graph.add_node("plan", plan)
-    graph.add_node("tools", run_tools)
-    graph.add_node("answer", answer)
-    graph.add_node("citation_check", citation_check)
-    graph.add_node("approval", approval)
+    graph.add_node("plan", traced_node("plan", plan))
+    graph.add_node("tools", traced_node("tools", run_tools))
+    graph.add_node("answer", traced_node("answer", answer))
+    graph.add_node("citation_check", traced_node("citation_check", citation_check))
+    graph.add_node("approval", traced_node("approval", approval))
     graph.add_edge(START, "plan")
     graph.add_conditional_edges("plan", after_plan)
     graph.add_conditional_edges("tools", after_tools)

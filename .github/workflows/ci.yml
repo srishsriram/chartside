@@ -1,0 +1,182 @@
+# Pull requests: lint, type-check, test, replay the eval smoke subset, build and scan
+# both images, install the Helm chart on k3d. Pushes to main also publish the images
+# to GHCR. Actions are pinned to the commit of a release (tag in the comment).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.10.2"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run pyright
+      - run: uv run pytest -q
+      # Replays recorded LLM replies and tool results: no model, no database.
+      - run: uv run python -m evals.run --suite smoke
+
+  ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  images:
+    needs: [python, ui]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api
+            context: .
+            file: agent/Dockerfile
+          - name: ui
+            context: ui
+            file: ui/Dockerfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          load: true
+          tags: chartside-${{ matrix.name }}:ci
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+      # Fail on fixable CRITICAL/HIGH findings. Any .trivyignore entry needs a reason.
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: chartside-${{ matrix.name }}:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+          trivyignores: .trivyignore
+
+  helm:
+    needs: [python, ui]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+      - name: Lint and render
+        run: |
+          helm lint infra/helm/chartside --set database.password=ci-only
+          helm template ci infra/helm/chartside --set database.password=ci-only > /dev/null
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: agent/Dockerfile
+          load: true
+          tags: chartside-api:ci
+          cache-from: type=gha,scope=api
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ui
+          file: ui/Dockerfile
+          load: true
+          tags: chartside-ui:ci
+          cache-from: type=gha,scope=ui
+      - name: Install k3d
+        run: |
+          curl -fsSL -o k3d https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-linux-amd64
+          sudo install -m 0755 k3d /usr/local/bin/k3d && rm k3d
+          k3d version
+      - name: Create cluster and import images
+        run: |
+          k3d cluster create ci --wait --timeout 180s
+          k3d image import chartside-api:ci chartside-ui:ci pgvector/pgvector:pg16 -c ci || \
+            (docker pull pgvector/pgvector:pg16 && k3d image import chartside-api:ci chartside-ui:ci pgvector/pgvector:pg16 -c ci)
+      - name: Install chart
+        run: |
+          helm install cs infra/helm/chartside --wait --timeout 5m \
+            --set database.password=ci-only \
+            --set api.image=docker.io/library/chartside-api --set api.tag=ci --set api.pullPolicy=Never \
+            --set ui.image=docker.io/library/chartside-ui --set ui.tag=ci --set ui.pullPolicy=Never
+      - name: Smoke the release
+        run: |
+          kubectl port-forward svc/cs-chartside-api 8000:8000 & kubectl port-forward svc/cs-chartside-ui 3000:3000 &
+          sleep 5
+          curl -fsS http://localhost:8000/healthz
+          test "$(curl -fsS http://localhost:8000/patients)" = "[]"
+          curl -fsS -o /dev/null http://localhost:3000/
+          test "$(curl -fsS http://localhost:3000/api/patients)" = "[]"
+      - name: Diagnostics
+        if: failure()
+        run: |
+          kubectl get pods -o wide
+          kubectl describe pods
+          kubectl logs -l app.kubernetes.io/instance=cs --all-containers --tail=100
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [images, helm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - name: api
+            context: .
+            file: agent/Dockerfile
+          - name: ui
+            context: ui
+            file: ui/Dockerfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image name
+        id: image
+        run: echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/chartside-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          push: true
+          tags: |
+            ${{ steps.image.outputs.ref }}:${{ github.sha }}
+            ${{ steps.image.outputs.ref }}:latest
+          cache-from: type=gha,scope=${{ matrix.name }}

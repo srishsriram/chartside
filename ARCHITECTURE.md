@@ -117,7 +117,7 @@ Ingestion runs on the host with `uv run --env-file .env dagster asset materializ
 
 Every tool call is written to an `audit_log` table recording who, what, when, the arguments and a result hash (SHA-256 of the result JSON), failed calls included.
 
-- **Server:** `mcp` 2.x `MCPServer` over stdio (`python -m mcp_server`). The API starts it once and keeps one session open. It moves to streamable HTTP when it gets its own container (M4).
+- **Server:** `mcp` 2.x `MCPServer` over stdio (`python -m mcp_server`). The API starts it once and keeps one session open. It stays a stdio child of the API inside the API container (decided in M4): a separate service would add a port, auth and a network hop and nothing needs it yet.
 - **Patient scoping:** every tool takes `patient_id` and `request_id`. The agent removes both from the schemas the model sees and injects them from the request on every call, overwriting anything the model sends. The SQL filters on `patient_id`.
 - **`fhir_search` queries:** `labs` (by name or LOINC code, optional date range; `limit` counts observations, so a blood pressure returns systolic and diastolic together), `active_medications`, `problem_list` (active conditions), `encounters`, `demographics` (with `age_years` computed in SQL, so the model never subtracts dates). A small alias table maps common names (HbA1c, eGFR, BP, BMI, creatinine...) to LOINC codes; other names match the display. A name passed in the code field is treated as a name. Labs return at most 20 observations and encounters at most 20 visits; the problem list and active medications always come back whole, because a truncated list reads as complete and turns a missing item into a wrong "no".
 - **Dates:** the server's DB session uses `America/Chicago`, the offset Synthea wrote, so dates are the chart's local dates.
@@ -126,22 +126,29 @@ Every tool call is written to an `audit_log` table recording who, what, when, th
 
 ### 5. Agent API (FastAPI + LangGraph)
 
-- **Endpoints:** `POST /patients/{id}/summary`, `POST /patients/{id}/ask`, `GET /drafts`, `POST /drafts/{id}/approve`, `POST /drafts/{id}/reject`. Run with `uv run --env-file .env uvicorn agent.api:app --port 8000`. In M3 the API and the MCP server run on the host; their containers come with CI/CD in M4.
+- **Endpoints:**
+  - Agent: `POST /patients/{id}/summary`, `POST /patients/{id}/ask` (SSE).
+  - Chart, read-only and model-free (for the UI): `GET /patients` (id, sex, age, active problem count, last visit), `GET /patients/{id}/overview` (demographics, problems, medications, last 20 encounters, via the same `fhir_search` queries the tools use), `GET /patients/{id}/sources/{source_id}` (a cited FHIR resource, a note chunk with its full de-identified note, never the original text, or a guideline chunk; patient-scoped in SQL).
+  - Drafts: `GET /drafts`, `GET /drafts/{id}`, `POST /drafts/{id}/approve` (optional edited `body`), `POST /drafts/{id}/reject`.
+  - `GET /healthz` for probes.
+- **Running it:** on the host with `uv run --env-file .env uvicorn agent.api:app --port 8000`, or in Docker with `docker compose --profile app up -d` (API on 8000, UI on 3000; the api container applies migrations on start). Containers reach llama-server on the host's 127.0.0.1:8080 through `host.docker.internal`: Docker Desktop forwards it to the host loopback, so llama-server needs no other bind address and no firewall rule.
+- **Image:** `agent/Dockerfile`, python:3.12-slim, non-root. Ingestion's dependencies (Dagster, Presidio, spaCy) sit in a `uv` dependency group `ingest` that the image leaves out (84 packages instead of 162); a local `uv sync` still installs everything. The bge-small embedding model is baked in.
 - **SSE events** (ask and summary): `status` per tool call, `token` per piece of answer text, `final` (answer, citations, verified, tool calls, timings), `approval_required` (draft id) and `error`.
 - **Graph:** plan → tools (maximum 3 calls) → answer → citation check → approval.
   - `plan` is the LLM call with tools bound. Its reasoning is the plan, so planning costs no extra generation, and a reply without tool calls is the answer.
   - `tools` refuses any call past the third.
   - `answer` runs only when the budget ran out first: one LLM call with no tools and an explicit "answer now" turn. Gemma's raw tool-call markup is stripped if the model still tries to call a tool.
 - **Citation check:** citations are `[id]` after a claim, where an id is a FHIR resource id, a note chunk id (`<note_id>:<n>`) or a guideline chunk id. An answer is verified when every cited id came from a tool result in this turn and at least one is cited, unless no tool returned anything citable (an empty search, or a score from inputs stated in the question). An answer with no tool call at all is never verified. Unverified answers are flagged, not blocked.
-- **Write path:** `draft_note` only inserts a `pending` row. The graph then interrupts in `approval`, after the answer has streamed. `POST /drafts/{id}/approve` or `/reject` resumes that thread, the decision is applied and written to `audit_log` with the physician as actor, and a second decision returns 409.
+- **Write path:** `draft_note` only inserts a `pending` row. The graph then interrupts in `approval`, after the answer has streamed. `POST /drafts/{id}/approve` or `/reject` resumes that thread, the decision is applied and written to `audit_log` with the physician as actor, and a second decision returns 409. The physician may edit the draft before approving: the model's text stays in `body`, the approved text goes to `approved_body`, `edited` records whether they differ, and the audit row records `edited` and the lengths before and after. The edit rate is a quality signal for M5.
 - **Checkpointer:** LangGraph's `PostgresSaver`, so a draft waiting for approval survives an API restart. Its async methods run the sync saver in worker threads: psycopg's async driver refuses the Proactor event loop that uvicorn and the MCP stdio client need on Windows.
 - **Model client:** the `openai` SDK, streaming, pointed at `LLM_BASE_URL`, so the engine can be swapped without code changes. `LLM_MAX_TOKENS` defaults to 4096 to leave room for reasoning. No LangChain model wrapper: MCP tool schemas are converted to OpenAI tool definitions directly.
 
 ### 6. UI (Next.js)
 
-- Patient picker, then a timeline summary.
-- Chat with streaming answers. Each citation chip opens the source note or FHIR resource.
-- An approval queue for draft notes, with approve or reject and a diff view.
+- `/`: patient picker (filter by id, sex, age, problem count).
+- `/patients/[id]`: overview (problems, medications, encounter timeline), a streamed summary, and chat. Answers stream token by token with a status line per tool call and a verified badge or unverified warning. Each `[id]` becomes a chip that opens the source in a side panel. An `approval_required` event links to the draft.
+- `/drafts` and `/drafts/[id]`: the queue, and a draft page with an editable body, a live word diff of the physician's edits against the model's draft, and approve or reject. The physician's name is a text field kept in localStorage (no auth; out of scope).
+- The browser only talks to the UI: a route handler proxies `/api/*` to `API_URL`, streaming the body so SSE isn't buffered. Next.js 16, TypeScript strict, plain CSS, one extra dependency (`diff`). `ui/lib` (SSE parser, citation splitting) is tested with `node --test`. The image (`ui/Dockerfile`) uses standalone output and runs as `node`.
 
 ### 7. Evaluation
 
@@ -162,19 +169,23 @@ The harness is a small Python runner, `uv run --env-file .env python -m evals.ru
 
 The quantization table lives here: accuracy, faithfulness, VRAM, prompt processing tok/s and generation tok/s for every comparison model.
 
-CI runs a ~25-case smoke subset on every PR. The full suite runs nightly on the workstation, since GitHub-hosted runners have no GPU.
+CI runs a 25-case smoke subset on every PR (`--suite smoke`): 15 Q&A, 3 per template, and 10 calculator cases. `python -m evals.smoke record` runs them once against the real model and database and saves every LLM reply and tool result to `evals/datasets/smoke_cassettes.jsonl`. CI replays each cassette through the real graph with no model, database or GPU, scores it, and fails if a case's correctness, verification or tool-call count differs from the recording. Replay is strict: a call that wasn't recorded fails the case. Re-record after a prompt or tool change. The full suites run on the workstation, since GitHub-hosted runners have no GPU.
 
 ### 8. Observability
 
-- OpenTelemetry spans for every request, graph node, tool call and LLM call.
-- Self-hosted Langfuse (Docker) for traces, token counts, latency, and prompt and model versions. It runs in its own compose profile and only starts when traces are being reviewed, because it is the heaviest set of containers. Arize Phoenix is the fallback if memory gets tight.
+- **Spans** (`agent/tracing.py`, plain OpenTelemetry SDK, OTLP over HTTP, no Langfuse SDK). One request is one trace: FastAPI's HTTP span is the root, then `request ask|summary` (trace name, session id, input and output, verified, tool calls), `node <name>` per graph node, `tool <name>` per tool call (`langfuse.observation.type=tool`, arguments, refused, is_error, cited ids) with the MCP client's own span below it, and `llm chat` per LLM call (`generation`, `gen_ai.*` model and token counts, llama-server's prompt and generation milliseconds, input and output clipped to 4 KB). An approval is its own trace in the same session. With no `OTEL_EXPORTER_OTLP_ENDPOINT`, tracing is a no-op. Input tokens are llama-server's `prompt_n`, which counts only tokens not served from its prompt cache.
+- **Langfuse v4**, self-hosted in the compose profile `tracing` (`docker compose --profile tracing up -d`; web on 127.0.0.1:3100, plus worker, ClickHouse, Redis and MinIO, each with a memory limit). Its metadata lives in a `langfuse` database on the existing Postgres. Headless init creates the org, project and keys from `.env`. OTLP goes to `/api/public/otel` with the secret key as a Bearer token and the `langfuse-project-id` and `x-langfuse-ingestion-version: 4` headers. Read traces back with `GET /api/public/v2/observations?traceId=...` (v4 disables the old `/traces` reads).
+- **Memory (measured in M4):** with the model, Postgres, Langfuse, the API and the UI running, RAM is 88.5% (Phoenix in Langfuse's place: 84.3%), so Langfuse stays. The WSL VM keeps page cache after image builds and can push RAM to 93-95%; dropping it (`wsl -d docker-desktop -u root sh -c "echo 3 > /proc/sys/vm/drop_caches"`) returns about 4 GB.
 - A dashboard showing p50/p95 latency, prompt processing vs generation time, tool calls per answer and eval pass rate over time.
 
 ### 9. CI/CD
 
-- **On every PR:** `ruff`, `pyright`, `pytest`, the calculator unit tests and the eval smoke subset run against a mocked LLM (recorded responses).
-- **On main:** build containers, scan them with Trivy, push to GHCR.
-- **Deploy:** `docker compose up` locally. A Helm chart is linted and installed on k3d in CI.
+- **Repo:** private GitHub repo `chartside`. `.github/workflows/ci.yml`, every action pinned to a release commit.
+- **On every PR:** `python` (`uv sync --frozen`, ruff, pyright, pytest, the smoke replay), `ui` (eslint, typecheck, `node --test`, `next build`), `images` (both images built with buildx and the GHA cache, Trivy fails on fixable CRITICAL or HIGH findings; `.trivyignore` entries need a reason) and `helm` (lint, render, a k3d cluster, the images imported, `helm install --wait`, then `/healthz`, `/patients` and the UI's proxy checked through port-forwards).
+- **On main:** the same, plus `publish`, the only job with `packages: write`, which pushes `ghcr.io/<owner>/chartside-api` and `chartside-ui` as `:<sha>` and `:latest`.
+- **Images** run `apt-get upgrade` in their runtime stage: Debian's base images lag behind security fixes, and Trivy gates on fixable findings.
+- **Helm chart** (`infra/helm/chartside`): API and UI Deployments and Services, a ConfigMap for the LLM settings, a Secret from a required `database.password`, and a pgvector Postgres StatefulSet behind `postgres.enabled` (or `database.externalHost`). An initContainer applies migrations. Every container runs non-root, with all capabilities dropped and a read-only root filesystem. The model is not in the chart.
+- **Deploy:** `docker compose` locally (profiles: none for Postgres only, `app`, `tracing`).
 - **Self-hosted runner (optional):** the workstation as a GitHub runner with the `gpu` label, for nightly full evals against the real model.
 
 ## Repo layout
@@ -184,7 +195,7 @@ CI runs a ~25-case smoke subset on every PR. The full suite runs nightly on the 
 ├── CLAUDE.md
 ├── ARCHITECTURE.md
 ├── README.md
-├── docker-compose.yml          # postgres, langfuse, api, mcp, ui, dagster
+├── docker-compose.yml          # postgres; profiles: app (api, ui), tracing (langfuse)
 ├── .env.example
 ├── models/
 │   ├── profiles.ps1            # profile → HF repo and file, MODELS_DIR lookup
@@ -209,7 +220,7 @@ CI runs a ~25-case smoke subset on every PR. The full suite runs nightly on the 
 │   ├── datasets/
 │   ├── suites/
 │   └── results/
-├── infra/helm/
+├── infra/helm/chartside/        # Helm chart (api, ui, optional postgres)
 ├── tests/                      # no DB, no model: tests/fixtures/llm/ holds recorded replies
 └── .github/workflows/
 ```
@@ -223,7 +234,7 @@ Work through these in order. Each one is finished when its check passes, not on 
 | M1 | Model runs locally | `llama-server` with the 26B, `--n-cpu-moe` tuned, `models/serve.ps1` | VRAM sits near 11 GB, RAM stays under ~90%, and the first tok/s numbers are recorded |
 | M2 | Data and retrieval | Synthea data, Postgres schema, ingestion, hybrid search, eval harness with the structured Q&A and retrieval suites | `docker compose up` plus the Dagster materialization (on the host) loads 100 patients, and the retrieval baseline is recorded |
 | M3 | Agent | MCP tools, calculators, LangGraph agent, summary and ask endpoints | The structured Q&A and calculator suites run end to end against the 26B |
-| M4 | Product and pipeline | UI, approval flow, tracing, CI/CD, Helm chart | The PR pipeline is green and traces show up |
+| M4 | Product and pipeline | UI, approval flow, tracing, CI/CD, Helm chart | The PR pipeline is green and a full request shows as one trace |
 | M5 | Results and launch | Quantization and retrieval experiments, safety suite, README, demo video | The README has the quantization table and before-and-after retrieval numbers, and the repo is public |
 
 ## Out of scope

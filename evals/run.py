@@ -3,6 +3,7 @@
     uv run --env-file .env python -m evals.run --suite retrieval
     uv run --env-file .env python -m evals.run --suite qa --run-id m3 --out <summary.json>
     uv run --env-file .env python -m evals.run --suite calc --run-id m3 --out <summary.json>
+    uv run python -m evals.run --suite smoke   # offline replay, see evals/smoke.py
 
 retrieval calls hybrid search directly (no model). qa and calc send each case to the
 running API (POST /patients/{id}/ask, read as SSE), so they test the whole path:
@@ -20,9 +21,11 @@ the top k; MRR uses the rank of the first relevant chunk in the top 10.
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import os
 import statistics
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -261,12 +264,18 @@ def summarize_agent(suite: str, run_id: str, results: Path, n_cases: int) -> dic
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--suite", choices=["retrieval", "qa", "calc"], required=True)
+    parser.add_argument("--suite", choices=["retrieval", "qa", "calc", "smoke"], required=True)
     parser.add_argument("--out", type=Path, help="write the summary JSON here")
     parser.add_argument("--run-id", help="qa/calc: results go to <suite>_<run-id>.jsonl")
     parser.add_argument("--api", default="http://localhost:8000", help="qa/calc: API base URL")
     parser.add_argument("--limit", type=int, help="qa/calc: only the first N cases")
     args = parser.parse_args()
+    if args.suite == "smoke":
+        from evals.smoke import replay_all
+
+        summary = asyncio.run(replay_all())
+        print(json.dumps(summary, indent=2))
+        sys.exit(1 if summary["changed_from_recording"] or not summary["n"] else 0)
     if args.suite == "retrieval":
         summary = run_retrieval()
     else:

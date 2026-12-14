@@ -15,8 +15,8 @@ from pgvector.psycopg import register_vector
 CHART_TIME_ZONE = "America/Chicago"
 
 
-def connect() -> psycopg.Connection[Any]:
-    url = os.environ.get("DATABASE_URL")
+def connect(database_url: str | None = None) -> psycopg.Connection[Any]:
+    url = database_url or os.environ.get("DATABASE_URL")
     if not url:
         raise RuntimeError("DATABASE_URL is not set. Run with `uv run --env-file .env ...`.")
     conn: psycopg.Connection[Any] = psycopg.connect(url, autocommit=True)

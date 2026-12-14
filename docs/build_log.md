@@ -111,3 +111,32 @@
 - A migration runner (`db/migrate.py`) replaces the initdb mount.
 - The guideline corpus is 12 public-domain pages (10 USPSTF, 2 CDC), 454 chunks, exact scan.
 - The calculator suite has 40 chart cases (eGFR, BMI) and 30 stated-findings cases (CHA₂DS₂-VASc, HAS-BLED), because the synthetic charts can't support the latter two.
+
+## M4: product and pipeline (2026-12-14)
+
+**Measured.**
+- **One request, one trace.** An ask through the UI's proxy to the API container shows in Langfuse as one trace of 15 observations: the HTTP root, `request ask`, `node plan`, `node tools`, `node citation_check`, two `tool fhir_search` (type `tool`) with their MCP spans, and two `llm chat` generations with model, token counts and llama-server timings. A draft request is one trace (18 observations), and its approval a second trace in the same session.
+- **End to end in Docker** (`--profile app`, llama-server on the host): the ask streamed 444 token events, verified, 2 tool calls; all 10 cited ids resolved through `/sources` (9 conditions, 1 observation). A draft was edited in the approve call: `drafts` shows `approved`, `edited = t`, body 224 → `approved_body` 268 characters, and `audit_log` has the agent's `draft_note` row and the physician's `approve_draft` with `edited: true` and `[224, 268]`.
+- **RAM** with the model, Postgres, Langfuse, the API and the UI up: 88.5% (WSL page cache dropped first). Langfuse's containers use about 2 GB (web 0.8-1.0 GB, ClickHouse 0.5 GB, worker 0.35-0.45 GB). Phoenix in its place: 84.3%. VRAM 10.4 GB.
+- **Images:** API 845 MB (84 Python packages, ingestion left out), UI 418 MB. Trivy: 25 fixable HIGH findings before, 0 after (all Debian base packages).
+- **Smoke subset:** 25 cassettes, replay in about 5 s with no model or database, 25/25 correct and verified. With `MAX_TOOL_CALLS=1` it reports 7 of 25 changed, so it catches a real regression.
+- **Tests:** 100 passing; they and the smoke replay also pass with the database and model addresses pointing nowhere.
+- **CI on PR #1:** green in about 5 minutes wall clock (run 49401202487): python 37 s, ui 41 s, images 2 min 37 s (api) and 2 min 49 s (ui) including Trivy with 0 findings, helm 4 min 17 s (k3d cluster, image import, `helm install --wait` deployed in about 20 s, then `/healthz`, `/patients` and the UI's proxy checked). `publish` is skipped on PRs.
+
+**What broke.**
+- **RAM read 94.7% with everything up, over the 90% line where the playbook says to switch to Phoenix.** Stopping all of Langfuse only moved it to 94.3%. The real cause was the Docker WSL VM holding about 5 GB of page cache from the day's image and UI builds. Dropping the cache returned about 4 GB; measured the same way for both, Langfuse is 88.5% and Phoenix 84.3%, so Langfuse stayed.
+- **Langfuse is v4 now.** OTLP auth is a Bearer secret key plus a project-id header (not Basic auth), and the old `/api/public/traces` read API is disabled in its events-only mode; traces are read back through `/api/public/v2/observations`. The worker logged Prisma "table does not exist" errors for its first seconds, a startup race with the web container's migrations, and none after.
+- **Trivy failed both images** on Debian packages with fixes available (glibc, OpenSSL, zstd, util-linux, PAM, zlib). Both runtime stages now `apt-get upgrade`.
+- **FastAPI makes its own HTTP span**, so the trace root is `POST /patients/{patient_id}/ask`, with `request ask` under it. The tracing test now expects that.
+- **Next.js 16** differs from what the scaffold's comments suggest: route params are Promises, route types come from `next typegen`, and a `package-lock.json` in the home folder made it pick the wrong workspace root (fixed with `outputFileTracingRoot` and `turbopack.root`).
+- **CI's first run failed the `ui` job:** `node --test lib/` searches a directory on Node 26 (local) but Node 24 (CI, and the UI image) treats it as a file. The script now passes a glob.
+- **My leftover `next start`** kept port 3000 after its task was stopped (its `node` child survived); stopped by PID before the UI container could start.
+- **kubectl's current context is a cloud cluster** on this machine. A client-side dry run tried to reach it for schema validation and failed to authenticate; nothing was applied. The chart is checked offline (`helm lint`, `helm template`, then the three images run read-only and non-root in Docker), and installed for real only on CI's k3d.
+
+**Decided.**
+- MCP stays a stdio child of the API, inside the API container. Containers reach llama-server through `host.docker.internal` with no bind change.
+- Plain OpenTelemetry, no Langfuse SDK; tracing is off unless an endpoint is set.
+- Approve takes an optional edited body; the model's text and the approved text are both kept.
+- The smoke subset replays recorded LLM replies and tool results, strictly.
+- Ingestion's dependencies are a `uv` group the API image leaves out.
+- Images are pushed to GHCR only from main, by the one job with `packages: write`; actions are pinned to release commits.
