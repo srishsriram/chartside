@@ -1,0 +1,5 @@
+data/raw/
+*.gguf
+.env
+node_modules/
+evals/results/*.jsonl
