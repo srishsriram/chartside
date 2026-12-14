@@ -1,0 +1,63 @@
+{
+  "milestone": "M1",
+  "date": "2026-12-13",
+  "method": "models/measure.ps1: one fixed synthetic prompt (711 prompt tokens), max_tokens 256, temperature 0, cache_prompt false. One warm-up run, then three measured runs; medians reported. Thinking mode on (template default), so generated tokens are mostly reasoning.",
+  "machine": {
+    "gpu": "NVIDIA RTX 3080 Ti 12 GB",
+    "driver": "610.88",
+    "ram_gb": 31.8,
+    "model_storage": "D: SATA HDD (Seagate ST2000DM008)",
+    "desktop_idle_vram_mib": 1683,
+    "notes": "Steam, EA Desktop and Parsec closed. Docker Desktop running idle."
+  },
+  "engine": {
+    "llama_cpp_build": "b13171 (commit 88405c1af)",
+    "backend": "CUDA 13.5, official release zip llama-b13171-bin-win-cuda-13.5-x64",
+    "common_flags": "-ngl 99 -c 16384 -fa on -ctk q8_0 -ctv q8_0 --jinja --port 8080 --load-mode none"
+  },
+  "profiles": {
+    "quality": {
+      "file": "medgemma-2-26B-A4B-it-UD-Q4_K_XL.gguf",
+      "file_gb": 15.84,
+      "n_cpu_moe": 18,
+      "vram_used_total_mib": 11065,
+      "ram_used_pct": 73.8,
+      "load_seconds": 88,
+      "prompt_tok_s": { "median": 468.0, "runs": [461.2, 469.5, 468.0] },
+      "gen_tok_s": { "median": 50.9, "runs": [50.9, 50.9, 50.8] },
+      "warmup": { "prompt_tok_s": 134.8, "gen_tok_s": 49.4 }
+    },
+    "e4b-q4": {
+      "file": "medgemma-2-E4B-it-UD-Q4_K_XL.gguf",
+      "file_gb": 4.77,
+      "n_cpu_moe": null,
+      "vram_used_total_mib": 5725,
+      "ram_used_pct": 52.6,
+      "load_seconds": 62,
+      "prompt_tok_s": { "median": 6329.7, "runs": [6561.9, 6279.3, 6329.7] },
+      "gen_tok_s": { "median": 107.9, "runs": [107.9, 103.9, 108.1] },
+      "warmup": { "prompt_tok_s": 409.0, "gen_tok_s": 104.6 }
+    }
+  },
+  "tuning_history_quality": [
+    {
+      "n_cpu_moe": 20, "load_mode": "mmap (default)",
+      "vram_used_total_mib": 10458, "ram_used_pct": 91.1,
+      "prompt_tok_s_median": 384.2, "gen_tok_s_median": 49.7,
+      "notes": "Cold load from HDD took 7.5 min; warm-up run 5.2 tok/s prompt while experts paged in."
+    },
+    {
+      "n_cpu_moe": 18, "load_mode": "mmap (default)",
+      "vram_used_total_mib": 11098, "ram_used_pct": 93.4,
+      "prompt_tok_s_median": 396.0, "gen_tok_s_median": 49.6,
+      "notes": "Working set 15.9 GB = whole GGUF; lowering n_cpu_moe did not reduce RAM under mmap."
+    },
+    {
+      "n_cpu_moe": 18, "load_mode": "none",
+      "vram_used_total_mib": 11065, "ram_used_pct": 73.8,
+      "prompt_tok_s_median": 468.0, "gen_tok_s_median": 50.9,
+      "notes": "Chosen configuration."
+    }
+  ],
+  "ram_used_pct_method": "100 * (1 - Available MBytes / total physical), sampled after the measured runs. Mmap rows used Win32_OperatingSystem FreePhysicalMemory instead."
+}
