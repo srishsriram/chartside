@@ -35,15 +35,19 @@ def cited_ids(answer: str) -> list[str]:
     return found
 
 
-def check_citations(answer: str, returned_ids: set[str]) -> CitationCheck:
+def check_citations(answer: str, returned_ids: set[str], tools_called: int) -> CitationCheck:
     """Verified: no invented ids, and at least one citation whenever a tool returned
     something citable. An answer from tools that returned nothing citable (an empty
-    search, or a score from inputs given in the question) needs no citation."""
+    search, or a score from inputs given in the question) needs no citation. An
+    answer with no tool call at all is never verified: nothing grounds it, and a
+    hand check found one claiming a search it never ran."""
     returned = {i.lower() for i in returned_ids}
     cited = cited_ids(answer)
     invalid = [i for i in cited if i not in returned]
     if invalid:
         return CitationCheck(cited, invalid, False, "cites ids no tool returned in this turn")
+    if tools_called == 0:
+        return CitationCheck(cited, invalid, False, "no tool was called in this turn")
     if returned and not cited:
         return CitationCheck(cited, invalid, False, "tool results were used but nothing is cited")
     return CitationCheck(cited, invalid, True, "ok")

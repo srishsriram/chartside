@@ -21,17 +21,23 @@ def test_tolerates_id_prefix_and_upper_case() -> None:
 
 
 def test_verified_when_every_citation_was_returned() -> None:
-    assert check_citations(f"BMI 28.84 [{OBS}]", {OBS}).verified is True
+    assert check_citations(f"BMI 28.84 [{OBS}]", {OBS}, 1).verified is True
 
 
 def test_invented_id_is_unverified() -> None:
-    check = check_citations(f"BMI 28.84 [{OBS}]", {CHUNK})
+    check = check_citations(f"BMI 28.84 [{OBS}]", {CHUNK}, 1)
     assert (check.verified, check.invalid) == (False, [OBS])
 
 
 def test_uncited_answer_after_citable_results_is_unverified() -> None:
-    assert check_citations("BMI is 28.84.", {OBS}).verified is False
+    assert check_citations("BMI is 28.84.", {OBS}, 1).verified is False
 
 
 def test_answer_without_citable_results_needs_no_citation() -> None:
-    assert check_citations("Not in the chart.", set()).verified is True
+    assert check_citations("Not in the chart.", set(), 1).verified is True
+
+
+def test_answer_without_any_tool_call_is_unverified() -> None:
+    # Seen live: "I have searched the record and found..." with no tool call.
+    check = check_citations("Prediabetes is not on the problem list [problem_list].", set(), 0)
+    assert (check.verified, check.reason) == (False, "no tool was called in this turn")

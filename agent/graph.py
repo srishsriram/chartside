@@ -160,7 +160,11 @@ def build_graph(
         }
 
     async def citation_check(state: AgentState) -> dict[str, Any]:
-        check = check_citations(state.get("answer", ""), set(state.get("returned_ids", [])))
+        check = check_citations(
+            state.get("answer", ""),
+            set(state.get("returned_ids", [])),
+            state.get("tool_calls_used", 0),
+        )
         return {
             "citations": {
                 "cited": check.cited,

@@ -44,7 +44,8 @@ def db() -> psycopg.Connection[Any]:
         "Structured chart data. query is one of: labs (needs name, e.g. 'HbA1c', "
         "'creatinine', 'blood pressure', or a LOINC code; optional since/until dates "
         "YYYY-MM-DD; newest first), active_medications, problem_list (active "
-        "conditions), encounters (most recent visits), demographics (birth date, sex). "
+        "conditions), encounters (most recent visits), demographics (birth date, sex, "
+        "age_years today: use it for any age, never compute an age yourself). "
         "Each row has an id to cite."
     )
 )

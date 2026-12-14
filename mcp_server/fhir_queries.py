@@ -86,8 +86,13 @@ ORDER BY start_at DESC, id
 LIMIT %(limit)s
 """
 
+# age_years is computed here so the model never subtracts dates (it got ages wrong
+# by one to two years in hand checks). current_date is the session's local date.
 DEMOGRAPHICS_SQL: LiteralString = """
-SELECT id, to_char(birth_date, 'YYYY-MM-DD') AS birth_date, gender
+SELECT id, to_char(birth_date, 'YYYY-MM-DD') AS birth_date, gender,
+       date_part('year', age(coalesce(deceased_at::date, current_date), birth_date))::int
+           AS age_years,
+       to_char(deceased_at, 'YYYY-MM-DD') AS deceased_on
 FROM patients
 WHERE id = %(patient_id)s
 """
