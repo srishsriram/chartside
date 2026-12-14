@@ -3,3 +3,6 @@ data/raw/
 .env
 node_modules/
 evals/results/*.jsonl
+__pycache__/
+.pytest_cache/
+.tmp_dagster_home_*/
