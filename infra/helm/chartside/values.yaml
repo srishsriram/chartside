@@ -1,0 +1,51 @@
+# Images. CI builds both and imports them into k3d; on main they are pushed to GHCR.
+api:
+  image: ghcr.io/OWNER/chartside-api
+  tag: latest
+  pullPolicy: IfNotPresent
+  replicas: 1
+  resources:
+    requests: { cpu: 100m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1536Mi }
+
+ui:
+  image: ghcr.io/OWNER/chartside-ui
+  tag: latest
+  pullPolicy: IfNotPresent
+  replicas: 1
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+# The model is not deployed by this chart: llama-server runs on a GPU host.
+llm:
+  baseUrl: http://host.docker.internal:8080/v1
+  model: medgemma-2-26b-a4b
+  maxTokens: 4096
+
+# Tracing is off unless an OTLP endpoint is given. Headers (with the Langfuse key)
+# go in the Secret.
+tracing:
+  endpoint: ""
+  headers: ""
+
+database:
+  user: chartside
+  name: chartside
+  # Required. Pass with --set database.password=... (never commit it).
+  password: ""
+  # Used only when postgres.enabled is false.
+  externalHost: ""
+  port: 5432
+
+# A single pgvector Postgres for demos and CI. Data lives in an emptyDir unless
+# persistence is enabled.
+postgres:
+  enabled: true
+  image: pgvector/pgvector:pg16
+  persistence:
+    enabled: false
+    size: 5Gi
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: "1", memory: 1Gi }

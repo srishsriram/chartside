@@ -1,0 +1,6 @@
+apiVersion: v2
+name: chartside
+description: Physician chart assistant - API (with its MCP tool server) and UI, plus an optional pgvector Postgres.
+type: application
+version: 0.1.0
+appVersion: "m4"
