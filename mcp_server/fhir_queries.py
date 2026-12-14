@@ -5,6 +5,7 @@ Every query is filtered by patient_id in SQL. Every row carries the FHIR
 resource id, which is what an answer cites.
 """
 
+import re
 from datetime import date
 from typing import Any, Literal, LiteralString
 
@@ -86,10 +87,18 @@ def like_pattern(text: str) -> str:
     return f"%{escaped}%"
 
 
+LOINC_SHAPE = re.compile(r"^\d{1,7}-\d$")
+
+
 def lab_filter(name: str | None, code: str | None) -> tuple[list[str], str | None]:
-    """LOINC codes and an optional display pattern for a lab query."""
-    if code:
-        return [code], None
+    """LOINC codes and an optional display pattern for a lab query.
+
+    A `code` that is not shaped like a LOINC code (e.g. "BMI") is treated as a name:
+    models put test names in the code field.
+    """
+    if code and LOINC_SHAPE.match(code.strip()):
+        return [code.strip()], None
+    name = name or code
     if not name:
         raise ValueError("labs needs a test name or a LOINC code")
     aliased = LAB_ALIASES.get(name.strip().lower())

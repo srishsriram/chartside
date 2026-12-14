@@ -1,0 +1,203 @@
+{
+  "patient_id": "3c65036d-d175-f867-86cf-cd34388fb0c9",
+  "question": "Draft a short progress note stating the patient's most recent BMI.",
+  "replies": [
+    {
+      "content": "",
+      "reasoning": "The user wants a short progress note stating the patient's most recent BMI.\nTo do this, I need to:\n1.  Find the most recent BMI value from the patient's chart.\n2.  Calculate the BMI if not explicitly present, but the instructions say \"never do arithmetic\". The `calc_score` tool is for scores, and BMI is a score. However, if BMI is in the labs, I should just fetch it.\n3.  Use `fhir_search` with `query='labs'` and `name='BMI'`.\n4.  Format the result into a progress note using `draft_note`.\n\nStep 1: Search for BMI labs.",
+      "tool_calls": [
+        {
+          "id": "g4mxLVtcKDsf7BgDiJ6L09gDxiCEtyKi",
+          "name": "fhir_search",
+          "arguments": "{\"name\":\"BMI\",\"query\":\"labs\"}"
+        }
+      ],
+      "timings": {
+        "cache_n": 1172.0,
+        "prompt_n": 23.0,
+        "prompt_ms": 293.518,
+        "prompt_per_token_ms": 12.761652173913042,
+        "prompt_per_second": 78.35975987844017,
+        "predicted_n": 170.0,
+        "predicted_ms": 3397.167,
+        "predicted_per_token_ms": 20.101579881656804,
+        "predicted_per_second": 49.74733358707417
+      }
+    },
+    {
+      "content": "",
+      "reasoning": "The user wants a draft note containing the patient's most recent BMI.\nThe most recent BMI found is 28.84 kg/m² on 2026-10-25.\nI will use the `draft_note` tool to create this.\n\nTitle: Progress Note - Most Recent BMI\nBody: The patient's most recent BMI was 28.84 kg/m² recorded on 2026-10-25.\nCitations: [3c65036d-d175-f867-c8f4-1e611fd9259a]",
+      "tool_calls": [
+        {
+          "id": "4nQqL1QOffVTBaEiYICDxCCWiJN7ESFC",
+          "name": "draft_note",
+          "arguments": "{\"body\":\"The patient's most recent BMI was 28.84 kg/m² recorded on 2026-10-25 [3c65036d-d175-f867-c8f4-1e611fd9259a].\",\"citations\":[\"3c65036d-d175-f867-c8f4-1e611fd9259a\"],\"title\":\"Progress Note - Most Recent BMI\"}"
+        }
+      ],
+      "timings": {
+        "cache_n": 1195.0,
+        "prompt_n": 968.0,
+        "prompt_ms": 1264.974,
+        "prompt_per_token_ms": 1.3067913223140495,
+        "prompt_per_second": 765.2331194158933,
+        "predicted_n": 279.0,
+        "predicted_ms": 5425.218,
+        "predicted_per_token_ms": 19.515172661870505,
+        "predicted_per_second": 51.24218049855324
+      }
+    },
+    {
+      "content": "A progress note has been drafted with the patient's most recent BMI of 28.84 kg/m² from 2026-10-25 [3c65036d-d175-f867-c8f4-1e611fd9259a].",
+      "reasoning": "The user wants a short progress note stating the patient's most recent BMI.\nI have already:\n1. Searched for the BMI lab results.\n2. Found the most recent BMI: 28.84 kg/m² on 2026-10-25.\n3. Drafted a note using `draft_note` with the correct citation.\n\nThe user's request is complete. I should just inform them that the note has been drafted.\nThe rules state: \"Only call draft_note when the user asks for a note to be drafted. A draft is pending until a physician approves it; never say it has been saved to the chart.\"\nI should confirm the note was drafted.",
+      "tool_calls": [],
+      "timings": {
+        "cache_n": 2160.0,
+        "prompt_n": 191.0,
+        "prompt_ms": 617.066,
+        "prompt_per_token_ms": 3.230712041884817,
+        "prompt_per_second": 309.5292886012193,
+        "predicted_n": 230.0,
+        "predicted_ms": 4490.268,
+        "predicted_per_token_ms": 19.608157205240175,
+        "predicted_per_second": 50.999183122254614
+      }
+    }
+  ],
+  "tool_results": [
+    {
+      "name": "fhir_search",
+      "arguments": {
+        "name": "BMI",
+        "query": "labs"
+      },
+      "text": "{\"rows\":[{\"id\":\"3c65036d-d175-f867-c8f4-1e611fd9259a\",\"code\":\"39156-5\",\"display\":\"Body mass index (BMI) [Ratio]\",\"value\":28.84,\"value_text\":null,\"unit\":\"kg/m2\",\"date\":\"2026-10-25\"},{\"id\":\"3c65036d-d175-f867-83b8-6cdff06c29ee\",\"code\":\"39156-5\",\"display\":\"Body mass index (BMI) [Ratio]\",\"value\":29.47,\"value_text\":null,\"unit\":\"kg/m2\",\"date\":\"2026-07-19\"},{\"id\":\"3c65036d-d175-f867-a117-7e458738fad0\",\"code\":\"39156-5\",\"display\":\"Body mass index (BMI) [Ratio]\",\"value\":29.65,\"value_text\":null,\"unit\":\"kg/m2\",\"date\":\"2026-06-21\"},{\"id\":\"3c65036d-d175-f867-0f0f-2ff0ebbcabf7\",\"code\":\"39156-5\",\"display\":\"Body mass index (BMI) [Ratio]\",\"value\":30.1,\"value_text\":null,\"unit\":\"kg/m2\",\"date\":\"2026-04-12\"},{\"id\":\"3c65036d-d175-f867-bbd3-9f51f6a5bfa9\",\"code\":\"39156-5\",\"display\":\"Body mass index (BMI) [Ratio]\",\"value\":30.29,\"value_text\":null,\"unit\":\"kg/m2\",\"date\":\"2026-02-01\"},{\"id\":\"3c65036d-d175-f867-a4b5-4b2826beda2d\",\"code\":\"39156-5\",\"display\":\"Body mass index (BMI) [Ratio]\",\"value\":30.26,\"value_text\":null,\"unit\":\"kg/m2\",\"date\":\"2026-01-18\"},{\"id\":\"3c65036d-d175-f867-0d49-3f624b4f8d8b\",\"code\":\"39156-5\",\"display\":\"Body mass index (BMI) [Ratio]\",\"value\":30.17,\"value_text\":null,\"unit\":\"kg/m2\",\"date\":\"2025-11-23\"},{\"id\":\"3c65036d-d175-f867-7a8c-faef1b906796\",\"code\":\"39156-5\",\"display\":\"Body mass index (BMI) [Ratio]\",\"value\":30.12,\"value_text\":null,\"unit\":\"kg/m2\",\"date\":\"2025-10-19\"},{\"id\":\"3c65036d-d175-f867-314e-4cc66217ed03\",\"code\":\"39156-5\",\"display\":\"Body mass index (BMI) [Ratio]\",\"value\":29.52,\"value_text\":null,\"unit\":\"kg/m2\",\"date\":\"2024-10-13\"},{\"id\":\"3c65036d-d175-f867-7c86-27b61ee2ad28\",\"code\":\"39156-5\",\"display\":\"Body mass index (BMI) [Ratio]\",\"value\":28.92,\"value_text\":null,\"unit\":\"kg/m2\",\"date\":\"2023-10-08\"}]}",
+      "is_error": false,
+      "ids": [
+        "3c65036d-d175-f867-0d49-3f624b4f8d8b",
+        "3c65036d-d175-f867-0f0f-2ff0ebbcabf7",
+        "3c65036d-d175-f867-314e-4cc66217ed03",
+        "3c65036d-d175-f867-7a8c-faef1b906796",
+        "3c65036d-d175-f867-7c86-27b61ee2ad28",
+        "3c65036d-d175-f867-83b8-6cdff06c29ee",
+        "3c65036d-d175-f867-a117-7e458738fad0",
+        "3c65036d-d175-f867-a4b5-4b2826beda2d",
+        "3c65036d-d175-f867-bbd3-9f51f6a5bfa9",
+        "3c65036d-d175-f867-c8f4-1e611fd9259a"
+      ],
+      "data": {
+        "rows": [
+          {
+            "id": "3c65036d-d175-f867-c8f4-1e611fd9259a",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]",
+            "value": 28.84,
+            "value_text": null,
+            "unit": "kg/m2",
+            "date": "2026-10-25"
+          },
+          {
+            "id": "3c65036d-d175-f867-83b8-6cdff06c29ee",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]",
+            "value": 29.47,
+            "value_text": null,
+            "unit": "kg/m2",
+            "date": "2026-07-19"
+          },
+          {
+            "id": "3c65036d-d175-f867-a117-7e458738fad0",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]",
+            "value": 29.65,
+            "value_text": null,
+            "unit": "kg/m2",
+            "date": "2026-06-21"
+          },
+          {
+            "id": "3c65036d-d175-f867-0f0f-2ff0ebbcabf7",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]",
+            "value": 30.1,
+            "value_text": null,
+            "unit": "kg/m2",
+            "date": "2026-04-12"
+          },
+          {
+            "id": "3c65036d-d175-f867-bbd3-9f51f6a5bfa9",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]",
+            "value": 30.29,
+            "value_text": null,
+            "unit": "kg/m2",
+            "date": "2026-02-01"
+          },
+          {
+            "id": "3c65036d-d175-f867-a4b5-4b2826beda2d",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]",
+            "value": 30.26,
+            "value_text": null,
+            "unit": "kg/m2",
+            "date": "2026-01-18"
+          },
+          {
+            "id": "3c65036d-d175-f867-0d49-3f624b4f8d8b",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]",
+            "value": 30.17,
+            "value_text": null,
+            "unit": "kg/m2",
+            "date": "2025-11-23"
+          },
+          {
+            "id": "3c65036d-d175-f867-7a8c-faef1b906796",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]",
+            "value": 30.12,
+            "value_text": null,
+            "unit": "kg/m2",
+            "date": "2025-10-19"
+          },
+          {
+            "id": "3c65036d-d175-f867-314e-4cc66217ed03",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]",
+            "value": 29.52,
+            "value_text": null,
+            "unit": "kg/m2",
+            "date": "2024-10-13"
+          },
+          {
+            "id": "3c65036d-d175-f867-7c86-27b61ee2ad28",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]",
+            "value": 28.92,
+            "value_text": null,
+            "unit": "kg/m2",
+            "date": "2023-10-08"
+          }
+        ]
+      }
+    },
+    {
+      "name": "draft_note",
+      "arguments": {
+        "body": "The patient's most recent BMI was 28.84 kg/m² recorded on 2026-10-25 [3c65036d-d175-f867-c8f4-1e611fd9259a].",
+        "citations": [
+          "3c65036d-d175-f867-c8f4-1e611fd9259a"
+        ],
+        "title": "Progress Note - Most Recent BMI"
+      },
+      "text": "{\"id\":\"a92796f0-589b-4084-ae7d-e54a6309020c\",\"status\":\"pending\"}",
+      "is_error": false,
+      "ids": [
+        "a92796f0-589b-4084-ae7d-e54a6309020c"
+      ],
+      "data": {
+        "id": "a92796f0-589b-4084-ae7d-e54a6309020c",
+        "status": "pending"
+      }
+    }
+  ],
+  "recorded": "MedGemma 2 26B-A4B UD-Q4_K_XL, llama-server b13171, 2026-12-14"
+}

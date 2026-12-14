@@ -7,10 +7,11 @@ never depends on the prompt. Every call goes through `audited`.
 
 from datetime import date
 from functools import cache
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 import psycopg
 from mcp.server.mcpserver import MCPServer
+from pydantic import Field
 
 from mcp_server.audit import audited
 from mcp_server.calculators import CALCULATORS, calculate, input_fields
@@ -51,11 +52,13 @@ def fhir_search(
     patient_id: str,
     request_id: str,
     query: FhirQuery,
-    name: str | None = None,
-    code: str | None = None,
-    since: date | None = None,
-    until: date | None = None,
-    limit: int | None = None,
+    name: Annotated[
+        str | None, Field(description="labs: test name, e.g. 'HbA1c', 'BMI', 'creatinine'")
+    ] = None,
+    code: Annotated[str | None, Field(description="labs: LOINC code, e.g. '4548-4'")] = None,
+    since: Annotated[date | None, Field(description="labs: earliest date, YYYY-MM-DD")] = None,
+    until: Annotated[date | None, Field(description="labs: latest date, YYYY-MM-DD")] = None,
+    limit: Annotated[int | None, Field(description="rows to return, newest first")] = None,
 ) -> dict[str, Any]:
     args = {
         "patient_id": patient_id,
@@ -126,7 +129,19 @@ def calc_description() -> str:
 
 @server.tool(description=calc_description())
 def calc_score(
-    patient_id: str, request_id: str, calculator: CalculatorName, inputs: dict[str, Any]
+    patient_id: str,
+    request_id: str,
+    calculator: CalculatorName,
+    inputs: Annotated[
+        dict[str, Any],
+        Field(
+            description=(
+                "The calculator's input fields directly, e.g. for egfr_ckd_epi_2021: "
+                '{"creatinine_mg_dl": 1.1, "sex": "female", "birth_date": "1950-03-02", '
+                '"measured_on": "2026-01-10"}'
+            )
+        ),
+    ],
 ) -> dict[str, Any]:
     args = {
         "patient_id": patient_id,

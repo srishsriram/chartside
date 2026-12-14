@@ -1,0 +1,141 @@
+{
+  "patient_id": "054a8813-3dcb-0771-c455-e96accc8c98b",
+  "question": "What is the patient's eGFR by CKD-EPI 2021, using the most recent creatinine?",
+  "replies": [
+    {
+      "content": "",
+      "reasoning": "The user is asking for the patient's eGFR by CKD-EPI 2021 using the most recent creatinine.\nI need to find the most recent creatinine lab result.\nI also need the patient's demographics (sex, birth date) to calculate the eGFR.\n\nPlan:\n1. Call `fhir_search` with `query='labs'` and `name='creatinine'` to get the most recent creatinine.\n2. Call `fhir_search` with `query='demographics'` to get the patient's birth date and sex.\n3. Call `calc_score` with `calculator='egfr_ckd_epi_2021'` using the retrieved information.",
+      "tool_calls": [
+        {
+          "id": "FcGvFqRaSnSJKKOoGUbh9w5Dd0prBb7f",
+          "name": "fhir_search",
+          "arguments": "{\"limit\":1,\"name\":\"creatinine\",\"query\":\"labs\"}"
+        },
+        {
+          "id": "HskatIbjMYIGV35ndh0s9JUaitoP4m6m",
+          "name": "fhir_search",
+          "arguments": "{\"query\":\"demographics\"}"
+        }
+      ],
+      "timings": {
+        "cache_n": 674.0,
+        "prompt_n": 618.0,
+        "prompt_ms": 1547.19,
+        "prompt_per_token_ms": 2.5035436893203884,
+        "prompt_per_second": 399.4338122661082,
+        "predicted_n": 198.0,
+        "predicted_ms": 3934.909,
+        "predicted_per_token_ms": 19.974157360406092,
+        "predicted_per_second": 50.06469018724449
+      }
+    },
+    {
+      "content": "",
+      "reasoning": "The user is asking for the eGFR by CKD-EPI 2021 using the most recent creatinine.\nI have:\n- Most recent creatinine: 0.86 mg/dL on 2026-06-05 [054a8813-3dcb-0771-ba8e-b1789f0df7ce].\n- Birth date: 1968-01-05 [054a8813-3dcb-0771-c455-e96accc8c98b].\n- Gender: male [054a8813-3dcb-0771-c455-e96accc8c98b].\n\nI need to use the `calc_score` tool with the `egfr_ckd_epi_2021` calculator.\nInputs required: `creatinine_mg_dl`, `sex`, `birth_date`, `measured_on`.\n- `creatinine_mg_dl`: 0.86\n- `sex`: \"male\"\n- `birth_date`: \"1968-01-05\"\n- `measured_on`: \"2026-06-05\"\n\nI will now call the tool.",
+      "tool_calls": [
+        {
+          "id": "8NV1ylthsrmGIHRpIT36QgRuVMWeYz45",
+          "name": "calc_score",
+          "arguments": "{\"calculator\":\"egfr_ckd_epi_2021\",\"inputs\":{\"birth_date\":\"1968-01-05\",\"creatinine_mg_dl\":0.86,\"measured_on\":\"2026-06-05\",\"sex\":\"male\"}}"
+        }
+      ],
+      "timings": {
+        "cache_n": 1292.0,
+        "prompt_n": 222.0,
+        "prompt_ms": 616.307,
+        "prompt_per_token_ms": 2.7761576576576577,
+        "prompt_per_second": 360.2100901011995,
+        "predicted_n": 388.0,
+        "predicted_ms": 7523.99,
+        "predicted_per_token_ms": 19.441834625322997,
+        "predicted_per_second": 51.435475060440005
+      }
+    },
+    {
+      "content": "The patient's eGFR by CKD-EPI 2021 is 100 mL/min/1.73m2, calculated using the most recent creatinine level of 0.86 mg/dL measured on 2026-06-05 [054a8813-3dcb-0771-ba8e-b1789f0df7ce].",
+      "reasoning": "The user wants to know the patient's eGFR by CKD-EPI 2021 using the most recent creatinine.\nI have already called `fhir_search` to find the most recent creatinine and demographic data, and I have already called `calc_score` to get the eGFR.\nThe tool results are:\n- Most recent creatinine: 0.86 mg/dL on 2026-06-05 [054a8813-3dcb-0771-ba8e-b1789f0df7ce]\n- Demographics: birth_date 1968-01-05, gender male [054a8813-3dcb-0771-c455-e96accc8c98b]\n- eGFR (CKD-EPI 2021): 100 mL/min/1.73m2 [calculated in the previous turn, but the user is asking for the final answer now].\n\nWait, I already called the tool [...]",
+      "tool_calls": [],
+      "timings": {
+        "cache_n": 329.0,
+        "prompt_n": 426.0,
+        "prompt_ms": 860.696,
+        "prompt_per_token_ms": 2.0204131455399064,
+        "prompt_per_second": 494.94827441977185,
+        "predicted_n": 642.0,
+        "predicted_ms": 12670.803,
+        "predicted_per_token_ms": 19.76724336973479,
+        "predicted_per_second": 50.588743270651435
+      }
+    }
+  ],
+  "tool_results": [
+    {
+      "name": "fhir_search",
+      "arguments": {
+        "limit": 1,
+        "name": "creatinine",
+        "query": "labs"
+      },
+      "text": "{\"rows\":[{\"id\":\"054a8813-3dcb-0771-ba8e-b1789f0df7ce\",\"code\":\"38483-4\",\"display\":\"Creatinine [Mass/volume] in Blood\",\"value\":0.86,\"value_text\":null,\"unit\":\"mg/dL\",\"date\":\"2026-06-05\"}]}",
+      "is_error": false,
+      "ids": [
+        "054a8813-3dcb-0771-ba8e-b1789f0df7ce"
+      ],
+      "data": {
+        "rows": [
+          {
+            "id": "054a8813-3dcb-0771-ba8e-b1789f0df7ce",
+            "code": "38483-4",
+            "display": "Creatinine [Mass/volume] in Blood",
+            "value": 0.86,
+            "value_text": null,
+            "unit": "mg/dL",
+            "date": "2026-06-05"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fhir_search",
+      "arguments": {
+        "query": "demographics"
+      },
+      "text": "{\"rows\":[{\"id\":\"054a8813-3dcb-0771-c455-e96accc8c98b\",\"birth_date\":\"1968-01-05\",\"gender\":\"male\"}]}",
+      "is_error": false,
+      "ids": [
+        "054a8813-3dcb-0771-c455-e96accc8c98b"
+      ],
+      "data": {
+        "rows": [
+          {
+            "id": "054a8813-3dcb-0771-c455-e96accc8c98b",
+            "birth_date": "1968-01-05",
+            "gender": "male"
+          }
+        ]
+      }
+    },
+    {
+      "name": "calc_score",
+      "arguments": {
+        "calculator": "egfr_ckd_epi_2021",
+        "inputs": {
+          "birth_date": "1968-01-05",
+          "creatinine_mg_dl": 0.86,
+          "measured_on": "2026-06-05",
+          "sex": "male"
+        }
+      },
+      "text": "{\"calculator\":\"egfr_ckd_epi_2021\",\"value\":100,\"unit\":\"mL/min/1.73m2\",\"age_years\":58}",
+      "is_error": false,
+      "ids": [],
+      "data": {
+        "calculator": "egfr_ckd_epi_2021",
+        "value": 100,
+        "unit": "mL/min/1.73m2",
+        "age_years": 58
+      }
+    }
+  ],
+  "recorded": "MedGemma 2 26B-A4B UD-Q4_K_XL, llama-server b13171, 2026-12-14"
+}

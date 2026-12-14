@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from pydantic import BaseModel
 
@@ -31,8 +31,16 @@ def calculate(name: str, inputs: dict[str, Any]) -> dict[str, object]:
     calculator = CALCULATORS.get(name)
     if calculator is None:
         raise ValueError(f"unknown calculator {name!r}; choose from {sorted(CALCULATORS)}")
-    validated = calculator.inputs.model_validate(inputs)
+    validated = calculator.inputs.model_validate(unwrapped(inputs))
     return {"calculator": name, **calculator.run(validated)}
+
+
+def unwrapped(inputs: dict[str, Any]) -> dict[str, Any]:
+    """Models sometimes copy the schema keyword and send {"additionalProperties": {...}}."""
+    inner = inputs.get("additionalProperties")
+    if len(inputs) == 1 and isinstance(inner, dict):
+        return cast(dict[str, Any], inner)
+    return inputs
 
 
 def input_fields() -> dict[str, list[str]]:

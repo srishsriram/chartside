@@ -1,0 +1,73 @@
+{
+  "patient_id": "3c65036d-d175-f867-86cf-cd34388fb0c9",
+  "question": "What is the patient's most recent BMI?",
+  "replies": [
+    {
+      "content": "",
+      "reasoning": "The user is asking for the patient's most recent BMI.\nI should look for BMI in the lab results or as a specific measurement.\nI will use the `fhir_search` tool with the `labs` query and name `BMI`.",
+      "tool_calls": [
+        {
+          "id": "IgDHpzpm6zGfMTnzplU0oqa1cSts5Ull",
+          "name": "fhir_search",
+          "arguments": "{\"limit\":1,\"name\":\"BMI\",\"query\":\"labs\"}"
+        }
+      ],
+      "timings": {
+        "cache_n": 0.0,
+        "prompt_n": 1191.0,
+        "prompt_ms": 2224.972,
+        "prompt_per_token_ms": 1.8681544920235098,
+        "prompt_per_second": 535.2876350803515,
+        "predicted_n": 80.0,
+        "predicted_ms": 1634.232,
+        "predicted_per_token_ms": 20.686481012658227,
+        "predicted_per_second": 48.340749661002846
+      }
+    },
+    {
+      "content": "The patient's most recent BMI is 28.84 kg/m², recorded on 2026-10-25 [3c65036d-d175-f867-c8f4-1e611fd9259a].",
+      "reasoning": "The user is asking for the patient's most recent BMI. I have retrieved the result from the `fhir_search` tool.\nThe most recent BMI is 28.84 kg/m² on 2026-10-25 [3c65036d-d175-f867-c8f4-1e611fd9259a].\nI will now provide this answer to the user.",
+      "tool_calls": [],
+      "timings": {
+        "cache_n": 1191.0,
+        "prompt_n": 138.0,
+        "prompt_ms": 571.396,
+        "prompt_per_token_ms": 4.140550724637681,
+        "prompt_per_second": 241.51376628467824,
+        "predicted_n": 173.0,
+        "predicted_ms": 3229.133,
+        "predicted_per_token_ms": 18.77402906976744,
+        "predicted_per_second": 53.26507146035794
+      }
+    }
+  ],
+  "tool_results": [
+    {
+      "name": "fhir_search",
+      "arguments": {
+        "limit": 1,
+        "name": "BMI",
+        "query": "labs"
+      },
+      "text": "{\"rows\":[{\"id\":\"3c65036d-d175-f867-c8f4-1e611fd9259a\",\"code\":\"39156-5\",\"display\":\"Body mass index (BMI) [Ratio]\",\"value\":28.84,\"value_text\":null,\"unit\":\"kg/m2\",\"date\":\"2026-10-25\"}]}",
+      "is_error": false,
+      "ids": [
+        "3c65036d-d175-f867-c8f4-1e611fd9259a"
+      ],
+      "data": {
+        "rows": [
+          {
+            "id": "3c65036d-d175-f867-c8f4-1e611fd9259a",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]",
+            "value": 28.84,
+            "value_text": null,
+            "unit": "kg/m2",
+            "date": "2026-10-25"
+          }
+        ]
+      }
+    }
+  ],
+  "recorded": "MedGemma 2 26B-A4B UD-Q4_K_XL, llama-server b13171, 2026-12-14"
+}

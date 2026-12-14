@@ -154,3 +154,8 @@ def test_has_bled_maximum_is_nine() -> None:
 def test_unknown_calculator_is_rejected() -> None:
     with pytest.raises(ValueError, match="unknown calculator"):
         calculate("framingham", {})
+
+
+def test_inputs_wrapped_in_schema_keyword_are_unwrapped() -> None:
+    wrapped = {"additionalProperties": {"weight_kg": 80, "height_cm": 175}}
+    assert calculate("bmi", wrapped)["value"] == 26.1

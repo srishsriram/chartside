@@ -18,6 +18,10 @@ def test_lab_code_wins_over_name() -> None:
     assert lab_filter("anything", "2160-0") == (["2160-0"], None)
 
 
+def test_name_in_code_field_is_treated_as_a_name() -> None:
+    assert lab_filter(None, "BMI") == (["39156-5"], None)
+
+
 def test_unknown_lab_name_falls_back_to_display_match() -> None:
     assert lab_filter("troponin", None) == ([], "%troponin%")
 
