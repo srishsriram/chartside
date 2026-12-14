@@ -61,10 +61,15 @@ def measurements(by_type: dict[str, list[Resource]]) -> dict[str, list[Measureme
             if not quantity:
                 continue
             code = first_coding(part.get("code")).get("code", "")
-            out.setdefault(code, []).append((
-                when(effective), float(quantity["value"]), quantity.get("unit", ""),
-                effective[:10], obs["id"],
-            ))
+            out.setdefault(code, []).append(
+                (
+                    when(effective),
+                    float(quantity["value"]),
+                    quantity.get("unit", ""),
+                    effective[:10],
+                    obs["id"],
+                )
+            )
     return out
 
 
@@ -113,8 +118,9 @@ def disorder_name(condition: Resource) -> str | None:
     return display.removesuffix(" (disorder)") if display.endswith("(disorder)") else None
 
 
-def problem_list(by_type: dict[str, list[Resource]], all_disorders: list[str],
-                 rng: random.Random) -> dict[str, Any] | None:
+def problem_list(
+    by_type: dict[str, list[Resource]], all_disorders: list[str], rng: random.Random
+) -> dict[str, Any] | None:
     """Yes/no: is a disorder on the active problem list? 'No' only for disorders the
     patient never had, so a resolved condition never makes an ambiguous question."""
     ever = {name for c in by_type["Condition"] if (name := disorder_name(c))}
@@ -155,8 +161,9 @@ def last_encounter(by_type: dict[str, list[Resource]]) -> dict[str, Any] | None:
     }
 
 
-def questions_for_patient(by_type: dict[str, list[Resource]], all_disorders: list[str],
-                          rng: random.Random) -> list[dict[str, Any]]:
+def questions_for_patient(
+    by_type: dict[str, list[Resource]], all_disorders: list[str], rng: random.Random
+) -> list[dict[str, Any]]:
     values = measurements(by_type)
     present = [name for name in LABS if latest_lab(name, values)]
     rows: list[dict[str, Any]] = []
@@ -187,9 +194,9 @@ def main() -> None:
         resources_by_type(json.loads(p.read_text(encoding="utf-8")))
         for p in sorted(RAW_FHIR_DIR.glob("*.json"))
     ]
-    all_disorders = sorted({
-        name for b in bundles for c in b["Condition"] if (name := disorder_name(c))
-    })
+    all_disorders = sorted(
+        {name for b in bundles for c in b["Condition"] if (name := disorder_name(c))}
+    )
     rows: list[dict[str, Any]] = []
     for by_type in bundles:
         patient_id = by_type["Patient"][0]["id"]

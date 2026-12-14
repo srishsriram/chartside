@@ -59,9 +59,39 @@ TEMPLATES: dict[str, list[str]] = {
 }
 
 STOPWORDS = {
-    "a", "an", "the", "of", "for", "on", "in", "at", "to", "by", "with", "and", "or", "was",
-    "were", "is", "did", "had", "this", "that", "which", "when", "where", "what", "who",
-    "into", "up", "new", "find", "patient", "visit", "note", "notes",
+    "a",
+    "an",
+    "the",
+    "of",
+    "for",
+    "on",
+    "in",
+    "at",
+    "to",
+    "by",
+    "with",
+    "and",
+    "or",
+    "was",
+    "were",
+    "is",
+    "did",
+    "had",
+    "this",
+    "that",
+    "which",
+    "when",
+    "where",
+    "what",
+    "who",
+    "into",
+    "up",
+    "new",
+    "find",
+    "patient",
+    "visit",
+    "note",
+    "notes",
 }
 WORD = re.compile(r"[a-z0-9]+")
 
@@ -100,15 +130,18 @@ def coded_items(by_type: dict[str, list[dict[str, Any]]]) -> list[tuple[str, str
     return items
 
 
-def relevant_notes(concept: Concept, items: list[tuple[str, str, str]],
-                   notes: dict[str, Note]) -> list[Note]:
+def relevant_notes(
+    concept: Concept, items: list[tuple[str, str, str]], notes: dict[str, Note]
+) -> list[Note]:
     """Notes whose encounter carries the concept and whose A&P section mentions it."""
     encounters = {
-        enc for kind, display, enc in items
+        enc
+        for kind, display, enc in items
         if kind == concept.kind and any(p in display for p in concept.patterns)
     }
     return [
-        notes[enc] for enc in sorted(encounters)
+        notes[enc]
+        for enc in sorted(encounters)
         if enc in notes and any(p in notes[enc].section_text for p in concept.patterns)
     ]
 
@@ -155,8 +188,9 @@ def questions_for_patient(
     return picked
 
 
-def question_row(patient_id: str, question: str, concept: Concept, rel: list[Note],
-                 n_overlap: int) -> dict[str, Any]:
+def question_row(
+    patient_id: str, question: str, concept: Concept, rel: list[Note], n_overlap: int
+) -> dict[str, Any]:
     return {
         "patient_id": patient_id,
         "question": question,
