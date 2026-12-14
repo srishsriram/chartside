@@ -50,6 +50,7 @@ from agent.llm import Message
 from agent.prompts import ASK_SYSTEM, SUMMARY_REQUEST, SUMMARY_SYSTEM
 from agent.store import DraftStore
 from agent.tools import McpToolRunner
+from agent.tracing import clipped, setup_tracing, span
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 log = logging.getLogger("chartside.api")
@@ -97,6 +98,7 @@ async def production_lifespan(app: FastAPI) -> AsyncGenerator[None]:
     from agent.llm import OpenAIChatModel
 
     settings = load_settings()
+    provider = setup_tracing()
     server = mcp.StdioServerParameters(
         command=sys.executable, args=["-m", "mcp_server"], env=dict(os.environ), cwd=REPO_ROOT
     )
@@ -112,7 +114,11 @@ async def production_lifespan(app: FastAPI) -> AsyncGenerator[None]:
             )
             graph = build_graph(llm, McpToolRunner(client), drafts, saver)
             app.state.services = Services(graph, drafts, ChartReader(settings.database_url))
-            yield
+            try:
+                yield
+            finally:
+                if provider is not None:
+                    provider.shutdown()
 
 
 def sse(event: str, data: object) -> str:
@@ -145,21 +151,44 @@ def final_payload(values: dict[str, Any], elapsed_ms: float) -> dict[str, Any]:
     }
 
 
-async def agent_events(graph: Graph, state: AgentState) -> AsyncIterator[str]:
+def request_attributes(kind: str, state: AgentState) -> dict[str, Any]:
+    """The root span of one request. The thread id is the Langfuse session, so an
+    approval (a separate request) lands next to the run that created the draft."""
+    return {
+        "langfuse.trace.name": kind,
+        "langfuse.session.id": state["request_id"],
+        "langfuse.trace.input": clipped(state["messages"][-1]["content"]),
+        "chartside.request_id": state["request_id"],
+        "chartside.patient_id": state["patient_id"],
+    }
+
+
+async def agent_events(graph: Graph, state: AgentState, kind: str = "ask") -> AsyncIterator[str]:
     config = thread_config(state["request_id"])
     started = time.perf_counter()
-    try:
-        async for chunk in graph.astream(state, config, stream_mode="custom"):
-            event = cast(dict[str, Any], chunk)
-            yield sse(str(event["type"]), event)
-        snapshot = await graph.aget_state(config)
-        elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
-        yield sse("final", final_payload(cast(dict[str, Any], snapshot.values), elapsed_ms))
-        for pending in snapshot.interrupts:
-            yield sse("approval_required", pending.value)
-    except Exception as exc:  # the stream is already open: report the failure as an event
-        log.exception("agent request %s failed", state["request_id"])
-        yield sse("error", {"message": f"{type(exc).__name__}: {exc}"})
+    with span(f"request {kind}", **request_attributes(kind, state)) as root:
+        try:
+            async for chunk in graph.astream(state, config, stream_mode="custom"):
+                event = cast(dict[str, Any], chunk)
+                yield sse(str(event["type"]), event)
+            snapshot = await graph.aget_state(config)
+            elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
+            final = final_payload(cast(dict[str, Any], snapshot.values), elapsed_ms)
+            root.set_attributes(
+                {
+                    "langfuse.trace.output": clipped(final["answer"]),
+                    "chartside.verified": final["verified"],
+                    "chartside.tool_calls": final["tool_calls_used"],
+                    "chartside.awaiting_approval": bool(snapshot.interrupts),
+                }
+            )
+            yield sse("final", final)
+            for pending in snapshot.interrupts:
+                yield sse("approval_required", pending.value)
+        except Exception as exc:  # the stream is already open: report the failure as an event
+            log.exception("agent request %s failed", state["request_id"])
+            root.record_exception(exc)
+            yield sse("error", {"message": f"{type(exc).__name__}: {exc}"})
 
 
 def new_state(patient_id: str, system: str, question: str) -> AgentState:
@@ -177,13 +206,14 @@ def create_app(lifespan: Lifespan = production_lifespan) -> FastAPI:
         return cast(Services, request.app.state.services)
 
     async def stream(
-        request: Request, patient_id: str, system: str, text: str
+        request: Request, patient_id: str, system: str, text: str, kind: str
     ) -> StreamingResponse:
         svc = services(request)
         if not await svc.drafts.patient_exists(patient_id):
             raise HTTPException(404, "unknown patient")
         state = new_state(patient_id, system, text)
-        return StreamingResponse(agent_events(svc.graph, state), media_type="text/event-stream")
+        events = agent_events(svc.graph, state, kind)
+        return StreamingResponse(events, media_type="text/event-stream")
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:  # pyright: ignore[reportUnusedFunction]
@@ -209,11 +239,11 @@ def create_app(lifespan: Lifespan = production_lifespan) -> FastAPI:
 
     @app.post("/patients/{patient_id}/ask")
     async def ask(request: Request, patient_id: str, body: AskRequest) -> StreamingResponse:  # pyright: ignore[reportUnusedFunction]
-        return await stream(request, patient_id, ASK_SYSTEM, body.question)
+        return await stream(request, patient_id, ASK_SYSTEM, body.question, "ask")
 
     @app.post("/patients/{patient_id}/summary")
     async def summary(request: Request, patient_id: str) -> StreamingResponse:  # pyright: ignore[reportUnusedFunction]
-        return await stream(request, patient_id, SUMMARY_SYSTEM, SUMMARY_REQUEST)
+        return await stream(request, patient_id, SUMMARY_SYSTEM, SUMMARY_REQUEST, "summary")
 
     @app.get("/drafts")
     async def list_drafts(request: Request, status: str | None = "pending") -> list[dict[str, Any]]:  # pyright: ignore[reportUnusedFunction]
@@ -244,7 +274,14 @@ def create_app(lifespan: Lifespan = production_lifespan) -> FastAPI:
         if not snapshot.interrupts:
             raise HTTPException(409, "no agent run is waiting on this draft")
         resume = Command(resume={"decision": decision, "physician": physician, "body": body})
-        await svc.graph.ainvoke(resume, config)
+        attributes = {
+            "langfuse.trace.name": f"{decision} draft",
+            "langfuse.session.id": draft["thread_id"],
+            "chartside.draft_id": str(draft_id),
+            "chartside.edited_by_physician": body is not None,
+        }
+        with span(f"request {decision}", **attributes):
+            await svc.graph.ainvoke(resume, config)
         decided = await svc.drafts.get(str(draft_id))
         assert decided is not None
         return decided

@@ -30,6 +30,8 @@ def reply_from(raw: dict[str, Any]) -> LlmReply:
 
 
 class FakeLlm:
+    model = "recorded"
+
     def __init__(self, replies: list[LlmReply]) -> None:
         self.replies = list(replies)
         self.calls: list[tuple[list[Message], list[ToolSpec] | None]] = []
