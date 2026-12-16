@@ -1,0 +1,57 @@
+{
+  "suite": "calc",
+  "run_id": "m5-e4b-q6",
+  "dataset_cases": 70,
+  "n": 70,
+  "failed_cases": 0,
+  "accuracy": 0.857,
+  "verified_citation_rate": 0.886,
+  "answers_with_invalid_citations": 0.029,
+  "by_group": {
+    "bmi": {
+      "n": 20,
+      "accuracy": 0.9,
+      "used_calc_score": 0.6,
+      "verified": 0.75
+    },
+    "cha2ds2_vasc": {
+      "n": 15,
+      "accuracy": 1.0,
+      "used_calc_score": 1.0,
+      "verified": 1.0
+    },
+    "egfr_ckd_epi_2021": {
+      "n": 20,
+      "accuracy": 0.8,
+      "used_calc_score": 0.95,
+      "verified": 0.85
+    },
+    "has_bled": {
+      "n": 15,
+      "accuracy": 0.733,
+      "used_calc_score": 1.0,
+      "verified": 1.0
+    }
+  },
+  "tool_calls_per_answer": 2.14,
+  "llm_calls_per_answer": 2.8,
+  "latency_s": {
+    "p50": 14.7,
+    "p95": 26.9,
+    "mean": 16.1
+  },
+  "mean_per_answer": {
+    "prompt_n": 1534.6,
+    "prompt_ms": 282.7,
+    "predicted_n": 1347.3,
+    "predicted_ms": 15573.9
+  },
+  "config": {
+    "llm_model": "e4b-q6",
+    "llm_max_tokens": "4096",
+    "serve_profile": "e4b-q6",
+    "thinking": "on (chat template default)",
+    "tool_budget": 3
+  },
+  "per_case_file": "calc_m5-e4b-q6.jsonl"
+}

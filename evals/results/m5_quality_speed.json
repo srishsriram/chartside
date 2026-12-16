@@ -1,0 +1,10 @@
+{
+    "profile":  "quality",
+    "load_seconds":  100,
+    "vram_used_total_mib":  10065,
+    "vram_peak_mib":  11731,
+    "ram_used_pct":  64.4,
+    "prompt_tok_s":  806.9,
+    "gen_tok_s":  53.9,
+    "method":  "models/measure.ps1, median of 3 after a warm-up; memory is the whole machine"
+}

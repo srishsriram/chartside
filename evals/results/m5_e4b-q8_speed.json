@@ -1,0 +1,10 @@
+{
+    "profile":  "e4b-q8",
+    "load_seconds":  54,
+    "vram_used_total_mib":  7487,
+    "vram_peak_mib":  11763,
+    "ram_used_pct":  43.8,
+    "prompt_tok_s":  7058.3,
+    "gen_tok_s":  92.8,
+    "method":  "models/measure.ps1, median of 3 after a warm-up; memory is the whole machine"
+}

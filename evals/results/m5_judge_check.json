@@ -1,0 +1,9 @@
+{
+  "suite": "judge_check",
+  "judge": "local MedGemma 2 26B-A4B (quality profile)",
+  "bad_claims": 21,
+  "good_claims": 21,
+  "errors_caught": 1.0,
+  "false_alarm_rate": 0.0,
+  "wrong_verdicts": []
+}

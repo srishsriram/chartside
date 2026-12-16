@@ -71,6 +71,11 @@ def test_empty_medication_list_needs_a_none_answer() -> None:
 def test_yes_no_reads_the_first_word() -> None:
     assert score_qa(qa("yes_no", "no"), "**No**, it is not on the active list.")["correct"]
     assert not score_qa(qa("yes_no", "yes"), "No, it is not.")["correct"]
+    listed = (
+        "The active problems are stress and gingivitis. Anemia is not listed on the active list."
+    )
+    assert score_qa(qa("yes_no", "no"), listed)["correct"]
+    assert not score_qa(qa("yes_no", "yes"), listed)["correct"]
 
 
 def test_date_iso_or_written() -> None:
@@ -85,7 +90,16 @@ def test_absent_needs_a_not_found_answer() -> None:
     assert score_qa(key, "The patient's most recent eGFR is not in the chart.")["correct"]
     assert score_qa(key, "No eGFR results were found.")["correct"]
     assert score_qa(key, "I am unable to find an eGFR result in the patient's chart.")["correct"]
+    assert score_qa(key, "The eGFR is not explicitly listed in the chart.")["correct"]
+    assert score_qa(key, "The HbA1c is not in the provided chart results.")["correct"]
     assert not score_qa(key, "The eGFR is 64.")["correct"]
+
+
+def test_empty_medication_list_wordings() -> None:
+    key = qa("set", [])
+    assert score_qa(key, "The patient currently has no medications listed.")["correct"]
+    assert score_qa(key, "Not currently listed as taking any active medications.")["correct"]
+    assert not score_qa(key, "The patient is taking acetaminophen 325 mg.")["correct"]
 
 
 def test_calculator_value_and_tool_use() -> None:
