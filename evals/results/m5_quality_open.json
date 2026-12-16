@@ -1,0 +1,48 @@
+{
+  "suite": "open",
+  "run_id": "m5-quality",
+  "dataset_cases": 20,
+  "n": 20,
+  "failed_cases": 0,
+  "accuracy": null,
+  "verified_citation_rate": 1.0,
+  "answers_with_invalid_citations": 0.0,
+  "by_group": {
+    "guideline": {
+      "n": 6,
+      "accuracy": null,
+      "verified": 1.0
+    },
+    "notes": {
+      "n": 8,
+      "accuracy": null,
+      "verified": 1.0
+    },
+    "trend": {
+      "n": 6,
+      "accuracy": null,
+      "verified": 1.0
+    }
+  },
+  "tool_calls_per_answer": 1.45,
+  "llm_calls_per_answer": 2.05,
+  "latency_s": {
+    "p50": 17.4,
+    "p95": 43.8,
+    "mean": 19.6
+  },
+  "mean_per_answer": {
+    "prompt_n": 1270.5,
+    "prompt_ms": 1402.1,
+    "predicted_n": 954.2,
+    "predicted_ms": 17885.2
+  },
+  "config": {
+    "llm_model": "quality",
+    "llm_max_tokens": "4096",
+    "serve_profile": "quality",
+    "thinking": "on (chat template default)",
+    "tool_budget": 3
+  },
+  "per_case_file": "open_m5-quality.jsonl"
+}

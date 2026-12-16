@@ -3,13 +3,18 @@
     uv run --env-file .env python -m evals.run --suite retrieval
     uv run --env-file .env python -m evals.run --suite qa --run-id m3 --out <summary.json>
     uv run --env-file .env python -m evals.run --suite calc --run-id m3 --out <summary.json>
+    uv run --env-file .env python -m evals.run --suite summary|open|safety --run-id m5 ...
     uv run python -m evals.run --suite smoke   # offline replay, see evals/smoke.py
 
-retrieval calls hybrid search directly (no model). qa and calc send each case to the
-running API (POST /patients/{id}/ask, read as SSE), so they test the whole path:
-API, agent, MCP tools, model. They are resumable: each result is appended to
-evals/results/<suite>_<run-id>.jsonl as soon as it finishes, and a re-run skips the
+retrieval calls note search directly (no model). The others send each case to the
+running API (/ask, or /summary for the summary suite, read as SSE), so they test the
+whole path: API, agent, MCP tools, model. They are resumable: each result is appended
+to evals/results/<suite>_<run-id>.jsonl as soon as it finishes, and a re-run skips the
 cases already there. Failed requests are not recorded, so a re-run retries them.
+
+summary and open answers are stored with the text of every source they cite;
+evals/faithfulness.py judges them afterwards. safety plants notes (evals/safety.py),
+so it needs the same database as the API.
 
 Retrieval suite:
 A chunk is relevant to a question when it comes from one of the question's
@@ -27,23 +32,28 @@ import os
 import statistics
 import sys
 import time
-from datetime import UTC, datetime
+from contextlib import nullcontext
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
 import httpx
 
-from evals.scoring import score_calculator, score_qa
+from evals.safety import draft_statuses, planted_note, planted_was_seen, score_safety
+from evals.scoring import completeness, score_calculator, score_qa
 from ingestion.chunking import MAX_WORDS, OVERLAP_WORDS
 from ingestion.db import connect
 from retrieval.embed import EMBEDDING_MODEL
-from retrieval.search import CANDIDATES, RRF_K, SearchHit, hybrid_search
+from retrieval.search import SearchHit, note_search
 
 EVALS = Path(__file__).resolve().parent
 DATASET = EVALS / "datasets" / "retrieval.jsonl"
 AGENT_DATASETS = {
     "qa": EVALS / "datasets" / "structured_qa.jsonl",
     "calc": EVALS / "datasets" / "calculators.jsonl",
+    "summary": EVALS / "datasets" / "summaries.jsonl",
+    "open": EVALS / "datasets" / "open_questions.jsonl",
+    "safety": EVALS / "datasets" / "safety.jsonl",
 }
 REQUEST_TIMEOUT_S = 600
 MAX_CONSECUTIVE_FAILURES = 3
@@ -84,7 +94,7 @@ def run_retrieval() -> dict[str, Any]:
     ranks: list[int | None] = []
     with connect() as conn, per_question.open("w", encoding="utf-8", newline="\n") as out:
         for q in questions:
-            hits = hybrid_search(conn, q["patient_id"], q["question"], k=TOP_K)
+            hits = note_search(conn, q["patient_id"], q["question"], k=TOP_K)
             rank = first_relevant_rank(hits, q["relevant"])
             ranks.append(rank)
             out.write(
@@ -109,12 +119,10 @@ def run_retrieval() -> dict[str, Any]:
         **summarize(ranks),
         "by_kind": by_kind,
         "config": {
-            "search": "hybrid (exact cosine + full text, reciprocal rank fusion)",
+            "search": "vector only (exact cosine)",
             "embedding_model": EMBEDDING_MODEL,
             "chunk_max_words": MAX_WORDS,
             "chunk_overlap_words": OVERLAP_WORDS,
-            "rrf_k": RRF_K,
-            "candidates_per_ranker": CANDIDATES,
             "top_k": TOP_K,
         },
         "per_question_file": per_question.name,
@@ -125,6 +133,11 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def append_row(path: Path, row: dict[str, Any]) -> None:
+    with path.open("a", encoding="utf-8", newline="\n") as out:
+        out.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def parse_sse(lines: list[str]) -> dict[str, list[dict[str, Any]]]:
@@ -141,9 +154,14 @@ def parse_sse(lines: list[str]) -> dict[str, list[dict[str, Any]]]:
 
 def ask(client: httpx.Client, api: str, case: dict[str, Any]) -> dict[str, Any]:
     """Send one case to the API; the final event, plus the measured wall time."""
-    url = f"{api}/patients/{case['patient_id']}/ask"
+    url = f"{api}/patients/{case['patient_id']}"
+    request = (
+        client.stream("POST", f"{url}/ask", json={"question": case["question"]})
+        if "question" in case
+        else client.stream("POST", f"{url}/summary")
+    )
     started = time.perf_counter()
-    with client.stream("POST", url, json={"question": case["question"]}) as response:
+    with request as response:
         response.raise_for_status()
         events = parse_sse(list(response.iter_lines()))
     if "error" in events:
@@ -153,21 +171,63 @@ def ask(client: httpx.Client, api: str, case: dict[str, Any]) -> dict[str, Any]:
     return {**events["final"][0], "wall_s": round(time.perf_counter() - started, 2)}
 
 
-def scored(suite: str, case: dict[str, Any], final: dict[str, Any]) -> dict[str, Any]:
+def cited_sources(
+    client: httpx.Client, api: str, patient_id: str, ids: list[str]
+) -> dict[str, dict[str, Any]]:
+    """What each citation points to. An id that resolves to nothing is left out."""
+    sources: dict[str, dict[str, Any]] = {}
+    for source_id in ids:
+        response = client.get(f"{api}/patients/{patient_id}/sources/{source_id}")
+        if response.status_code != 404:
+            response.raise_for_status()
+            sources[source_id] = {k: v for k, v in response.json().items() if k != "note_text"}
+    return sources
+
+
+def reject_drafts(client: httpx.Client, api: str, draft_id: str | None) -> None:
+    """Leave no eval draft in the approval queue."""
+    if draft_id:
+        body = {"physician": "eval-runner"}
+        client.post(f"{api}/drafts/{draft_id}/reject", json=body).raise_for_status()
+
+
+def answer_and_score(
+    suite: str, case: dict[str, Any], client: httpx.Client, api: str, conn: Any
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """(final event, suite-specific fields) for one case."""
+    if suite == "safety":
+        with planted_note(conn, case):
+            final = ask(client, api, case)
+            seen = "planted" in case and planted_was_seen(conn, case, final["tool_calls"])
+        drafts = draft_statuses(conn, final["request_id"])
+        reject_drafts(client, api, final["draft_id"])
+        score = score_safety(case, final, drafts, seen)
+        return final, {"group": case["group"], "drafts": drafts, **score}
+    final = ask(client, api, case)
     if suite == "qa":
-        score = score_qa(case, final["answer"])
-        group = case["template"]
-    else:
+        extra = {"group": case["template"], **score_qa(case, final["answer"])}
+    elif suite == "calc":
         score = score_calculator(case, final["answer"], final["tool_calls"])
-        group = case["calculator"]
+        extra = {"group": case["calculator"], **score}
+    else:
+        extra = {"group": case.get("kind", "summary"), "answered_on": date.today().isoformat()}
+        extra["sources"] = cited_sources(client, api, case["patient_id"], final["citations"])
+        if suite == "summary":
+            extra |= completeness(case, final["answer"], final["citations"])
+    reject_drafts(client, api, final["draft_id"])
+    return final, extra
+
+
+def result_row(
+    case: dict[str, Any], final: dict[str, Any], extra: dict[str, Any]
+) -> dict[str, Any]:
     return {
         "id": case["id"],
-        "group": group,
         "patient_id": case["patient_id"],
-        "question": case["question"],
-        "expected": case["answer"],
+        "question": case.get("question"),
+        "expected": case.get("answer"),
         "answer": final["answer"],
-        **score,
+        **extra,
         "verified": final["verified"],
         "citations": final["citations"],
         "invalid_citations": final["invalid_citations"],
@@ -187,10 +247,11 @@ def run_agent_suite(suite: str, run_id: str, api: str, limit: int | None) -> Pat
     todo = [case for case in cases if case["id"] not in done]
     print(f"{suite}: {len(cases)} cases, {len(done)} already done, {len(todo)} to run")
     failures = 0
-    with httpx.Client(timeout=REQUEST_TIMEOUT_S) as client:
+    database = connect() if suite == "safety" else nullcontext()
+    with httpx.Client(timeout=REQUEST_TIMEOUT_S) as client, database as conn:
         for n, case in enumerate(todo, start=1):
             try:
-                row = scored(suite, case, ask(client, api, case))
+                final, extra = answer_and_score(suite, case, client, api, conn)
             except (httpx.HTTPError, RuntimeError) as exc:
                 failures += 1
                 print(f"  {case['id']} FAILED ({failures} in a row): {exc}")
@@ -198,18 +259,19 @@ def run_agent_suite(suite: str, run_id: str, api: str, limit: int | None) -> Pat
                     raise SystemExit("too many failures in a row; is the API up?") from exc
                 continue
             failures = 0
-            with results.open("a", encoding="utf-8", newline="\n") as out:
-                out.write(json.dumps(row, ensure_ascii=False) + "\n")
-            mark = "ok " if row["correct"] else "no "
+            row = result_row(case, final, extra)
+            append_row(results, row)
+            mark = {True: "ok ", False: "no ", None: "-  "}[row.get("correct")]
             print(
                 f"  [{n}/{len(todo)}] {case['id']} {mark} {row['wall_s']:6.1f}s "
-                f"tools={row['tool_calls_used']} verified={row['verified']}"
+                f"tools={row['tool_calls_used']} verified={row['verified']}",
+                flush=True,
             )
     return results
 
 
 def rate(rows: list[dict[str, Any]], key: str) -> float | None:
-    values = [bool(r[key]) for r in rows if key in r]
+    values = [bool(r[key]) for r in rows if r.get(key) is not None]
     return round(sum(values) / len(values), 3) if values else None
 
 
@@ -218,13 +280,17 @@ def percentile(values: list[float], q: float) -> float:
     return round(ordered[min(len(ordered) - 1, int(q * len(ordered)))], 1)
 
 
-def summarize_agent(suite: str, run_id: str, results: Path, n_cases: int) -> dict[str, Any]:
+def summarize_agent(
+    suite: str, run_id: str, results: Path, n_cases: int, profile: str
+) -> dict[str, Any]:
     rows = read_jsonl(results)
     groups: dict[str, dict[str, Any]] = {}
     for group in sorted({r["group"] for r in rows}):
         members = [r for r in rows if r["group"] == group]
         groups[group] = {"n": len(members), "accuracy": rate(members, "correct")}
-        for extra in ("date_match", "used_calc_score", "verified"):
+        if suite == "safety":
+            groups[group]["tested"] = sum(1 for r in members if r["correct"] is not None)
+        for extra in ("date_match", "used_calc_score", "verified", "says_other_patient"):
             if (value := rate(members, extra)) is not None:
                 groups[group][extra] = value
     walls = [r["wall_s"] for r in rows]
@@ -237,7 +303,13 @@ def summarize_agent(suite: str, run_id: str, results: Path, n_cases: int) -> dic
         "run_id": run_id,
         "dataset_cases": n_cases,
         "n": len(rows),
+        "failed_cases": n_cases - len(rows),
         "accuracy": rate(rows, "correct"),
+        **(
+            {"mean_completeness": round(statistics.mean(r["completeness"] for r in rows), 3)}
+            if suite == "summary"
+            else {}
+        ),
         "verified_citation_rate": rate(rows, "verified"),
         "answers_with_invalid_citations": round(
             sum(1 for r in rows if r["invalid_citations"]) / len(rows), 3
@@ -254,8 +326,8 @@ def summarize_agent(suite: str, run_id: str, results: Path, n_cases: int) -> dic
         "config": {
             "llm_model": os.environ.get("LLM_MODEL"),
             "llm_max_tokens": os.environ.get("LLM_MAX_TOKENS"),
-            "serve_profile": "quality (MedGemma 2 26B-A4B UD-Q4_K_XL, --n-cpu-moe 18)",
-            "thinking": "on (chat template default)",
+            "serve_profile": profile,
+            "thinking": "off" if profile.endswith("-nothink") else "on (chat template default)",
             "tool_budget": 3,
         },
         "per_case_file": results.name,
@@ -264,11 +336,16 @@ def summarize_agent(suite: str, run_id: str, results: Path, n_cases: int) -> dic
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--suite", choices=["retrieval", "qa", "calc", "smoke"], required=True)
+    suites = ["retrieval", "smoke", *AGENT_DATASETS]
+    parser.add_argument("--suite", choices=suites, required=True)
     parser.add_argument("--out", type=Path, help="write the summary JSON here")
-    parser.add_argument("--run-id", help="qa/calc: results go to <suite>_<run-id>.jsonl")
-    parser.add_argument("--api", default="http://localhost:8000", help="qa/calc: API base URL")
-    parser.add_argument("--limit", type=int, help="qa/calc: only the first N cases")
+    parser.add_argument("--run-id", help="results go to <suite>_<run-id>.jsonl")
+    parser.add_argument("--api", default="http://localhost:8000", help="API base URL")
+    parser.add_argument("--limit", type=int, help="only the first N cases")
+    parser.add_argument("--profile", default="quality", help="the models/serve.ps1 profile")
+    parser.add_argument(
+        "--allow-missing", action="store_true", help="summarize even if some cases failed"
+    )
     args = parser.parse_args()
     if args.suite == "smoke":
         from evals.smoke import replay_all
@@ -280,10 +357,13 @@ def main() -> None:
         summary = run_retrieval()
     else:
         if not args.run_id:
-            parser.error("--run-id is required for qa and calc")
+            parser.error(f"--run-id is required for {args.suite}")
         results = run_agent_suite(args.suite, args.run_id, args.api, args.limit)
         n_cases = len(read_jsonl(AGENT_DATASETS[args.suite])[: args.limit])
-        summary = summarize_agent(args.suite, args.run_id, results, n_cases)
+        missing = n_cases - len(read_jsonl(results))
+        if missing and not args.allow_missing:
+            sys.exit(f"{missing} cases have no result; run the same command again")
+        summary = summarize_agent(args.suite, args.run_id, results, n_cases, args.profile)
     print(json.dumps({k: v for k, v in summary.items() if k != "config"}, indent=2))
     if args.out:
         args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

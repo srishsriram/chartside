@@ -1,0 +1,57 @@
+{
+  "suite": "calc",
+  "run_id": "m5-quality-nothink",
+  "dataset_cases": 70,
+  "n": 70,
+  "failed_cases": 0,
+  "accuracy": 0.971,
+  "verified_citation_rate": 0.929,
+  "answers_with_invalid_citations": 0.071,
+  "by_group": {
+    "bmi": {
+      "n": 20,
+      "accuracy": 1.0,
+      "used_calc_score": 0.0,
+      "verified": 1.0
+    },
+    "cha2ds2_vasc": {
+      "n": 15,
+      "accuracy": 1.0,
+      "used_calc_score": 1.0,
+      "verified": 1.0
+    },
+    "egfr_ckd_epi_2021": {
+      "n": 20,
+      "accuracy": 1.0,
+      "used_calc_score": 1.0,
+      "verified": 0.9
+    },
+    "has_bled": {
+      "n": 15,
+      "accuracy": 0.867,
+      "used_calc_score": 1.0,
+      "verified": 0.8
+    }
+  },
+  "tool_calls_per_answer": 2.14,
+  "llm_calls_per_answer": 2.33,
+  "latency_s": {
+    "p50": 5.9,
+    "p95": 8.3,
+    "mean": 6.7
+  },
+  "mean_per_answer": {
+    "prompt_n": 1145.4,
+    "prompt_ms": 1496.7,
+    "predicted_n": 266.6,
+    "predicted_ms": 4933.0
+  },
+  "config": {
+    "llm_model": "quality-nothink",
+    "llm_max_tokens": "4096",
+    "serve_profile": "quality-nothink",
+    "thinking": "off",
+    "tool_budget": 3
+  },
+  "per_case_file": "calc_m5-quality-nothink.jsonl"
+}

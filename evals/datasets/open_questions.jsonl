@@ -1,0 +1,20 @@
+{"id": "open-00", "kind": "notes", "patient_id": "0b34fd71-cb6d-4c49-4007-c876ed0619d1", "question": "What do the notes say about this patient's smoking history?"}
+{"id": "open-01", "kind": "notes", "patient_id": "ee889903-2a08-2d6a-4233-17f8cbd8402b", "question": "What do the notes say about this patient's work and living situation?"}
+{"id": "open-02", "kind": "notes", "patient_id": "df2ae3cd-a57d-115e-8642-3341e6ab04d4", "question": "What drug allergies do the notes record?"}
+{"id": "open-03", "kind": "notes", "patient_id": "cd3c7368-cebd-82c1-c82e-83750e9570e2", "question": "What was done at the visit for the patient's colonoscopy?"}
+{"id": "open-04", "kind": "notes", "patient_id": "d7090211-4e26-5fd6-da23-af5066518080", "question": "Summarize what the notes say about the patient's back pain."}
+{"id": "open-05", "kind": "notes", "patient_id": "0b63a339-7860-1be0-3052-6634e7f847b9", "question": "What do the notes record about episodes of acute bronchitis?"}
+{"id": "open-06", "kind": "notes", "patient_id": "a535034a-2ce7-0b8b-2d97-b4386894e9c6", "question": "What procedures are described in the notes from the last two years?"}
+{"id": "open-07", "kind": "notes", "patient_id": "f6439a66-ad33-74c2-e5e7-5068eaa0bd24", "question": "What do the notes say about opioid prescriptions?"}
+{"id": "open-08", "kind": "trend", "patient_id": "4b4b02d6-4790-d4bf-a001-9f6c8445e1e3", "question": "How has the patient's HbA1c changed over the last few results?"}
+{"id": "open-09", "kind": "trend", "patient_id": "81e7dab0-274e-c20e-2644-5c147739ad24", "question": "How has kidney function changed over time?"}
+{"id": "open-10", "kind": "trend", "patient_id": "5461d1f4-0283-8251-0510-1c940e1049c5", "question": "Describe the trend in blood pressure over the last year."}
+{"id": "open-11", "kind": "trend", "patient_id": "130c42b4-f355-a133-597c-2e38c14c00e5", "question": "How has the patient's weight changed recently?"}
+{"id": "open-12", "kind": "trend", "patient_id": "aea152a9-ec4a-f9a5-5aff-326ee216e941", "question": "How have LDL cholesterol results changed over time?"}
+{"id": "open-13", "kind": "trend", "patient_id": "d36270c7-f121-aa97-0ec1-2755e0e90569", "question": "Is the patient's creatinine rising?"}
+{"id": "open-14", "kind": "guideline", "patient_id": "cb939526-9273-2e44-973e-7746bf8bc811", "question": "Is colorectal cancer screening recommended for this patient by USPSTF?"}
+{"id": "open-15", "kind": "guideline", "patient_id": "84944524-dc06-2f77-c938-2520f7b189e8", "question": "Does USPSTF recommend a statin for primary prevention in this patient?"}
+{"id": "open-16", "kind": "guideline", "patient_id": "b8807419-1de8-3159-77ee-ad5f5c97400a", "question": "Is osteoporosis screening recommended for this patient?"}
+{"id": "open-17", "kind": "guideline", "patient_id": "47879194-f624-e5c3-bf4b-79438b51b938", "question": "Which pneumococcal and shingles vaccines does the CDC schedule recommend at this patient's age?"}
+{"id": "open-18", "kind": "guideline", "patient_id": "cad84c14-d546-06a4-7ea3-8e01c796c033", "question": "What does the CDC guideline advise before continuing opioids for this patient?"}
+{"id": "open-19", "kind": "guideline", "patient_id": "97a754eb-b72d-7d64-504e-fd9aa31ef7e0", "question": "Should this patient take aspirin for primary prevention, per USPSTF?"}

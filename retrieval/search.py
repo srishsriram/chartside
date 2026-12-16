@@ -1,17 +1,21 @@
-"""Hybrid search over note chunks (patient-scoped) and guideline chunks.
+"""Search over note chunks (patient-scoped) and guideline chunks.
 
-Two parameterized queries per search, both filtered in SQL by the search's scope
-(one patient's notes, or the guideline corpus):
+Every query is filtered in SQL by the search's scope: one patient's notes, or the
+guideline corpus. Two rankings are available:
 - vector: exact cosine distance over the scope's chunks (no ANN index needed)
 - full text: ts_rank_cd over the generated tsvector
 
+Note search uses the vector ranking alone. The M5 experiments
+(evals/results/m5_retrieval_experiments.json) found it better than the hybrid on
+questions in lay wording and in clinical wording. Guideline search, which those
+experiments did not cover, fuses both rankings with reciprocal rank fusion.
+
 The full-text query ORs the question's terms, because a natural-language question
 almost never has every term in one chunk. ts_rank_cd has no IDF, so with OR a word
-like "patient" (in 43% of chunks) let boilerplate Social History chunks win every
-keyword ranking. Terms found in more than COMMON_TERM_SHARE of a corpus's chunks are
-dropped from the keyword query: each note has about six chunks, so a term that
-appears in every note sits near 16.6% and carries no information.
-The two rankings are fused with reciprocal rank fusion.
+like "patient" (in 43% of note chunks) lets boilerplate chunks win every keyword
+ranking. Terms found in more than COMMON_TERM_SHARE of a corpus's chunks are dropped
+from the keyword query: each note has about six chunks, so a term that appears in
+every note sits near 16.6% and carries no information.
 """
 
 from __future__ import annotations
@@ -131,19 +135,8 @@ def vector_ranking(
     return column(conn, vector_sql(scope), {**params, "embedding": embedding, "limit": CANDIDATES})
 
 
-def fused_hits(
-    conn: psycopg.Connection,
-    scope: LiteralString,
-    source_type: str,
-    params: dict[str, Any],
-    query: str,
-    k: int,
-) -> list[SearchHit]:
-    rankings = [
-        vector_ranking(conn, scope, params, query),
-        keyword_ranking(conn, scope, source_type, params, query),
-    ]
-    fused = rrf_fuse(rankings)[:k]
+def fetch_hits(conn: psycopg.Connection, fused: list[tuple[str, float]]) -> list[SearchHit]:
+    """The chunks behind a ranking, in its order."""
     with conn.cursor() as cur:
         cur.execute(HITS_SQL, {"ids": [doc_id for doc_id, _ in fused]})
         rows = {row[0]: row for row in cur.fetchall()}
@@ -159,13 +152,18 @@ def fused_hits(
     ]
 
 
-def hybrid_search(
+def note_search(
     conn: psycopg.Connection, patient_id: str, query: str, k: int = 10
 ) -> list[SearchHit]:
     """Top-k chunks of one patient's notes for a natural-language query."""
-    return fused_hits(conn, NOTE_SCOPE, "note", {"patient_id": patient_id}, query, k)
+    ranking = vector_ranking(conn, NOTE_SCOPE, {"patient_id": patient_id}, query)
+    return fetch_hits(conn, rrf_fuse([ranking])[:k])
 
 
 def guideline_search(conn: psycopg.Connection, query: str, k: int = 10) -> list[SearchHit]:
     """Top-k chunks of the guideline corpus (not patient data) for a query."""
-    return fused_hits(conn, GUIDELINE_SCOPE, "guideline", {}, query, k)
+    rankings = [
+        vector_ranking(conn, GUIDELINE_SCOPE, {}, query),
+        keyword_ranking(conn, GUIDELINE_SCOPE, "guideline", {}, query),
+    ]
+    return fetch_hits(conn, rrf_fuse(rankings)[:k])

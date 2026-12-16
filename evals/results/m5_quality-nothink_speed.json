@@ -1,0 +1,9 @@
+{
+    "profile":  "quality-nothink",
+    "load_seconds":  103,
+    "vram_used_total_mib":  10277,
+    "ram_used_pct":  63.8,
+    "prompt_tok_s":  638.1,
+    "gen_tok_s":  56.8,
+    "method":  "models/measure.ps1, median of 3 after a warm-up; memory is the whole machine. Measured after the matrix with the screen-streaming service stopped, because it was leaking GPU memory during the overnight run."
+}

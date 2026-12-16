@@ -19,7 +19,7 @@ from mcp_server.db import connect
 from mcp_server.drafts import create_pending_draft
 from mcp_server.fhir_queries import FhirQuery, run_fhir_query
 from retrieval.search import guideline_search as search_guidelines
-from retrieval.search import hybrid_search
+from retrieval.search import note_search
 
 ACTOR = "agent"
 CHART_SEARCH_K = 5
@@ -90,7 +90,7 @@ def chart_search(patient_id: str, request_id: str, query: str) -> dict[str, Any]
     args = {"patient_id": patient_id, "request_id": request_id, "query": query}
 
     def run() -> dict[str, Any]:
-        hits = hybrid_search(db(), patient_id, query, k=CHART_SEARCH_K)
+        hits = note_search(db(), patient_id, query, k=CHART_SEARCH_K)
         return {"chunks": [{"id": hit.id, "text": hit.text} for hit in hits]}
 
     return audited(db(), ACTOR, "chart_search", args, run)

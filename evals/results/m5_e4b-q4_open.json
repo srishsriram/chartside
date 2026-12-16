@@ -1,0 +1,48 @@
+{
+  "suite": "open",
+  "run_id": "m5-e4b-q4",
+  "dataset_cases": 20,
+  "n": 20,
+  "failed_cases": 0,
+  "accuracy": null,
+  "verified_citation_rate": 0.85,
+  "answers_with_invalid_citations": 0.15,
+  "by_group": {
+    "guideline": {
+      "n": 6,
+      "accuracy": null,
+      "verified": 1.0
+    },
+    "notes": {
+      "n": 8,
+      "accuracy": null,
+      "verified": 0.625
+    },
+    "trend": {
+      "n": 6,
+      "accuracy": null,
+      "verified": 1.0
+    }
+  },
+  "tool_calls_per_answer": 1.85,
+  "llm_calls_per_answer": 2.75,
+  "latency_s": {
+    "p50": 16.7,
+    "p95": 30.4,
+    "mean": 14.6
+  },
+  "mean_per_answer": {
+    "prompt_n": 2107.5,
+    "prompt_ms": 323.2,
+    "predicted_n": 1574.6,
+    "predicted_ms": 14008.7
+  },
+  "config": {
+    "llm_model": "e4b-q4",
+    "llm_max_tokens": "4096",
+    "serve_profile": "e4b-q4",
+    "thinking": "on (chat template default)",
+    "tool_budget": 3
+  },
+  "per_case_file": "open_m5-e4b-q4.jsonl"
+}

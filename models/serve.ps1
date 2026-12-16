@@ -3,6 +3,7 @@
 #   .\models\serve.ps1 -Profile quality              # 26B-A4B, experts of the first 18 layers in system RAM
 #   .\models\serve.ps1 -Profile quality -CpuMoe 20   # more experts in RAM, less VRAM
 #   .\models\serve.ps1 -Profile e4b-q4               # E4B, fully on the GPU
+#   .\models\serve.ps1 -Profile quality -NoThinking # reasoning off
 #   .\models\serve.ps1 -Profile quality -DryRun      # print the command and exit
 #
 # Tune -CpuMoe down until VRAM is nearly full (~11 GB on the 3080 Ti).
@@ -18,6 +19,9 @@ param(
 
     [ValidateRange(512, 131072)]
     [int]$Context = 16384,
+
+    # Turn the model's reasoning off (the eval matrix compares both).
+    [switch]$NoThinking,
 
     [switch]$DryRun
 )
@@ -45,6 +49,8 @@ if ($ModelProfiles[$Profile].Moe) {
 } elseif ($PSBoundParameters.ContainsKey('CpuMoe')) {
     Write-Warning "-CpuMoe only applies to the quality profile; ignoring it for '$Profile'."
 }
+
+if ($NoThinking) { $llamaArgs += @('--reasoning', 'off') }
 
 # LLAMA_SERVER (environment or .env) points at a specific build, e.g. the CUDA release.
 $server = $env:LLAMA_SERVER

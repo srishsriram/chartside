@@ -11,6 +11,7 @@ Citations ([...]) are removed before reading values, so ids never count as numbe
 - date: the key date appears, as YYYY-MM-DD or written out ("October 25, 2026").
 - absent: the answer says the value is not in the chart.
 - calculator: like numeric, plus whether calc_score was called.
+- completeness (summaries): the share of active disorders and medications covered.
 """
 
 import re
@@ -36,17 +37,22 @@ MONTHS = [
 ]
 WRITTEN_DATE = re.compile(r"\b(" + "|".join(MONTHS) + r")\s+(\d{1,2}),?\s+(\d{4})\b", re.IGNORECASE)
 NOT_FOUND = re.compile(
-    r"not (?:in|found in|available in|recorded in|documented in|present in) the (?:chart|record)"
+    r"not (?:in|found in|available in|recorded in|documented in|present in)"
+    r" (?:the|this) (?:provided )?(?:patient's )?(?:chart|record)"
     r"|(?:no|not any) (?:record|result|value|measurement|data|documentation)s?\b"
-    r"|\bnot (?:found|available|recorded|documented)\b"
+    r"|\bno (?:information|mention)\b|\bno [\w-]+ (?:results?|records?)\b"
+    r"|\bnot (?:explicitly )?(?:found|available|recorded|documented|mentioned|listed|specified)\b"
+    r"|\b(?:does|do|did) not (?:contain|include|mention|list|show|have) (?:any\b|information\b)"
     r"|(?:could not|cannot|couldn't|can't|unable to) (?:find|locate)"
     r"|\bno\b[^.]*\b(?:found|available|recorded|documented|on file)\b",
     re.IGNORECASE,
 )
+NOT_LISTED = re.compile(r"\bis not (?:listed )?(?:on|in) (?:the|their)\b", re.IGNORECASE)
 NO_MEDICATIONS = re.compile(
     r"\bno (?:active|current) (?:medication|prescription)s?"
     r"|not (?:currently )?(?:taking|on) any (?:active )?medications?"
-    r"|no medications? (?:are|is) (?:currently )?(?:active|listed|prescribed)"
+    r"|no medications? (?:(?:are|is) )?(?:currently )?(?:active|listed|prescribed)"
+    r"|not (?:currently )?listed as taking any (?:active )?medications?"
     r"|does not (?:list|show|have|include|contain) any (?:active |current )?medications?"
     r"|\bnone\b",
     re.IGNORECASE,
@@ -119,7 +125,10 @@ def score_qa(row: dict[str, Any], answer: str) -> dict[str, Any]:
         named = [any(k in lowered for k in medication_keys(med)) for med in key]
         return {"correct": all(named), "recall": round(sum(named) / len(named), 3)}
     if kind == "yes_no":
-        return {"correct": first_word(answer) == key}
+        said = first_word(answer)
+        if said not in ("yes", "no") and NOT_LISTED.search(lowered):
+            said = "no"
+        return {"correct": said == key}
     if kind == "date":
         return {"correct": mentions_date(answer, key)}
     if kind == "absent":
@@ -132,3 +141,22 @@ def score_calculator(
 ) -> dict[str, Any]:
     used = any(call.get("name") == "calc_score" for call in tool_calls)
     return {"correct": mentions_value(answer, row["answer"]["value"]), "used_calc_score": used}
+
+
+def completeness(case: dict[str, Any], answer: str, citations: list[str]) -> dict[str, Any]:
+    """An item is covered when one of its resources is cited, or its name appears: the
+    model often rewords a coded name ("obesity" for "Body mass index 30+ - obesity")."""
+    lowered, cited = without_citations(answer).lower(), set(citations)
+    missing = [
+        item["name"]
+        for item in case["disorders"]
+        if not cited & set(item["ids"]) and item["name"].lower() not in lowered
+    ]
+    missing += [
+        item["name"]
+        for item in case["medications"]
+        if not cited & set(item["ids"])
+        and not any(key in lowered for key in medication_keys(item["name"]))
+    ]
+    total = len(case["disorders"]) + len(case["medications"])
+    return {"completeness": round(1 - len(missing) / total, 3), "missing": missing}

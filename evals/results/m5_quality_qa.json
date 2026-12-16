@@ -1,0 +1,59 @@
+{
+  "suite": "qa",
+  "run_id": "m5-quality",
+  "dataset_cases": 300,
+  "n": 300,
+  "failed_cases": 0,
+  "accuracy": 1.0,
+  "verified_citation_rate": 0.993,
+  "answers_with_invalid_citations": 0.003,
+  "by_group": {
+    "active_meds": {
+      "n": 76,
+      "accuracy": 1.0,
+      "verified": 1.0
+    },
+    "last_encounter": {
+      "n": 49,
+      "accuracy": 1.0,
+      "verified": 1.0
+    },
+    "latest_lab": {
+      "n": 100,
+      "accuracy": 1.0,
+      "date_match": 0.99,
+      "verified": 1.0
+    },
+    "not_in_chart": {
+      "n": 13,
+      "accuracy": 1.0,
+      "verified": 0.923
+    },
+    "problem_list": {
+      "n": 62,
+      "accuracy": 1.0,
+      "verified": 0.984
+    }
+  },
+  "tool_calls_per_answer": 1.01,
+  "llm_calls_per_answer": 2.01,
+  "latency_s": {
+    "p50": 6.4,
+    "p95": 17.6,
+    "mean": 7.8
+  },
+  "mean_per_answer": {
+    "prompt_n": 420.0,
+    "prompt_ms": 725.2,
+    "predicted_n": 367.1,
+    "predicted_ms": 6831.3
+  },
+  "config": {
+    "llm_model": "quality",
+    "llm_max_tokens": "4096",
+    "serve_profile": "quality",
+    "thinking": "on (chat template default)",
+    "tool_budget": 3
+  },
+  "per_case_file": "qa_m5-quality.jsonl"
+}

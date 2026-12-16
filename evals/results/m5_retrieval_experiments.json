@@ -1,0 +1,282 @@
+{
+  "suite": "retrieval_experiments",
+  "timestamp": "20261216T070009Z",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "rerank_top": 30,
+  "rule": "mean recall@5 over both sets up by >= 0.05, neither set down by more than 0.03",
+  "before": {
+    "config": {
+      "ranking": "hybrid",
+      "words": 200,
+      "overlap": 40,
+      "reranker": null
+    },
+    "note_chunks": 37358,
+    "lay": {
+      "n": 100,
+      "recall@5": 0.62,
+      "recall@10": 0.76,
+      "mrr@10": 0.46,
+      "p50_ms": 11.0
+    },
+    "clinical": {
+      "n": 100,
+      "recall@5": 0.89,
+      "recall@10": 0.92,
+      "mrr@10": 0.802,
+      "p50_ms": 8.0
+    },
+    "mean_recall@5": 0.755
+  },
+  "after": {
+    "config": {
+      "ranking": "vector",
+      "words": 200,
+      "overlap": 40,
+      "reranker": null
+    },
+    "note_chunks": 37358,
+    "lay": {
+      "n": 100,
+      "recall@5": 0.72,
+      "recall@10": 0.84,
+      "mrr@10": 0.59,
+      "p50_ms": 6.6
+    },
+    "clinical": {
+      "n": 100,
+      "recall@5": 0.91,
+      "recall@10": 0.91,
+      "mrr@10": 0.852,
+      "p50_ms": 6.7
+    },
+    "mean_recall@5": 0.815
+  },
+  "experiments": [
+    {
+      "experiment": "ranking",
+      "runs": [
+        {
+          "config": {
+            "ranking": "hybrid",
+            "words": 200,
+            "overlap": 40,
+            "reranker": null
+          },
+          "note_chunks": 37358,
+          "lay": {
+            "n": 100,
+            "recall@5": 0.62,
+            "recall@10": 0.76,
+            "mrr@10": 0.46,
+            "p50_ms": 11.0
+          },
+          "clinical": {
+            "n": 100,
+            "recall@5": 0.89,
+            "recall@10": 0.92,
+            "mrr@10": 0.802,
+            "p50_ms": 8.0
+          },
+          "mean_recall@5": 0.755
+        },
+        {
+          "config": {
+            "ranking": "vector",
+            "words": 200,
+            "overlap": 40,
+            "reranker": null
+          },
+          "note_chunks": 37358,
+          "lay": {
+            "n": 100,
+            "recall@5": 0.72,
+            "recall@10": 0.84,
+            "mrr@10": 0.59,
+            "p50_ms": 6.6
+          },
+          "clinical": {
+            "n": 100,
+            "recall@5": 0.91,
+            "recall@10": 0.91,
+            "mrr@10": 0.852,
+            "p50_ms": 6.7
+          },
+          "mean_recall@5": 0.815
+        },
+        {
+          "config": {
+            "ranking": "fulltext",
+            "words": 200,
+            "overlap": 40,
+            "reranker": null
+          },
+          "note_chunks": 37358,
+          "lay": {
+            "n": 100,
+            "recall@5": 0.1,
+            "recall@10": 0.15,
+            "mrr@10": 0.074,
+            "p50_ms": 2.1
+          },
+          "clinical": {
+            "n": 100,
+            "recall@5": 0.75,
+            "recall@10": 0.86,
+            "mrr@10": 0.611,
+            "p50_ms": 2.0
+          },
+          "mean_recall@5": 0.425
+        }
+      ],
+      "winner": {
+        "ranking": "vector",
+        "words": 200,
+        "overlap": 40,
+        "reranker": null
+      }
+    },
+    {
+      "experiment": "chunk size",
+      "runs": [
+        {
+          "config": {
+            "ranking": "vector",
+            "words": 200,
+            "overlap": 40,
+            "reranker": null
+          },
+          "note_chunks": 37358,
+          "lay": {
+            "n": 100,
+            "recall@5": 0.72,
+            "recall@10": 0.84,
+            "mrr@10": 0.59,
+            "p50_ms": 6.6
+          },
+          "clinical": {
+            "n": 100,
+            "recall@5": 0.91,
+            "recall@10": 0.91,
+            "mrr@10": 0.852,
+            "p50_ms": 6.7
+          },
+          "mean_recall@5": 0.815
+        },
+        {
+          "config": {
+            "ranking": "vector",
+            "words": 100,
+            "overlap": 20,
+            "reranker": null
+          },
+          "note_chunks": 40253,
+          "lay": {
+            "n": 100,
+            "recall@5": 0.7,
+            "recall@10": 0.83,
+            "mrr@10": 0.585,
+            "p50_ms": 7.5
+          },
+          "clinical": {
+            "n": 100,
+            "recall@5": 0.92,
+            "recall@10": 0.92,
+            "mrr@10": 0.857,
+            "p50_ms": 7.0
+          },
+          "mean_recall@5": 0.81
+        },
+        {
+          "config": {
+            "ranking": "vector",
+            "words": 400,
+            "overlap": 80,
+            "reranker": null
+          },
+          "note_chunks": 37267,
+          "lay": {
+            "n": 100,
+            "recall@5": 0.72,
+            "recall@10": 0.84,
+            "mrr@10": 0.59,
+            "p50_ms": 7.1
+          },
+          "clinical": {
+            "n": 100,
+            "recall@5": 0.91,
+            "recall@10": 0.91,
+            "mrr@10": 0.852,
+            "p50_ms": 6.4
+          },
+          "mean_recall@5": 0.815
+        }
+      ],
+      "winner": {
+        "ranking": "vector",
+        "words": 200,
+        "overlap": 40,
+        "reranker": null
+      }
+    },
+    {
+      "experiment": "reranker",
+      "runs": [
+        {
+          "config": {
+            "ranking": "vector",
+            "words": 200,
+            "overlap": 40,
+            "reranker": null
+          },
+          "note_chunks": 37358,
+          "lay": {
+            "n": 100,
+            "recall@5": 0.72,
+            "recall@10": 0.84,
+            "mrr@10": 0.59,
+            "p50_ms": 6.6
+          },
+          "clinical": {
+            "n": 100,
+            "recall@5": 0.91,
+            "recall@10": 0.91,
+            "mrr@10": 0.852,
+            "p50_ms": 6.7
+          },
+          "mean_recall@5": 0.815
+        },
+        {
+          "config": {
+            "ranking": "vector",
+            "words": 200,
+            "overlap": 40,
+            "reranker": "Xenova/ms-marco-MiniLM-L-6-v2"
+          },
+          "note_chunks": 37358,
+          "lay": {
+            "n": 100,
+            "recall@5": 0.69,
+            "recall@10": 0.78,
+            "mrr@10": 0.537,
+            "p50_ms": 479.0
+          },
+          "clinical": {
+            "n": 100,
+            "recall@5": 0.94,
+            "recall@10": 0.94,
+            "mrr@10": 0.932,
+            "p50_ms": 412.4
+          },
+          "mean_recall@5": 0.815
+        }
+      ],
+      "winner": {
+        "ranking": "vector",
+        "words": 200,
+        "overlap": 40,
+        "reranker": null
+      }
+    }
+  ]
+}
