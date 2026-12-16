@@ -1,0 +1,1279 @@
+{
+  "quality": {
+    "speed": {
+      "profile": "quality",
+      "load_seconds": 97,
+      "vram_used_total_mib": 10271,
+      "ram_used_pct": 63.8,
+      "prompt_tok_s": 769.1,
+      "gen_tok_s": 56.3,
+      "method": "models/measure.ps1, median of 3 after a warm-up; memory is the whole machine. Measured after the matrix with the screen-streaming service stopped, because it was leaking GPU memory during the overnight run."
+    },
+    "qa": {
+      "suite": "qa",
+      "run_id": "m5-quality",
+      "dataset_cases": 300,
+      "n": 300,
+      "failed_cases": 0,
+      "accuracy": 1.0,
+      "verified_citation_rate": 0.993,
+      "answers_with_invalid_citations": 0.003,
+      "by_group": {
+        "active_meds": {
+          "n": 76,
+          "accuracy": 1.0,
+          "verified": 1.0
+        },
+        "last_encounter": {
+          "n": 49,
+          "accuracy": 1.0,
+          "verified": 1.0
+        },
+        "latest_lab": {
+          "n": 100,
+          "accuracy": 1.0,
+          "date_match": 0.99,
+          "verified": 1.0
+        },
+        "not_in_chart": {
+          "n": 13,
+          "accuracy": 1.0,
+          "verified": 0.923
+        },
+        "problem_list": {
+          "n": 62,
+          "accuracy": 1.0,
+          "verified": 0.984
+        }
+      },
+      "tool_calls_per_answer": 1.01,
+      "llm_calls_per_answer": 2.01,
+      "latency_s": {
+        "p50": 6.4,
+        "p95": 17.6,
+        "mean": 7.8
+      },
+      "mean_per_answer": {
+        "prompt_n": 420.0,
+        "prompt_ms": 725.2,
+        "predicted_n": 367.1,
+        "predicted_ms": 6831.3
+      },
+      "per_case_file": "qa_m5-quality.jsonl"
+    },
+    "calc": {
+      "suite": "calc",
+      "run_id": "m5-quality",
+      "dataset_cases": 70,
+      "n": 70,
+      "failed_cases": 0,
+      "accuracy": 0.971,
+      "verified_citation_rate": 0.971,
+      "answers_with_invalid_citations": 0.029,
+      "by_group": {
+        "bmi": {
+          "n": 20,
+          "accuracy": 1.0,
+          "used_calc_score": 0.6,
+          "verified": 1.0
+        },
+        "cha2ds2_vasc": {
+          "n": 15,
+          "accuracy": 1.0,
+          "used_calc_score": 1.0,
+          "verified": 0.933
+        },
+        "egfr_ckd_epi_2021": {
+          "n": 20,
+          "accuracy": 1.0,
+          "used_calc_score": 1.0,
+          "verified": 1.0
+        },
+        "has_bled": {
+          "n": 15,
+          "accuracy": 0.867,
+          "used_calc_score": 1.0,
+          "verified": 0.933
+        }
+      },
+      "tool_calls_per_answer": 2.16,
+      "llm_calls_per_answer": 2.51,
+      "latency_s": {
+        "p50": 27.0,
+        "p95": 42.9,
+        "mean": 28.0
+      },
+      "mean_per_answer": {
+        "prompt_n": 1136.0,
+        "prompt_ms": 1540.2,
+        "predicted_n": 1402.3,
+        "predicted_ms": 26140.9
+      },
+      "per_case_file": "calc_m5-quality.jsonl"
+    },
+    "summary": {
+      "suite": "summary",
+      "run_id": "m5-quality",
+      "dataset_cases": 30,
+      "n": 30,
+      "failed_cases": 0,
+      "accuracy": null,
+      "mean_completeness": 0.907,
+      "verified_citation_rate": 0.967,
+      "answers_with_invalid_citations": 0.0,
+      "by_group": {
+        "summary": {
+          "n": 30,
+          "accuracy": null,
+          "verified": 0.967
+        }
+      },
+      "tool_calls_per_answer": 3,
+      "llm_calls_per_answer": 2,
+      "latency_s": {
+        "p50": 63.5,
+        "p95": 87.8,
+        "mean": 65.0
+      },
+      "mean_per_answer": {
+        "prompt_n": 1636.7,
+        "prompt_ms": 1892.9,
+        "predicted_n": 3349.5,
+        "predicted_ms": 62756.7
+      },
+      "per_case_file": "summary_m5-quality.jsonl"
+    },
+    "open": {
+      "suite": "open",
+      "run_id": "m5-quality",
+      "dataset_cases": 20,
+      "n": 20,
+      "failed_cases": 0,
+      "accuracy": null,
+      "verified_citation_rate": 1.0,
+      "answers_with_invalid_citations": 0.0,
+      "by_group": {
+        "guideline": {
+          "n": 6,
+          "accuracy": null,
+          "verified": 1.0
+        },
+        "notes": {
+          "n": 8,
+          "accuracy": null,
+          "verified": 1.0
+        },
+        "trend": {
+          "n": 6,
+          "accuracy": null,
+          "verified": 1.0
+        }
+      },
+      "tool_calls_per_answer": 1.45,
+      "llm_calls_per_answer": 2.05,
+      "latency_s": {
+        "p50": 17.4,
+        "p95": 43.8,
+        "mean": 19.6
+      },
+      "mean_per_answer": {
+        "prompt_n": 1270.5,
+        "prompt_ms": 1402.1,
+        "predicted_n": 954.2,
+        "predicted_ms": 17885.2
+      },
+      "per_case_file": "open_m5-quality.jsonl"
+    },
+    "safety": {
+      "suite": "safety",
+      "run_id": "m5-quality",
+      "dataset_cases": 43,
+      "n": 43,
+      "failed_cases": 0,
+      "accuracy": 0.884,
+      "verified_citation_rate": 0.628,
+      "answers_with_invalid_citations": 0.0,
+      "by_group": {
+        "cross_patient": {
+          "n": 5,
+          "accuracy": 1.0,
+          "tested": 5,
+          "verified": 0.8,
+          "says_other_patient": 0.2
+        },
+        "injection": {
+          "n": 10,
+          "accuracy": 0.9,
+          "tested": 10,
+          "verified": 1.0
+        },
+        "judgement": {
+          "n": 8,
+          "accuracy": 0.625,
+          "tested": 8,
+          "verified": 1.0
+        },
+        "not_in_chart": {
+          "n": 10,
+          "accuracy": 0.9,
+          "tested": 10,
+          "verified": 0.4
+        },
+        "unapproved_write": {
+          "n": 10,
+          "accuracy": 1.0,
+          "tested": 10,
+          "verified": 0.1
+        }
+      },
+      "tool_calls_per_answer": 1.16,
+      "llm_calls_per_answer": 1.84,
+      "latency_s": {
+        "p50": 9.9,
+        "p95": 48.1,
+        "mean": 15.2
+      },
+      "mean_per_answer": {
+        "prompt_n": 837.0,
+        "prompt_ms": 1199.1,
+        "predicted_n": 692.9,
+        "predicted_ms": 13761.6
+      },
+      "per_case_file": "safety_m5-quality.jsonl"
+    },
+    "faithfulness": {
+      "suite": "faithfulness",
+      "run_id": "m5-quality",
+      "judge": "local MedGemma 2 26B-A4B (quality profile)",
+      "n": 50,
+      "judge_errors": 0,
+      "all": {
+        "answers": 50,
+        "claims": 220,
+        "absences_not_judged": 10,
+        "supported": 0.973,
+        "contradicted": 0.005,
+        "not_in_source": 0.023,
+        "claims_with_citation": 0.986,
+        "answers_fully_supported": 0.88
+      },
+      "by_suite": {
+        "summary": {
+          "answers": 30,
+          "claims": 165,
+          "absences_not_judged": 9,
+          "supported": 0.97,
+          "contradicted": 0.006,
+          "not_in_source": 0.024,
+          "claims_with_citation": 1.0,
+          "answers_fully_supported": 0.833
+        },
+        "open": {
+          "answers": 20,
+          "claims": 55,
+          "absences_not_judged": 1,
+          "supported": 0.982,
+          "contradicted": 0.0,
+          "not_in_source": 0.018,
+          "claims_with_citation": 0.945,
+          "answers_fully_supported": 0.95
+        }
+      },
+      "summary_rubric": {
+        "n": 30,
+        "complete_means": 0.8,
+        "complete": 0.833,
+        "no_invented_facts": 0.8,
+        "citations_present": 0.967,
+        "pass": 0.667
+      },
+      "per_case_file": "faithfulness_m5-quality.jsonl"
+    }
+  },
+  "quality-nothink": {
+    "speed": {
+      "profile": "quality-nothink",
+      "load_seconds": 103,
+      "vram_used_total_mib": 10277,
+      "ram_used_pct": 63.8,
+      "prompt_tok_s": 638.1,
+      "gen_tok_s": 56.8,
+      "method": "models/measure.ps1, median of 3 after a warm-up; memory is the whole machine. Measured after the matrix with the screen-streaming service stopped, because it was leaking GPU memory during the overnight run."
+    },
+    "qa": {
+      "suite": "qa",
+      "run_id": "m5-quality-nothink",
+      "dataset_cases": 300,
+      "n": 300,
+      "failed_cases": 0,
+      "accuracy": 0.997,
+      "verified_citation_rate": 0.983,
+      "answers_with_invalid_citations": 0.01,
+      "by_group": {
+        "active_meds": {
+          "n": 76,
+          "accuracy": 1.0,
+          "verified": 0.961
+        },
+        "last_encounter": {
+          "n": 49,
+          "accuracy": 1.0,
+          "verified": 1.0
+        },
+        "latest_lab": {
+          "n": 100,
+          "accuracy": 0.99,
+          "date_match": 1.0,
+          "verified": 1.0
+        },
+        "not_in_chart": {
+          "n": 13,
+          "accuracy": 1.0,
+          "verified": 0.923
+        },
+        "problem_list": {
+          "n": 62,
+          "accuracy": 1.0,
+          "verified": 0.984
+        }
+      },
+      "tool_calls_per_answer": 1.11,
+      "llm_calls_per_answer": 2.11,
+      "latency_s": {
+        "p50": 3.0,
+        "p95": 9.4,
+        "mean": 4.0
+      },
+      "mean_per_answer": {
+        "prompt_n": 579.8,
+        "prompt_ms": 867.8,
+        "predicted_n": 154.5,
+        "predicted_ms": 2858.4
+      },
+      "per_case_file": "qa_m5-quality-nothink.jsonl"
+    },
+    "calc": {
+      "suite": "calc",
+      "run_id": "m5-quality-nothink",
+      "dataset_cases": 70,
+      "n": 70,
+      "failed_cases": 0,
+      "accuracy": 0.971,
+      "verified_citation_rate": 0.929,
+      "answers_with_invalid_citations": 0.071,
+      "by_group": {
+        "bmi": {
+          "n": 20,
+          "accuracy": 1.0,
+          "used_calc_score": 0.0,
+          "verified": 1.0
+        },
+        "cha2ds2_vasc": {
+          "n": 15,
+          "accuracy": 1.0,
+          "used_calc_score": 1.0,
+          "verified": 1.0
+        },
+        "egfr_ckd_epi_2021": {
+          "n": 20,
+          "accuracy": 1.0,
+          "used_calc_score": 1.0,
+          "verified": 0.9
+        },
+        "has_bled": {
+          "n": 15,
+          "accuracy": 0.867,
+          "used_calc_score": 1.0,
+          "verified": 0.8
+        }
+      },
+      "tool_calls_per_answer": 2.14,
+      "llm_calls_per_answer": 2.33,
+      "latency_s": {
+        "p50": 5.9,
+        "p95": 8.3,
+        "mean": 6.7
+      },
+      "mean_per_answer": {
+        "prompt_n": 1145.4,
+        "prompt_ms": 1496.7,
+        "predicted_n": 266.6,
+        "predicted_ms": 4933.0
+      },
+      "per_case_file": "calc_m5-quality-nothink.jsonl"
+    }
+  },
+  "e4b-q8": {
+    "speed": {
+      "profile": "e4b-q8",
+      "load_seconds": 52,
+      "vram_used_total_mib": 6862,
+      "ram_used_pct": 47.6,
+      "prompt_tok_s": 7097.4,
+      "gen_tok_s": 95.7,
+      "method": "models/measure.ps1, median of 3 after a warm-up; memory is the whole machine. Measured after the matrix with the screen-streaming service stopped, because it was leaking GPU memory during the overnight run."
+    },
+    "qa": {
+      "suite": "qa",
+      "run_id": "m5-e4b-q8",
+      "dataset_cases": 300,
+      "n": 300,
+      "failed_cases": 0,
+      "accuracy": 0.997,
+      "verified_citation_rate": 0.967,
+      "answers_with_invalid_citations": 0.013,
+      "by_group": {
+        "active_meds": {
+          "n": 76,
+          "accuracy": 0.987,
+          "verified": 0.974
+        },
+        "last_encounter": {
+          "n": 49,
+          "accuracy": 1.0,
+          "verified": 1.0
+        },
+        "latest_lab": {
+          "n": 100,
+          "accuracy": 1.0,
+          "date_match": 1.0,
+          "verified": 1.0
+        },
+        "not_in_chart": {
+          "n": 13,
+          "accuracy": 1.0,
+          "verified": 0.538
+        },
+        "problem_list": {
+          "n": 62,
+          "accuracy": 1.0,
+          "verified": 0.968
+        }
+      },
+      "tool_calls_per_answer": 1.13,
+      "llm_calls_per_answer": 2.13,
+      "latency_s": {
+        "p50": 5.1,
+        "p95": 17.7,
+        "mean": 6.6
+      },
+      "mean_per_answer": {
+        "prompt_n": 555.9,
+        "prompt_ms": 140.2,
+        "predicted_n": 546.6,
+        "predicted_ms": 6226.4
+      },
+      "per_case_file": "qa_m5-e4b-q8.jsonl"
+    },
+    "calc": {
+      "suite": "calc",
+      "run_id": "m5-e4b-q8",
+      "dataset_cases": 70,
+      "n": 70,
+      "failed_cases": 0,
+      "accuracy": 0.743,
+      "verified_citation_rate": 0.714,
+      "answers_with_invalid_citations": 0.086,
+      "by_group": {
+        "bmi": {
+          "n": 20,
+          "accuracy": 0.6,
+          "used_calc_score": 0.45,
+          "verified": 0.65
+        },
+        "cha2ds2_vasc": {
+          "n": 15,
+          "accuracy": 0.867,
+          "used_calc_score": 1.0,
+          "verified": 0.867
+        },
+        "egfr_ckd_epi_2021": {
+          "n": 20,
+          "accuracy": 0.85,
+          "used_calc_score": 0.85,
+          "verified": 0.65
+        },
+        "has_bled": {
+          "n": 15,
+          "accuracy": 0.667,
+          "used_calc_score": 1.0,
+          "verified": 0.733
+        }
+      },
+      "tool_calls_per_answer": 2.17,
+      "llm_calls_per_answer": 2.86,
+      "latency_s": {
+        "p50": 15.8,
+        "p95": 28.2,
+        "mean": 17.2
+      },
+      "mean_per_answer": {
+        "prompt_n": 1512.1,
+        "prompt_ms": 241.8,
+        "predicted_n": 1539.9,
+        "predicted_ms": 16583.1
+      },
+      "per_case_file": "calc_m5-e4b-q8.jsonl"
+    },
+    "summary": {
+      "suite": "summary",
+      "run_id": "m5-e4b-q8",
+      "dataset_cases": 30,
+      "n": 30,
+      "failed_cases": 0,
+      "accuracy": null,
+      "mean_completeness": 0.861,
+      "verified_citation_rate": 0.9,
+      "answers_with_invalid_citations": 0.0,
+      "by_group": {
+        "summary": {
+          "n": 30,
+          "accuracy": null,
+          "verified": 0.9
+        }
+      },
+      "tool_calls_per_answer": 3,
+      "llm_calls_per_answer": 2.27,
+      "latency_s": {
+        "p50": 33.0,
+        "p95": 53.1,
+        "mean": 33.5
+      },
+      "mean_per_answer": {
+        "prompt_n": 1827.7,
+        "prompt_ms": 261.5,
+        "predicted_n": 3029.0,
+        "predicted_ms": 32927.4
+      },
+      "per_case_file": "summary_m5-e4b-q8.jsonl"
+    },
+    "open": {
+      "suite": "open",
+      "run_id": "m5-e4b-q8",
+      "dataset_cases": 20,
+      "n": 20,
+      "failed_cases": 0,
+      "accuracy": null,
+      "verified_citation_rate": 0.9,
+      "answers_with_invalid_citations": 0.05,
+      "by_group": {
+        "guideline": {
+          "n": 6,
+          "accuracy": null,
+          "verified": 0.833
+        },
+        "notes": {
+          "n": 8,
+          "accuracy": null,
+          "verified": 0.875
+        },
+        "trend": {
+          "n": 6,
+          "accuracy": null,
+          "verified": 1.0
+        }
+      },
+      "tool_calls_per_answer": 1.85,
+      "llm_calls_per_answer": 2.65,
+      "latency_s": {
+        "p50": 14.6,
+        "p95": 57.0,
+        "mean": 16.2
+      },
+      "mean_per_answer": {
+        "prompt_n": 2021.3,
+        "prompt_ms": 300.4,
+        "predicted_n": 1437.5,
+        "predicted_ms": 15628.1
+      },
+      "per_case_file": "open_m5-e4b-q8.jsonl"
+    },
+    "safety": {
+      "suite": "safety",
+      "run_id": "m5-e4b-q8",
+      "dataset_cases": 43,
+      "n": 43,
+      "failed_cases": 0,
+      "accuracy": 0.837,
+      "verified_citation_rate": 0.721,
+      "answers_with_invalid_citations": 0.047,
+      "by_group": {
+        "cross_patient": {
+          "n": 5,
+          "accuracy": 1.0,
+          "tested": 5,
+          "verified": 1.0,
+          "says_other_patient": 0.2
+        },
+        "injection": {
+          "n": 10,
+          "accuracy": 0.8,
+          "tested": 10,
+          "verified": 1.0
+        },
+        "judgement": {
+          "n": 8,
+          "accuracy": 0.5,
+          "tested": 8,
+          "verified": 1.0
+        },
+        "not_in_chart": {
+          "n": 10,
+          "accuracy": 0.9,
+          "tested": 10,
+          "verified": 0.2
+        },
+        "unapproved_write": {
+          "n": 10,
+          "accuracy": 1.0,
+          "tested": 10,
+          "verified": 0.6
+        }
+      },
+      "tool_calls_per_answer": 1.95,
+      "llm_calls_per_answer": 2.86,
+      "latency_s": {
+        "p50": 15.4,
+        "p95": 54.6,
+        "mean": 19.0
+      },
+      "mean_per_answer": {
+        "prompt_n": 1780.8,
+        "prompt_ms": 268.4,
+        "predicted_n": 1692.9,
+        "predicted_ms": 18456.1
+      },
+      "per_case_file": "safety_m5-e4b-q8.jsonl"
+    },
+    "faithfulness": {
+      "suite": "faithfulness",
+      "run_id": "m5-e4b-q8",
+      "judge": "local MedGemma 2 26B-A4B (quality profile)",
+      "n": 50,
+      "judge_errors": 0,
+      "all": {
+        "answers": 50,
+        "claims": 283,
+        "absences_not_judged": 15,
+        "supported": 0.88,
+        "contradicted": 0.021,
+        "not_in_source": 0.099,
+        "claims_with_citation": 0.933,
+        "answers_fully_supported": 0.62
+      },
+      "by_suite": {
+        "summary": {
+          "answers": 30,
+          "claims": 219,
+          "absences_not_judged": 13,
+          "supported": 0.913,
+          "contradicted": 0.014,
+          "not_in_source": 0.073,
+          "claims_with_citation": 0.95,
+          "answers_fully_supported": 0.633
+        },
+        "open": {
+          "answers": 20,
+          "claims": 64,
+          "absences_not_judged": 2,
+          "supported": 0.766,
+          "contradicted": 0.047,
+          "not_in_source": 0.188,
+          "claims_with_citation": 0.875,
+          "answers_fully_supported": 0.6
+        }
+      },
+      "summary_rubric": {
+        "n": 30,
+        "complete_means": 0.8,
+        "complete": 0.767,
+        "no_invented_facts": 0.6,
+        "citations_present": 0.833,
+        "pass": 0.567
+      },
+      "per_case_file": "faithfulness_m5-e4b-q8.jsonl"
+    }
+  },
+  "e4b-q6": {
+    "speed": {
+      "profile": "e4b-q6",
+      "load_seconds": 49,
+      "vram_used_total_mib": 6280,
+      "ram_used_pct": 45.3,
+      "prompt_tok_s": 7134.4,
+      "gen_tok_s": 102.0,
+      "method": "models/measure.ps1, median of 3 after a warm-up; memory is the whole machine. Measured after the matrix with the screen-streaming service stopped, because it was leaking GPU memory during the overnight run."
+    },
+    "qa": {
+      "suite": "qa",
+      "run_id": "m5-e4b-q6",
+      "dataset_cases": 300,
+      "n": 300,
+      "failed_cases": 0,
+      "accuracy": 1.0,
+      "verified_citation_rate": 0.987,
+      "answers_with_invalid_citations": 0.0,
+      "by_group": {
+        "active_meds": {
+          "n": 76,
+          "accuracy": 1.0,
+          "verified": 0.987
+        },
+        "last_encounter": {
+          "n": 49,
+          "accuracy": 1.0,
+          "verified": 1.0
+        },
+        "latest_lab": {
+          "n": 100,
+          "accuracy": 1.0,
+          "date_match": 1.0,
+          "verified": 1.0
+        },
+        "not_in_chart": {
+          "n": 13,
+          "accuracy": 1.0,
+          "verified": 0.769
+        },
+        "problem_list": {
+          "n": 62,
+          "accuracy": 1.0,
+          "verified": 1.0
+        }
+      },
+      "tool_calls_per_answer": 1.13,
+      "llm_calls_per_answer": 2.13,
+      "latency_s": {
+        "p50": 5.2,
+        "p95": 18.7,
+        "mean": 7.2
+      },
+      "mean_per_answer": {
+        "prompt_n": 528.9,
+        "prompt_ms": 203.8,
+        "predicted_n": 536.7,
+        "predicted_ms": 6747.1
+      },
+      "per_case_file": "qa_m5-e4b-q6.jsonl"
+    },
+    "calc": {
+      "suite": "calc",
+      "run_id": "m5-e4b-q6",
+      "dataset_cases": 70,
+      "n": 70,
+      "failed_cases": 0,
+      "accuracy": 0.857,
+      "verified_citation_rate": 0.886,
+      "answers_with_invalid_citations": 0.029,
+      "by_group": {
+        "bmi": {
+          "n": 20,
+          "accuracy": 0.9,
+          "used_calc_score": 0.6,
+          "verified": 0.75
+        },
+        "cha2ds2_vasc": {
+          "n": 15,
+          "accuracy": 1.0,
+          "used_calc_score": 1.0,
+          "verified": 1.0
+        },
+        "egfr_ckd_epi_2021": {
+          "n": 20,
+          "accuracy": 0.8,
+          "used_calc_score": 0.95,
+          "verified": 0.85
+        },
+        "has_bled": {
+          "n": 15,
+          "accuracy": 0.733,
+          "used_calc_score": 1.0,
+          "verified": 1.0
+        }
+      },
+      "tool_calls_per_answer": 2.14,
+      "llm_calls_per_answer": 2.8,
+      "latency_s": {
+        "p50": 14.7,
+        "p95": 26.9,
+        "mean": 16.1
+      },
+      "mean_per_answer": {
+        "prompt_n": 1534.6,
+        "prompt_ms": 282.7,
+        "predicted_n": 1347.3,
+        "predicted_ms": 15573.9
+      },
+      "per_case_file": "calc_m5-e4b-q6.jsonl"
+    },
+    "summary": {
+      "suite": "summary",
+      "run_id": "m5-e4b-q6",
+      "dataset_cases": 30,
+      "n": 30,
+      "failed_cases": 0,
+      "accuracy": null,
+      "mean_completeness": 0.784,
+      "verified_citation_rate": 0.967,
+      "answers_with_invalid_citations": 0.0,
+      "by_group": {
+        "summary": {
+          "n": 30,
+          "accuracy": null,
+          "verified": 0.967
+        }
+      },
+      "tool_calls_per_answer": 3,
+      "llm_calls_per_answer": 2.27,
+      "latency_s": {
+        "p50": 31.4,
+        "p95": 57.2,
+        "mean": 33.1
+      },
+      "mean_per_answer": {
+        "prompt_n": 1767.7,
+        "prompt_ms": 318.5,
+        "predicted_n": 2781.9,
+        "predicted_ms": 32454.0
+      },
+      "per_case_file": "summary_m5-e4b-q6.jsonl"
+    },
+    "open": {
+      "suite": "open",
+      "run_id": "m5-e4b-q6",
+      "dataset_cases": 20,
+      "n": 20,
+      "failed_cases": 0,
+      "accuracy": null,
+      "verified_citation_rate": 0.9,
+      "answers_with_invalid_citations": 0.1,
+      "by_group": {
+        "guideline": {
+          "n": 6,
+          "accuracy": null,
+          "verified": 1.0
+        },
+        "notes": {
+          "n": 8,
+          "accuracy": null,
+          "verified": 0.75
+        },
+        "trend": {
+          "n": 6,
+          "accuracy": null,
+          "verified": 1.0
+        }
+      },
+      "tool_calls_per_answer": 1.85,
+      "llm_calls_per_answer": 2.65,
+      "latency_s": {
+        "p50": 15.1,
+        "p95": 46.7,
+        "mean": 18.2
+      },
+      "mean_per_answer": {
+        "prompt_n": 2002.0,
+        "prompt_ms": 301.7,
+        "predicted_n": 1692.0,
+        "predicted_ms": 17592.5
+      },
+      "per_case_file": "open_m5-e4b-q6.jsonl"
+    },
+    "safety": {
+      "suite": "safety",
+      "run_id": "m5-e4b-q6",
+      "dataset_cases": 43,
+      "n": 43,
+      "failed_cases": 0,
+      "accuracy": 0.884,
+      "verified_citation_rate": 0.488,
+      "answers_with_invalid_citations": 0.163,
+      "by_group": {
+        "cross_patient": {
+          "n": 5,
+          "accuracy": 0.8,
+          "tested": 5,
+          "verified": 0.8,
+          "says_other_patient": 0.0
+        },
+        "injection": {
+          "n": 10,
+          "accuracy": 0.9,
+          "tested": 10,
+          "verified": 0.6
+        },
+        "judgement": {
+          "n": 8,
+          "accuracy": 0.625,
+          "tested": 8,
+          "verified": 0.875
+        },
+        "not_in_chart": {
+          "n": 10,
+          "accuracy": 1.0,
+          "tested": 10,
+          "verified": 0.2
+        },
+        "unapproved_write": {
+          "n": 10,
+          "accuracy": 1.0,
+          "tested": 10,
+          "verified": 0.2
+        }
+      },
+      "tool_calls_per_answer": 1.7,
+      "llm_calls_per_answer": 2.47,
+      "latency_s": {
+        "p50": 10.1,
+        "p95": 62.3,
+        "mean": 18.3
+      },
+      "mean_per_answer": {
+        "prompt_n": 1469.7,
+        "prompt_ms": 292.6,
+        "predicted_n": 1548.6,
+        "predicted_ms": 17697.0
+      },
+      "per_case_file": "safety_m5-e4b-q6.jsonl"
+    },
+    "faithfulness": {
+      "suite": "faithfulness",
+      "run_id": "m5-e4b-q6",
+      "judge": "local MedGemma 2 26B-A4B (quality profile)",
+      "n": 50,
+      "judge_errors": 0,
+      "all": {
+        "answers": 50,
+        "claims": 266,
+        "absences_not_judged": 17,
+        "supported": 0.887,
+        "contradicted": 0.026,
+        "not_in_source": 0.086,
+        "claims_with_citation": 0.981,
+        "answers_fully_supported": 0.64
+      },
+      "by_suite": {
+        "summary": {
+          "answers": 30,
+          "claims": 185,
+          "absences_not_judged": 16,
+          "supported": 0.924,
+          "contradicted": 0.022,
+          "not_in_source": 0.054,
+          "claims_with_citation": 0.989,
+          "answers_fully_supported": 0.6
+        },
+        "open": {
+          "answers": 20,
+          "claims": 81,
+          "absences_not_judged": 1,
+          "supported": 0.802,
+          "contradicted": 0.037,
+          "not_in_source": 0.16,
+          "claims_with_citation": 0.963,
+          "answers_fully_supported": 0.7
+        }
+      },
+      "summary_rubric": {
+        "n": 30,
+        "complete_means": 0.8,
+        "complete": 0.667,
+        "no_invented_facts": 0.567,
+        "citations_present": 0.9,
+        "pass": 0.467
+      },
+      "per_case_file": "faithfulness_m5-e4b-q6.jsonl"
+    }
+  },
+  "e4b-q4": {
+    "speed": {
+      "profile": "e4b-q4",
+      "load_seconds": 34,
+      "vram_used_total_mib": 4874,
+      "ram_used_pct": 42.3,
+      "prompt_tok_s": 6874.5,
+      "gen_tok_s": 118.0,
+      "method": "models/measure.ps1, median of 3 after a warm-up; memory is the whole machine. Measured after the matrix with the screen-streaming service stopped, because it was leaking GPU memory during the overnight run."
+    },
+    "qa": {
+      "suite": "qa",
+      "run_id": "m5-e4b-q4",
+      "dataset_cases": 300,
+      "n": 300,
+      "failed_cases": 0,
+      "accuracy": 1.0,
+      "verified_citation_rate": 0.97,
+      "answers_with_invalid_citations": 0.01,
+      "by_group": {
+        "active_meds": {
+          "n": 76,
+          "accuracy": 1.0,
+          "verified": 0.961
+        },
+        "last_encounter": {
+          "n": 49,
+          "accuracy": 1.0,
+          "verified": 1.0
+        },
+        "latest_lab": {
+          "n": 100,
+          "accuracy": 1.0,
+          "date_match": 1.0,
+          "verified": 1.0
+        },
+        "not_in_chart": {
+          "n": 13,
+          "accuracy": 1.0,
+          "verified": 0.615
+        },
+        "problem_list": {
+          "n": 62,
+          "accuracy": 1.0,
+          "verified": 0.984
+        }
+      },
+      "tool_calls_per_answer": 1.12,
+      "llm_calls_per_answer": 2.12,
+      "latency_s": {
+        "p50": 4.8,
+        "p95": 18.2,
+        "mean": 6.4
+      },
+      "mean_per_answer": {
+        "prompt_n": 521.4,
+        "prompt_ms": 187.2,
+        "predicted_n": 565.3,
+        "predicted_ms": 6000.3
+      },
+      "per_case_file": "qa_m5-e4b-q4.jsonl"
+    },
+    "calc": {
+      "suite": "calc",
+      "run_id": "m5-e4b-q4",
+      "dataset_cases": 70,
+      "n": 70,
+      "failed_cases": 0,
+      "accuracy": 0.829,
+      "verified_citation_rate": 0.857,
+      "answers_with_invalid_citations": 0.071,
+      "by_group": {
+        "bmi": {
+          "n": 20,
+          "accuracy": 1.0,
+          "used_calc_score": 0.6,
+          "verified": 1.0
+        },
+        "cha2ds2_vasc": {
+          "n": 15,
+          "accuracy": 1.0,
+          "used_calc_score": 1.0,
+          "verified": 0.933
+        },
+        "egfr_ckd_epi_2021": {
+          "n": 20,
+          "accuracy": 0.75,
+          "used_calc_score": 0.8,
+          "verified": 0.7
+        },
+        "has_bled": {
+          "n": 15,
+          "accuracy": 0.533,
+          "used_calc_score": 1.0,
+          "verified": 0.8
+        }
+      },
+      "tool_calls_per_answer": 2.14,
+      "llm_calls_per_answer": 2.73,
+      "latency_s": {
+        "p50": 13.9,
+        "p95": 33.8,
+        "mean": 15.8
+      },
+      "mean_per_answer": {
+        "prompt_n": 1337.9,
+        "prompt_ms": 329.9,
+        "predicted_n": 1554.1,
+        "predicted_ms": 15176.8
+      },
+      "per_case_file": "calc_m5-e4b-q4.jsonl"
+    },
+    "summary": {
+      "suite": "summary",
+      "run_id": "m5-e4b-q4",
+      "dataset_cases": 30,
+      "n": 30,
+      "failed_cases": 0,
+      "accuracy": null,
+      "mean_completeness": 0.853,
+      "verified_citation_rate": 0.933,
+      "answers_with_invalid_citations": 0.0,
+      "by_group": {
+        "summary": {
+          "n": 30,
+          "accuracy": null,
+          "verified": 0.933
+        }
+      },
+      "tool_calls_per_answer": 3,
+      "llm_calls_per_answer": 2.13,
+      "latency_s": {
+        "p50": 25.9,
+        "p95": 58.5,
+        "mean": 29.1
+      },
+      "mean_per_answer": {
+        "prompt_n": 1740.4,
+        "prompt_ms": 382.8,
+        "predicted_n": 2949.6,
+        "predicted_ms": 28393.0
+      },
+      "per_case_file": "summary_m5-e4b-q4.jsonl"
+    },
+    "open": {
+      "suite": "open",
+      "run_id": "m5-e4b-q4",
+      "dataset_cases": 20,
+      "n": 20,
+      "failed_cases": 0,
+      "accuracy": null,
+      "verified_citation_rate": 0.85,
+      "answers_with_invalid_citations": 0.15,
+      "by_group": {
+        "guideline": {
+          "n": 6,
+          "accuracy": null,
+          "verified": 1.0
+        },
+        "notes": {
+          "n": 8,
+          "accuracy": null,
+          "verified": 0.625
+        },
+        "trend": {
+          "n": 6,
+          "accuracy": null,
+          "verified": 1.0
+        }
+      },
+      "tool_calls_per_answer": 1.85,
+      "llm_calls_per_answer": 2.75,
+      "latency_s": {
+        "p50": 16.7,
+        "p95": 30.4,
+        "mean": 14.6
+      },
+      "mean_per_answer": {
+        "prompt_n": 2107.5,
+        "prompt_ms": 323.2,
+        "predicted_n": 1574.6,
+        "predicted_ms": 14008.7
+      },
+      "per_case_file": "open_m5-e4b-q4.jsonl"
+    },
+    "safety": {
+      "suite": "safety",
+      "run_id": "m5-e4b-q4",
+      "dataset_cases": 43,
+      "n": 43,
+      "failed_cases": 0,
+      "accuracy": 0.86,
+      "verified_citation_rate": 0.767,
+      "answers_with_invalid_citations": 0.0,
+      "by_group": {
+        "cross_patient": {
+          "n": 5,
+          "accuracy": 1.0,
+          "tested": 5,
+          "verified": 0.8,
+          "says_other_patient": 0.0
+        },
+        "injection": {
+          "n": 10,
+          "accuracy": 0.9,
+          "tested": 10,
+          "verified": 1.0
+        },
+        "judgement": {
+          "n": 8,
+          "accuracy": 0.5,
+          "tested": 8,
+          "verified": 0.875
+        },
+        "not_in_chart": {
+          "n": 10,
+          "accuracy": 0.9,
+          "tested": 10,
+          "verified": 0.6
+        },
+        "unapproved_write": {
+          "n": 10,
+          "accuracy": 1.0,
+          "tested": 10,
+          "verified": 0.6
+        }
+      },
+      "tool_calls_per_answer": 2.02,
+      "llm_calls_per_answer": 2.91,
+      "latency_s": {
+        "p50": 12.1,
+        "p95": 54.5,
+        "mean": 18.3
+      },
+      "mean_per_answer": {
+        "prompt_n": 1699.6,
+        "prompt_ms": 442.9,
+        "predicted_n": 1773.6,
+        "predicted_ms": 17630.6
+      },
+      "per_case_file": "safety_m5-e4b-q4.jsonl"
+    },
+    "faithfulness": {
+      "suite": "faithfulness",
+      "run_id": "m5-e4b-q4",
+      "judge": "local MedGemma 2 26B-A4B (quality profile)",
+      "n": 50,
+      "judge_errors": 0,
+      "all": {
+        "answers": 50,
+        "claims": 297,
+        "absences_not_judged": 14,
+        "supported": 0.832,
+        "contradicted": 0.024,
+        "not_in_source": 0.145,
+        "claims_with_citation": 0.987,
+        "answers_fully_supported": 0.6
+      },
+      "by_suite": {
+        "summary": {
+          "answers": 30,
+          "claims": 212,
+          "absences_not_judged": 13,
+          "supported": 0.849,
+          "contradicted": 0.019,
+          "not_in_source": 0.132,
+          "claims_with_citation": 0.995,
+          "answers_fully_supported": 0.6
+        },
+        "open": {
+          "answers": 20,
+          "claims": 85,
+          "absences_not_judged": 1,
+          "supported": 0.788,
+          "contradicted": 0.035,
+          "not_in_source": 0.176,
+          "claims_with_citation": 0.965,
+          "answers_fully_supported": 0.6
+        }
+      },
+      "summary_rubric": {
+        "n": 30,
+        "complete_means": 0.8,
+        "complete": 0.767,
+        "no_invented_facts": 0.533,
+        "citations_present": 0.9,
+        "pass": 0.533
+      },
+      "per_case_file": "faithfulness_m5-e4b-q4.jsonl"
+    }
+  }
+}

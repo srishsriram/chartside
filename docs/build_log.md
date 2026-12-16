@@ -140,3 +140,27 @@
 - The smoke subset replays recorded LLM replies and tool results, strictly.
 - Ingestion's dependencies are a `uv` group the API image leaves out.
 - Images are pushed to GHCR only from main, by the one job with `packages: write`; actions are pinned to release commits.
+
+## M5: results and launch (2026-12-16)
+
+**Measured.**
+- **Matrix** (`evals/run_matrix.ps1`, results in `evals/results/m5_*.json`): five rows, 2,222 answers, about 7 hours for the suites and 4 for judging. Q&A 99.7-100% for every row. Calculators: 26B 97.1% (thinking on or off), E4B 74.3-85.7%. Claims supported by the cited source: 26B 97.3%, E4B 83.2-88.7%. Summaries passing the rubric: 26B 66.7%, E4B 46.7-56.7%.
+- **Thinking off** (26B, Q&A and calculators only): same calculator score, Q&A 99.7% against 100%, p50 3.0 s against 6.4 s.
+- **Judge check:** 21 of 21 planted errors caught, 0 of 21 correct claims flagged. The first version flagged 6 of 21, all rounding.
+- **Retrieval** (100 lay and 100 clinical searches, mean recall@5): hybrid 0.755, vector-only 0.815. 100- and 400-word chunks and a reranker didn't clear the bar set beforehand.
+- **Resume:** a run killed with a planted note in the database skipped its 14 finished cases on restart, removed the note and left no draft pending.
+- **Read by hand:** every Q&A, calculator and safety miss, all 50 flagged claims for E4B Q4, all 6 for the 26B, and 18 passed claims. The 20-claim human spot check is for the owner and is pending.
+
+**What broke.**
+- **The 26B fell from 53 to between 6 and 13 tok/s in patches.** The machine's screen-streaming service (Apollo) was crash-looping about 600 times an hour, and each start leaked 81 MB of GPU memory into `dwm`, until Windows moved model memory off the card. Giving the model less VRAM didn't help, because the leak filled whatever was free. Found by logging GPU memory per process next to speed. The service was stopped for the judging, and speed and memory were measured again afterwards for all five rows. The overnight answers stand; the 26B ran at 50-54 tok/s almost throughout, and the median small-model answer ran at 80-97% of full speed.
+- **The judge ran out of tokens on the longest answers** and dropped 3 of the first 39. It now judges such an answer in halves.
+- **The scorers rejected 17 correct answers** (8 Q&A, 9 safety) and passed one blank one. Fixed and rescored for every row from the stored answers; no answer was regenerated.
+- **One judge step exited early** while the GPU was starved, probably on the client's 15-minute timeout (the retry overwrote its log). The retry continued from the saved rows.
+
+**Found, not fixed** (parked): garbled citation ids slip past the citation check, planted note text is repeated as fact, questions about another patient are answered from the open chart without saying so, and the M3/M4 judgement gaps.
+
+**Decided.**
+- Note search is vector-only. Guideline search stays hybrid, because it wasn't tested.
+- The 26B with thinking on stays the default.
+- The old medical Llama is out of the comparison.
+- This repo stays private. The public copy will be a separate repo without the planning docs.

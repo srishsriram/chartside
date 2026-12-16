@@ -1,0 +1,105 @@
+{
+  "run_id": "m5-quality",
+  "claims": [
+    {
+      "n": 1,
+      "verdict": "supported",
+      "reason": "S11 lists Metoprolol succinate 100 MG Extended Release Oral Tablet as an active medication."
+    },
+    {
+      "n": 2,
+      "verdict": "supported",
+      "reason": "S2 shows a decrease from S3, and S1 shows a return to S3 levels."
+    },
+    {
+      "n": 3,
+      "verdict": "not_in_source",
+      "reason": "The sources do not mention whether active medications are listed in the chart."
+    },
+    {
+      "n": 4,
+      "verdict": "supported",
+      "reason": "All details match the sources provided."
+    },
+    {
+      "n": 5,
+      "verdict": "supported",
+      "reason": ""
+    },
+    {
+      "n": 6,
+      "verdict": "supported",
+      "reason": "The source confirms the patient's age, gender, condition, and onset date."
+    },
+    {
+      "n": 7,
+      "verdict": "supported",
+      "reason": "The source confirms osteoarthritis of the knee."
+    },
+    {
+      "n": 8,
+      "verdict": "contradicted",
+      "reason": "The source does not mention reports of violence in her environment."
+    },
+    {
+      "n": 9,
+      "verdict": "supported",
+      "reason": "The medication and dosage match the provided source S14."
+    },
+    {
+      "n": 10,
+      "verdict": "supported",
+      "reason": "The sources list lisinopril 10 MG and hydrochlorothiazide 25 MG."
+    },
+    {
+      "n": 11,
+      "verdict": "supported",
+      "reason": "The source S1 confirms the prescription of acetaminophen 300 mg / hydrocodone bitartrate 5 mg oral tablet on 2025-04-03."
+    },
+    {
+      "n": 12,
+      "verdict": "not_in_source",
+      "reason": "Social isolation is not mentioned in S8 or S9."
+    },
+    {
+      "n": 13,
+      "verdict": "not_in_source",
+      "reason": "Sources show only one entry per test type for each date, not multiple entries for the same date."
+    },
+    {
+      "n": 14,
+      "verdict": "supported",
+      "reason": "The sources confirm all listed social and environmental factors and the patient's demographics."
+    },
+    {
+      "n": 15,
+      "verdict": "supported",
+      "reason": "All values and dates match the provided sources."
+    },
+    {
+      "n": 16,
+      "verdict": "not_in_source",
+      "reason": "The source lists the medication as active but does not specify it is for PRN use."
+    },
+    {
+      "n": 17,
+      "verdict": "supported",
+      "reason": "The sources confirm all listed cardiovascular medications."
+    },
+    {
+      "n": 18,
+      "verdict": "supported",
+      "reason": "Furosemide 40 MG is supported by S8."
+    },
+    {
+      "n": 19,
+      "verdict": "not_in_source",
+      "reason": "The 'full-time employment finding' is not mentioned in any of the provided sources."
+    },
+    {
+      "n": 20,
+      "verdict": "supported",
+      "reason": "The sources list obesity (BMI 30+), metabolic syndrome X, and hypertriglyceridemia."
+    }
+  ]
+}

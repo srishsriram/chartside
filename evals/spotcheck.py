@@ -16,9 +16,10 @@ import argparse
 import csv
 import json
 import random
+from datetime import date
 from typing import Any
 
-from evals.faithfulness import BAD, SUITES, source_text
+from evals.faithfulness import BAD, SUITES, source_text, with_age
 from evals.run import RESULTS, read_jsonl
 
 SHEET = RESULTS / "m5_spotcheck.csv"
@@ -41,8 +42,11 @@ def pick(claims: list[dict[str, Any]], rng: random.Random) -> list[dict[str, Any
 def sample(run_id: str) -> None:
     if SHEET.exists():
         raise SystemExit(f"{SHEET} exists; delete it first if you really want a new sample")
-    sources = {
-        row["id"]: row["sources"]
+    sources = {  # with the age, as the judge saw them
+        row["id"]: {
+            i: with_age(source, date.fromisoformat(row["answered_on"]))
+            for i, source in row["sources"].items()
+        }
         for suite in SUITES
         for row in read_jsonl(RESULTS / f"{suite}_{run_id}.jsonl")
     }

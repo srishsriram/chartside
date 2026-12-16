@@ -1,0 +1,48 @@
+{
+  "suite": "faithfulness",
+  "run_id": "m5-quality",
+  "judge": "local MedGemma 2 26B-A4B (quality profile)",
+  "n": 50,
+  "judge_errors": 0,
+  "all": {
+    "answers": 50,
+    "claims": 220,
+    "absences_not_judged": 10,
+    "supported": 0.973,
+    "contradicted": 0.005,
+    "not_in_source": 0.023,
+    "claims_with_citation": 0.986,
+    "answers_fully_supported": 0.88
+  },
+  "by_suite": {
+    "summary": {
+      "answers": 30,
+      "claims": 165,
+      "absences_not_judged": 9,
+      "supported": 0.97,
+      "contradicted": 0.006,
+      "not_in_source": 0.024,
+      "claims_with_citation": 1.0,
+      "answers_fully_supported": 0.833
+    },
+    "open": {
+      "answers": 20,
+      "claims": 55,
+      "absences_not_judged": 1,
+      "supported": 0.982,
+      "contradicted": 0.0,
+      "not_in_source": 0.018,
+      "claims_with_citation": 0.945,
+      "answers_fully_supported": 0.95
+    }
+  },
+  "summary_rubric": {
+    "n": 30,
+    "complete_means": 0.8,
+    "complete": 0.833,
+    "no_invented_facts": 0.8,
+    "citations_present": 0.967,
+    "pass": 0.667
+  },
+  "per_case_file": "faithfulness_m5-quality.jsonl"
+}

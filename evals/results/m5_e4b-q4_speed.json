@@ -1,10 +1,9 @@
 {
     "profile":  "e4b-q4",
-    "load_seconds":  36,
-    "vram_used_total_mib":  7125,
-    "vram_peak_mib":  11724,
-    "ram_used_pct":  40.5,
-    "prompt_tok_s":  6898.9,
-    "gen_tok_s":  115.2,
-    "method":  "models/measure.ps1, median of 3 after a warm-up; memory is the whole machine"
+    "load_seconds":  34,
+    "vram_used_total_mib":  4874,
+    "ram_used_pct":  42.3,
+    "prompt_tok_s":  6874.5,
+    "gen_tok_s":  118.0,
+    "method":  "models/measure.ps1, median of 3 after a warm-up; memory is the whole machine. Measured after the matrix with the screen-streaming service stopped, because it was leaking GPU memory during the overnight run."
 }
