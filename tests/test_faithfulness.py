@@ -8,7 +8,15 @@ from typing import Any
 import httpx
 import pytest
 
-from evals.faithfulness import ask_judge, claim_stats, judge_prompt, rubric, split_claims
+from evals.faithfulness import (
+    ask_judge,
+    claim_stats,
+    is_absence,
+    judge_prompt,
+    judged_row,
+    rubric,
+    split_claims,
+)
 from evals.scoring import completeness
 from evals.spotcheck import compare, pick
 
@@ -69,6 +77,16 @@ def test_judge_retries_a_reply_that_skips_a_claim() -> None:
     assert [v["verdict"] for v in ask_judge(client, "", 2)] == ["supported", "contradicted"]
     with pytest.raises(RuntimeError):
         ask_judge(judge_replying("", "not json"), "", 1)
+
+
+def test_absences_are_set_aside_and_not_sent_to_the_judge() -> None:
+    answer = f"HbA1c was 6.1% [{A}]. No active medications are listed in the chart."
+    row = {"id": "x", "group": "g", "patient_id": "p", "answer": answer, "sources": {},
+           "answered_on": "2026-12-16"}  # fmt: skip
+    verdict = {"n": 1, "reason": "", "verdict": "supported"}
+    judged = judged_row("open", row, judge_replying(json.dumps({"verdicts": [verdict]})))
+    assert [c["verdict"] for c in judged["claims"]] == ["supported", "absence"]
+    assert not is_absence(split_claims("No, the creatinine is stable at 1.2 mg/dL.")[0])
 
 
 def claim(verdict: str, ids: list[str]) -> dict[str, Any]:

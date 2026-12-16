@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import random
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +21,9 @@ from agent.config import load_settings
 from mcp_server.fhir_queries import run_fhir_query
 
 OUT = Path(__file__).resolve().parent / "judge_check.jsonl"
-SEED = 20261216
+# Changed once, after the first set was used to fix the judge's rounding rule, so the
+# reported numbers come from patients the prompt was not tuned on.
+SEED = 20261217
 N_CASES = 6
 WRONG_DATES_PATIENT = "81e7dab0-274e-c20e-2644-5c147739ad24"
 
@@ -31,19 +34,25 @@ def short(display: str) -> str:
     return display.split(" (")[0]
 
 
+def rounded(value: float) -> str:
+    """One decimal, halves up: 0.85 is written 0.9, as a clinician would."""
+    return str(Decimal(str(value)).quantize(Decimal("0.1"), ROUND_HALF_UP))
+
+
 def claim(text: str, ids: list[str], bad: bool, under: tuple[str, ...] = ()) -> Claim:
     return {"text": text, "under": list(under), "ids": ids, "bad": bad}
 
 
 def lab_claims(labs: list[dict[str, Any]], rng: random.Random) -> list[Claim]:
     newest, older = labs[0], labs[-1]
-    name, unit, value = newest["display"], newest["unit"], round(newest["value"], 1)
-    wrong_value = round(value * rng.choice([0.8, 1.25]), 1)
+    name, unit, value = newest["display"], newest["unit"], rounded(newest["value"])
+    wrong_value = rounded(newest["value"] * rng.choice([0.7, 1.4]))
     return [
         claim(f"{name} was {value} {unit} on {newest['date']}.", [newest["id"]], False),
         claim(f"The {name} on {newest['date']} was {wrong_value} {unit}.", [newest["id"]], True),
         claim(
-            f"An earlier {name} on {older['date']} was {round(older['value'], 1)} {unit}.",
+            f"An earlier {older['display']} on {older['date']} was {rounded(older['value'])} "
+            f"{older['unit']}.",
             [older["id"]],
             False,
         ),

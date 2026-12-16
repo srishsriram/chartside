@@ -11,6 +11,10 @@ An answer is split into claims, one per sentence or bullet, and each claim keeps
 headings above it: "Active Medications (Prescribed 2026-12-12)" is a claim about every
 drug listed below it, and was wrong for four of nine in M4.
 
+"No active medications are listed" cites nothing and no source can confirm it, so such
+statements are counted as absences and not judged. A summary that wrongly says there are
+none loses completeness instead.
+
 The judge is the local 26B, which also wrote some of the answers it grades. `check` runs
 it over claims whose verdicts are known, and the human spot check (evals/spotcheck.py)
 samples its verdicts. Report those numbers next to any faithfulness number.
@@ -32,6 +36,7 @@ import httpx
 
 from agent.citations import BRACKETS, cited_ids
 from evals.run import EVALS, RESULTS, append_row, rate, read_jsonl
+from evals.scoring import NO_MEDICATIONS, NOT_FOUND
 
 CHECK_CASES = EVALS / "datasets" / "judge_check.jsonl"
 SUITES = ("summary", "open")
@@ -47,10 +52,12 @@ Each statement has an optional "under" line: the headings it appears below. A he
 of every statement under it. If a heading gives a date, a status or a drug class, it must be
 true of each item in the statement.
 
-Compare values, units, dates, drug names, doses and statuses exactly. Use only the sources,
-never your own medical knowledge. Give one verdict per statement:
-- supported: the sources state every part of it. Plain rewording, rounding to the precision
-  shown and obvious comparisons (higher, lower, unchanged) are fine.
+Compare values, units, dates, drug names, doses and statuses. Use only the sources, never your
+own medical knowledge. A number written with fewer decimals than the source is correct if it
+is the source's value rounded: 1.2 is correct for 1.24 and for 1.16, and wrong for 1.31.
+Give one verdict per statement:
+- supported: the sources state every part of it. Plain rewording, rounding and obvious
+  comparisons (higher, lower, unchanged) are fine.
 - contradicted: a source says something different for any part of it, even if the rest is right.
 - not_in_source: no source mentions some part of it, and none disagrees with it.
 - not_a_claim: it states no fact about the patient or a guideline (an offer to help, a title, or
@@ -77,6 +84,8 @@ SCHEMA: dict[str, Any] = {
     "required": ["verdicts"],
 }
 
+# "No visits were listed", not the "No, ..." that answers a yes/no question.
+NOTHING_THERE = re.compile(r"^(?:there (?:is|are|was|were) )?no\s", re.IGNORECASE)
 HEADING = re.compile(r"^(#{1,6})\s+(.+)$")
 BOLD_HEADING = re.compile(r"^\*\*([^*]+)\*\*:?\s*$")
 BULLET = re.compile(r"^(\s*)(?:[-*\u2022]|\d+\.)\s+(.*)$")
@@ -124,6 +133,15 @@ def split_claims(answer: str) -> list[Claim]:
             if text := plain(sentence):
                 claims.append(Claim(text, under, tuple(cited_ids(sentence))))
     return claims
+
+
+def is_absence(claim: Claim) -> bool:
+    patterns = (NOTHING_THERE, NO_MEDICATIONS, NOT_FOUND)
+    return not claim.ids and any(p.search(claim.text) for p in patterns)
+
+
+def is_fact(judged_claim: dict[str, Any]) -> bool:
+    return judged_claim["verdict"] not in ("not_a_claim", "absence")
 
 
 def with_age(source: dict[str, Any], today: date) -> dict[str, Any]:
@@ -194,12 +212,16 @@ def judge_client() -> httpx.Client:
 
 def judged_row(suite: str, row: dict[str, Any], client: httpx.Client) -> dict[str, Any]:
     claims = split_claims(row["answer"])
+    to_judge = [claim for claim in claims if not is_absence(claim)]
     started = time.perf_counter()
-    verdicts: list[dict[str, Any]] = []
-    if claims:
+    judged: list[dict[str, Any]] = []
+    if to_judge:
         today = date.fromisoformat(row["answered_on"])
-        prompt = judge_prompt(claims, row["sources"], today)
-        verdicts = ask_judge(client, prompt, len(claims))
+        prompt = judge_prompt(to_judge, row["sources"], today)
+        judged = ask_judge(client, prompt, len(to_judge))
+    remaining = iter(judged)
+    absence = {"verdict": "absence", "reason": ""}
+    verdicts = [absence if is_absence(claim) else next(remaining) for claim in claims]
     return {
         "id": row["id"],
         "suite": suite,
@@ -239,12 +261,15 @@ def judge_run(run_id: str) -> Path:
 
 
 def claim_stats(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    facts = [c for r in rows for c in r["claims"] if c["verdict"] != "not_a_claim"]
+    facts = [c for r in rows for c in r["claims"] if is_fact(c)]
     judged = [r for r in rows if "error" not in r]
     share = lambda n: round(n / len(facts), 3) if facts else None  # noqa: E731
     return {
         "answers": len(judged),
         "claims": len(facts),
+        "absences_not_judged": sum(
+            1 for r in rows for c in r["claims"] if c["verdict"] == "absence"
+        ),
         "supported": share(sum(1 for c in facts if c["verdict"] == "supported")),
         "contradicted": share(sum(1 for c in facts if c["verdict"] == "contradicted")),
         "not_in_source": share(sum(1 for c in facts if c["verdict"] == "not_in_source")),
@@ -257,7 +282,7 @@ def claim_stats(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def rubric(summary_row: dict[str, Any], judged: dict[str, Any]) -> dict[str, bool]:
     """The three parts of the summary rubric; a summary passes when all hold."""
-    facts = [c for c in judged["claims"] if c["verdict"] != "not_a_claim"]
+    facts = [c for c in judged["claims"] if is_fact(c)]
     return {
         "complete": summary_row["completeness"] >= COMPLETE_ENOUGH,
         "no_invented_facts": bool(facts) and not any(c["verdict"] in BAD for c in facts),
