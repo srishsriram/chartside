@@ -1,0 +1,36 @@
+{
+  "suite": "retrieval",
+  "timestamp": "20261216T070118Z",
+  "n": 100,
+  "recall@5": 0.72,
+  "recall@10": 0.84,
+  "mrr@10": 0.5902301587301587,
+  "by_kind": {
+    "condition": {
+      "recall@5": 0.7551020408163265,
+      "recall@10": 0.8571428571428571,
+      "mrr@10": 0.6663508260447036,
+      "n": 49
+    },
+    "medication": {
+      "recall@5": 0.6451612903225806,
+      "recall@10": 0.8064516129032258,
+      "mrr@10": 0.43283410138248846,
+      "n": 31
+    },
+    "procedure": {
+      "recall@5": 0.75,
+      "recall@10": 0.85,
+      "mrr@10": 0.6476984126984127,
+      "n": 20
+    }
+  },
+  "config": {
+    "search": "vector only (exact cosine)",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "chunk_max_words": 200,
+    "chunk_overlap_words": 40,
+    "top_k": 10
+  },
+  "per_question_file": "retrieval_20261216T070118Z.jsonl"
+}

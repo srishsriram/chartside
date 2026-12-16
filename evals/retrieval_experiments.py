@@ -2,7 +2,7 @@
 
     uv run --env-file .env python -m evals.retrieval_experiments
 
-1. ranking: hybrid (the M2 default), vector only, full text only
+1. ranking: hybrid (the default until these experiments), vector only, full text only
 2. chunk size: 200/40 words (the default), 100/20, 400/80
 3. reranker: none (the default), a small cross-encoder over the top 30, on the CPU
 
@@ -37,7 +37,14 @@ from ingestion.chunking import chunk_note, leading_date
 from ingestion.db import connect
 from retrieval import search
 from retrieval.embed import EMBEDDING_MODEL, embed_passages
-from retrieval.search import NOTE_SCOPE, SearchHit, keyword_ranking, rrf_fuse, vector_ranking
+from retrieval.search import (
+    NOTE_SCOPE,
+    SearchHit,
+    fetch_hits,
+    keyword_ranking,
+    rrf_fuse,
+    vector_ranking,
+)
 
 OUT = RESULTS / "m5_retrieval_experiments.json"
 DATASETS = {
@@ -58,7 +65,7 @@ class Config:
     reranker: str | None = None
 
 
-DEFAULT = Config()
+DEFAULT = Config()  # what M2 shipped
 
 
 def note_chunk_rows(
@@ -134,21 +141,16 @@ def chunks_at(conn: psycopg.Connection, config: Config) -> Iterator[int]:
         search._common_terms.clear()
 
 
-def ranked_ids(conn: psycopg.Connection, config: Config, patient_id: str, query: str) -> list[str]:
+def ranked(
+    conn: psycopg.Connection, config: Config, patient_id: str, query: str
+) -> list[tuple[str, float]]:
     params = {"patient_id": patient_id}
     rankings: list[list[str]] = []
     if config.ranking in ("hybrid", "vector"):
         rankings.append(vector_ranking(conn, NOTE_SCOPE, params, query))
     if config.ranking in ("hybrid", "fulltext"):
         rankings.append(keyword_ranking(conn, NOTE_SCOPE, "note", params, query))
-    return [doc_id for doc_id, _ in rrf_fuse(rankings)]
-
-
-def fetch_hits(conn: psycopg.Connection, ids: list[str]) -> list[SearchHit]:
-    with conn.cursor() as cur:
-        cur.execute(search.HITS_SQL, {"ids": ids})
-        rows = {row[0]: row for row in cur.fetchall()}
-    return [SearchHit(i, rows[i][1], rows[i][2], rows[i][3], 0.0) for i in ids]
+    return rrf_fuse(rankings)
 
 
 def top_hits(
@@ -158,10 +160,10 @@ def top_hits(
     patient_id: str,
     query: str,
 ) -> list[SearchHit]:
-    ids = ranked_ids(conn, config, patient_id, query)
+    fused = ranked(conn, config, patient_id, query)
     if reranker is None:
-        return fetch_hits(conn, ids[:TOP_K])
-    hits = fetch_hits(conn, ids[:RERANK_TOP])
+        return fetch_hits(conn, fused[:TOP_K])
+    hits = fetch_hits(conn, fused[:RERANK_TOP])
     scores = list(reranker.rerank(query, [hit.text for hit in hits]))
     order = sorted(range(len(hits)), key=lambda i: -scores[i])
     return [hits[i] for i in order[:TOP_K]]
