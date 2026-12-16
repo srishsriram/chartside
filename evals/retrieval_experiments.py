@@ -88,9 +88,7 @@ def build_schema(conn: psycopg.Connection, schema: str, config: Config) -> None:
     name = sql.Identifier(schema)
     conn.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(name))
     conn.execute(sql.SQL("CREATE SCHEMA {}").format(name))
-    conn.execute(
-        sql.SQL("CREATE TABLE {}.chunks (LIKE public.chunks INCLUDING ALL)").format(name)
-    )
+    conn.execute(sql.SQL("CREATE TABLE {}.chunks (LIKE public.chunks INCLUDING ALL)").format(name))
     copy_sql = sql.SQL(
         "COPY {}.chunks (id, source_type, patient_id, source_ref, text, metadata) FROM STDIN"
     ).format(name)
@@ -226,9 +224,7 @@ def main() -> None:
         sizes = [replace(current, words=100, overlap=20), replace(current, words=400, overlap=80)]
         chunk_size, best = run_experiment(conn, "chunk size", best, sizes)
         current = Config(**best["config"])
-        rerank, best = run_experiment(
-            conn, "reranker", best, [replace(current, reranker=RERANKER)]
-        )
+        rerank, best = run_experiment(conn, "reranker", best, [replace(current, reranker=RERANKER)])
         for config in sizes:
             schema = sql.Identifier(f"exp_w{config.words}")
             conn.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(schema))

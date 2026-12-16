@@ -39,7 +39,9 @@ WRITTEN_DATE = re.compile(r"\b(" + "|".join(MONTHS) + r")\s+(\d{1,2}),?\s+(\d{4}
 NOT_FOUND = re.compile(
     r"not (?:in|found in|available in|recorded in|documented in|present in) the (?:chart|record)"
     r"|(?:no|not any) (?:record|result|value|measurement|data|documentation)s?\b"
-    r"|\bnot (?:found|available|recorded|documented)\b"
+    r"|\bno (?:information|mention)\b"
+    r"|\bnot (?:found|available|recorded|documented|mentioned|listed|specified)\b"
+    r"|\b(?:does|do|did) not (?:contain|include|mention|list|show|have) any\b"
     r"|(?:could not|cannot|couldn't|can't|unable to) (?:find|locate)"
     r"|\bno\b[^.]*\b(?:found|available|recorded|documented|on file)\b",
     re.IGNORECASE,
