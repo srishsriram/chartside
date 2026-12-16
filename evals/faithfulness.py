@@ -205,6 +205,32 @@ def ask_judge(client: httpx.Client, prompt: str, n_claims: int) -> list[dict[str
     raise RuntimeError(f"no usable verdicts after {ATTEMPTS} attempts")
 
 
+def needed_sources(claims: list[Claim], sources: dict[str, Any]) -> dict[str, Any]:
+    """The cited sources, or all of them when some claim has to be checked against every one."""
+    if any(not claim.ids for claim in claims):
+        return sources
+    cited = {i for claim in claims for i in claim.ids}
+    return {i: source for i, source in sources.items() if i in cited}
+
+
+def judge_claims(
+    client: httpx.Client, claims: list[Claim], sources: dict[str, Any], today: date
+) -> list[dict[str, Any]]:
+    """All claims in one call. If the judge can't finish (long answers exhaust its tokens),
+    each half is judged on its own, so long answers aren't dropped from the results."""
+    try:
+        return ask_judge(client, judge_prompt(claims, sources, today), len(claims))
+    except RuntimeError:
+        if len(claims) == 1:
+            raise
+    middle = len(claims) // 2
+    return [
+        verdict
+        for half in (claims[:middle], claims[middle:])
+        for verdict in judge_claims(client, half, needed_sources(half, sources), today)
+    ]
+
+
 def judge_client() -> httpx.Client:
     base_url = os.environ["LLM_BASE_URL"].rstrip("/") + "/"
     return httpx.Client(base_url=base_url, timeout=900)
@@ -217,8 +243,7 @@ def judged_row(suite: str, row: dict[str, Any], client: httpx.Client) -> dict[st
     judged: list[dict[str, Any]] = []
     if to_judge:
         today = date.fromisoformat(row["answered_on"])
-        prompt = judge_prompt(to_judge, row["sources"], today)
-        judged = ask_judge(client, prompt, len(to_judge))
+        judged = judge_claims(client, to_judge, row["sources"], today)
     remaining = iter(judged)
     absence = {"verdict": "absence", "reason": ""}
     verdicts = [absence if is_absence(claim) else next(remaining) for claim in claims]

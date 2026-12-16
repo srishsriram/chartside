@@ -89,6 +89,18 @@ def test_absences_are_set_aside_and_not_sent_to_the_judge() -> None:
     assert not is_absence(split_claims("No, the creatinine is stable at 1.2 mg/dL.")[0])
 
 
+def test_an_answer_too_long_for_one_call_is_judged_in_halves() -> None:
+    answer = f"HbA1c was 6.1% [{A}]. Blood pressure was 120/80 [{B}]."
+    row = {"id": "x", "group": "g", "patient_id": "p", "answer": answer, "sources": {},
+           "answered_on": "2026-12-16"}  # fmt: skip
+    first, second = (
+        json.dumps({"verdicts": [{"n": 1, "reason": "", "verdict": v}]})
+        for v in ("supported", "contradicted")
+    )
+    judged = judged_row("summary", row, judge_replying("", "", first, second))
+    assert [c["verdict"] for c in judged["claims"]] == ["supported", "contradicted"]
+
+
 def claim(verdict: str, ids: list[str]) -> dict[str, Any]:
     return {"text": "x", "under": [], "ids": ids, "verdict": verdict, "reason": ""}
 
