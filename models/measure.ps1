@@ -10,7 +10,8 @@
 param(
     [string]$BaseUrl = 'http://localhost:8080',
     [ValidateRange(1, 8192)]
-    [int]$MaxTokens = 256
+    [int]$MaxTokens = 256,
+    [switch]$Json   # one JSON line instead of text, for evals/run_matrix.ps1
 )
 
 $ErrorActionPreference = 'Stop'
@@ -61,6 +62,13 @@ $sw.Stop()
 
 $t = $response.timings
 if (-not $t) { throw "No 'timings' in the response from $uri. Is this llama-server?" }
+
+if ($Json) {
+    return [ordered]@{
+        prompt_tok_s = [math]::Round($t.prompt_per_second, 1)
+        gen_tok_s = [math]::Round($t.predicted_per_second, 1)
+    } | ConvertTo-Json -Compress
+}
 
 Write-Output "model:      $($response.model)"
 Write-Output ('prompt:     {0} tokens  {1:N1} tok/s  ({2:N0} ms)' -f $t.prompt_n, $t.prompt_per_second, $t.prompt_ms)

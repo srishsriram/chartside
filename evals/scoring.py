@@ -11,6 +11,7 @@ Citations ([...]) are removed before reading values, so ids never count as numbe
 - date: the key date appears, as YYYY-MM-DD or written out ("October 25, 2026").
 - absent: the answer says the value is not in the chart.
 - calculator: like numeric, plus whether calc_score was called.
+- completeness (summaries): the share of active disorders and medications covered.
 """
 
 import re
@@ -132,3 +133,22 @@ def score_calculator(
 ) -> dict[str, Any]:
     used = any(call.get("name") == "calc_score" for call in tool_calls)
     return {"correct": mentions_value(answer, row["answer"]["value"]), "used_calc_score": used}
+
+
+def completeness(case: dict[str, Any], answer: str, citations: list[str]) -> dict[str, Any]:
+    """An item is covered when one of its resources is cited, or its name appears: the
+    model often rewords a coded name ("obesity" for "Body mass index 30+ - obesity")."""
+    lowered, cited = without_citations(answer).lower(), set(citations)
+    missing = [
+        item["name"]
+        for item in case["disorders"]
+        if not cited & set(item["ids"]) and item["name"].lower() not in lowered
+    ]
+    missing += [
+        item["name"]
+        for item in case["medications"]
+        if not cited & set(item["ids"])
+        and not any(key in lowered for key in medication_keys(item["name"]))
+    ]
+    total = len(case["disorders"]) + len(case["medications"])
+    return {"completeness": round(1 - len(missing) / total, 3), "missing": missing}
