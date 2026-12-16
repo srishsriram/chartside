@@ -1,4 +1,5 @@
-"""Build evals/datasets/retrieval.jsonl: ~100 patient-scoped retrieval questions.
+"""Build the two retrieval question sets: 100 patient-scoped questions in lay wording
+(retrieval.jsonl) and the same 100 in clinical wording (retrieval_clinical.jsonl).
 
 How questions avoid copying the answer text:
 1. A question comes from the structured data behind a visit (a Condition,
@@ -11,6 +12,12 @@ How questions avoid copying the answer text:
    chunk size.
 3. Overlap check: the question shares no word with the concept's coded wording,
    and at most MAX_SECTION_OVERLAP content words with any relevant section.
+
+The clinical set swaps the lay wording for the coded term the relevant notes use
+("acute bronchitis"), which is how the agent phrases its searches. It shares words
+with the notes by design, so it favours keyword search as much as the lay set
+penalises it. When a lay wording covers several drugs, the question names one of them
+and only notes mentioning that one are relevant.
 
 Run:  uv run python -m evals.datasets.build_retrieval
 """
@@ -32,6 +39,7 @@ from ingestion.fhir import first_coding, medication_concept, note_text, ref_id, 
 ROOT = Path(__file__).resolve().parents[2]
 RAW_FHIR_DIR = ROOT / "data" / "raw" / "fhir"
 OUT = Path(__file__).resolve().parent / "retrieval.jsonl"
+CLINICAL_OUT = OUT.with_name("retrieval_clinical.jsonl")
 
 SEED = 20261213
 TARGET_QUESTIONS = 100
@@ -220,6 +228,36 @@ def capped_sample(pool: list[dict[str, Any]], rng: random.Random) -> list[dict[s
     return picked
 
 
+def all_section_texts() -> dict[str, str]:
+    """Note id -> lowercase Assessment and Plan section, for every patient."""
+    texts: dict[str, str] = {}
+    for path in sorted(RAW_FHIR_DIR.glob("*.json")):
+        by_type = resources_by_type(json.loads(path.read_text(encoding="utf-8")))
+        texts |= {note.id: note.section_text for note in notes_by_encounter(by_type).values()}
+    return texts
+
+
+def clinical_row(row: dict[str, Any], texts: dict[str, str]) -> dict[str, Any]:
+    """The same question with the lay wording replaced by the term most of its notes use."""
+    relevant = row["relevant"]
+    by_term = {
+        term: [n for n in relevant["note_ids"] if term in texts[n]]
+        for term in relevant["mention_patterns"]
+    }
+    term = max(by_term, key=lambda t: len(by_term[t]))
+    return {
+        **row,
+        "question": row["question"].replace(row["lay"], term),
+        "relevant": {**relevant, "note_ids": by_term[term], "mention_patterns": [term]},
+    }
+
+
+def write_rows(path: Path, rows: list[dict[str, Any]]) -> None:
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
 def main() -> None:
     rng = random.Random(SEED)
     rejects: Counter[str] = Counter()
@@ -229,9 +267,9 @@ def main() -> None:
     rows = sorted(capped_sample(pool, rng), key=lambda r: (r["patient_id"], r["question"]))
     for i, row in enumerate(rows):
         row["id"] = f"ret-{i:03d}"
-    with OUT.open("w", encoding="utf-8", newline="\n") as f:
-        for row in rows:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    write_rows(OUT, rows)
+    texts = all_section_texts()
+    write_rows(CLINICAL_OUT, [clinical_row(row, texts) for row in rows])
     kinds = Counter(r["kind"] for r in rows)
     overlaps = Counter(r["section_overlap_words"] for r in rows)
     print(f"pool {len(pool)} -> wrote {len(rows)} questions to {OUT}")
