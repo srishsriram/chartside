@@ -156,6 +156,7 @@
 - **The judge ran out of tokens on the longest answers** and dropped 3 of the first 39. It now judges such an answer in halves.
 - **The scorers rejected 17 correct answers** (8 Q&A, 9 safety) and passed one blank one. Fixed and rescored for every row from the stored answers; no answer was regenerated.
 - **One judge step exited early** while the GPU was starved, probably on the client's 15-minute timeout (the retry overwrote its log). The retry continued from the saved rows.
+- **CI couldn't pull from Docker Hub** on PR #4: "incorrect username or password" and rate limits on GitHub's hosted runners, with no Docker Hub login in our workflow. Seven attempts failed the same way. CI now pulls through `mirror.gcr.io`.
 
 **Found, not fixed** (parked): garbled citation ids slip past the citation check, planted note text is repeated as fact, questions about another patient are answered from the open chart without saying so, and the M3/M4 judgement gaps.
 

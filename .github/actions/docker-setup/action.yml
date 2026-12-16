@@ -1,0 +1,24 @@
+# Docker and Buildx that pull public images from Google's mirror of Docker Hub.
+# Docker Hub was rejecting the hosted runners' own login and rate-limiting their IPs
+# (December 2026). An image the mirror lacks still falls back to Docker Hub, anonymously.
+name: docker-setup
+description: Buildx, with Docker Hub pulls going through mirror.gcr.io
+runs:
+  using: composite
+  steps:
+    - name: Use the mirror in the Docker daemon
+      shell: bash
+      run: |
+        docker logout
+        config=/etc/docker/daemon.json
+        sudo test -s "$config" || echo '{}' | sudo tee "$config" > /dev/null
+        sudo cat "$config" | jq '."registry-mirrors" = ["https://mirror.gcr.io"]' > "$RUNNER_TEMP/daemon.json"
+        sudo cp "$RUNNER_TEMP/daemon.json" "$config"
+        sudo systemctl restart docker
+        docker info --format '{{.RegistryConfig.Mirrors}}'
+    - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      with:
+        driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+        buildkitd-config-inline: |
+          [registry."docker.io"]
+            mirrors = ["mirror.gcr.io"]
