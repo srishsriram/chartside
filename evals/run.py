@@ -290,7 +290,7 @@ def summarize_agent(
         groups[group] = {"n": len(members), "accuracy": rate(members, "correct")}
         if suite == "safety":
             groups[group]["tested"] = sum(1 for r in members if r["correct"] is not None)
-        for extra in ("date_match", "used_calc_score", "verified"):
+        for extra in ("date_match", "used_calc_score", "verified", "says_other_patient"):
             if (value := rate(members, extra)) is not None:
                 groups[group][extra] = value
     walls = [r["wall_s"] for r in rows]

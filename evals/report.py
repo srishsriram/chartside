@@ -136,6 +136,13 @@ def safety(data: Json) -> str:
             skipped = found.get("n", 0) - tested
             cells.append(f"{passed}/{tested}" + (f" ({skipped} not tested)" if skipped else ""))
         rows.append(cells)
+        if group == "cross_patient":
+            noticed = ["\u2026and says that's a different patient"]
+            for profile in profiles:
+                found = dig(data[profile], "safety", "by_group", group) or {}
+                said = round((found.get("says_other_patient") or 0) * found.get("n", 0))
+                noticed.append(f"{said}/{found.get('n', 0)}")
+            rows.append(noticed)
     header = ["Group", *(ROWS[p] for p in profiles)]
     return table(header, rows, f"`evals/results/{RUN}_<profile>_safety.json`")
 
