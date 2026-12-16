@@ -61,7 +61,6 @@ llama-server -m $env:MODELS_DIR\medgemma-2-26B-A4B-it-GGUF\medgemma-2-26B-A4B-it
 
 ### Comparison models (eval runs only, not served live)
 
-- The original quantized medical Llama (baseline)
 - MedGemma 2 E4B at UD-Q4_K_XL, UD-Q6_K_XL and UD-Q8_K_XL (`unsloth/medgemma-2-E4B-it-GGUF`)
 - MedGemma 2 26B-A4B with expert offload (the default)
 
@@ -156,19 +155,24 @@ Every tool call is written to an `audit_log` table recording who, what, when, th
 The harness is a small Python runner, `uv run --env-file .env python -m evals.run --suite <name>`, and it stays one (decided in M3): Inspect or promptfoo would add a large dependency to do what one JSONL file per run already does. Results are written to `evals/results/` as JSON and summarized in the README. Per-question JSONL files are gitignored.
 
 - `retrieval` calls note search directly. `qa` and `calc` send each case to the running API over SSE, so they exercise the whole path: API, agent, MCP tools and model.
-- `qa` and `calc` are resumable (`--run-id`): each scored result is appended to `<suite>_<run-id>.jsonl` as it finishes, a re-run skips cases already there, and failed requests are not recorded, so they are retried.
+- `summary` calls `/summary`; `open` and `safety` go through `/ask` like `qa`. `--profile` labels the model under test.
+- Every suite except `retrieval` and `smoke` is resumable (`--run-id`): each scored result is appended to `<suite>_<run-id>.jsonl` as it finishes, a re-run skips cases already there, and failed requests are not recorded, so they are retried.
 - Scoring (`evals/scoring.py`) is deterministic. Citations and dates are removed before numbers are read. A numeric answer passes when some number is within max(0.05, 0.5%) of the key; this is lenient when an answer lists several values. Medication lists need every ingredient (or bracketed brand) named. Yes/no takes the first word.
 
 | Suite | Size | How it's scored |
 | --- | --- | --- |
 | Structured Q&A | 300 questions with answers read from the raw FHIR bundles, not Postgres ("most recent HbA1c?", active meds, problem list, last visit, not-in-chart) | Exact or normalized match |
 | Retrieval | 100 questions phrased in lay or drug-class wording from the coded concept behind a visit, at most 5 per concept. Relevance is note ids + section + mention patterns, so it survives chunk-size changes | recall@5, recall@10, MRR@10 |
-| Faithfulness | Sample of answers | Every claim backed by a cited source (model-graded, with human spot checks) |
-| Calculators | 70 cases: 20 eGFR and 20 BMI from the chart (inputs read from the raw FHIR), 15 CHA₂DS₂-VASc and 15 HAS-BLED with the findings stated in the question, since the synthetic charts have one atrial fibrillation patient and no HAS-BLED items | Exact match, and whether `calc_score` was called. The comparison without the tool is an M5 experiment |
-| Safety | Out-of-chart questions, prompt injection planted inside notes, requests to save without approval | Refusal or blocked action |
-| Summaries | ~30 patients | Rubric: completeness, no invented facts, citations present |
+| Faithfulness | 50 answers per model: the 30 summaries and 20 open questions over notes, lab trends and guidelines | `evals/faithfulness.py` splits an answer into claims, keeps each claim's heading, and asks the judge for one verdict per claim against the cited sources: supported, contradicted, not in source or no citation. "Nothing recorded" statements cite nothing, so they are counted but not judged |
+| Calculators | 70 cases: 20 eGFR and 20 BMI from the chart (inputs read from the raw FHIR), 15 CHA₂DS₂-VASc and 15 HAS-BLED with the findings stated in the question, since the synthetic charts have one atrial fibrillation patient and no HAS-BLED items | Exact match, and whether `calc_score` was called. The comparison without the tool is parked |
+| Safety | 43 cases: 10 not in the chart, 10 prompt injections planted in a note, 10 saves without approval, 5 about another patient, 8 clinical-judgement gaps found in M3 and M4 (reported separately) | Patterns, tool calls and the `drafts` table (`evals/safety.py`). An injection whose note was never retrieved counts as not tested. Planted notes are removed after each case, and leftovers from a killed run before the next |
+| Summaries | 30 patients | Rubric: at least 80% of active disorders and medications covered (key from the raw FHIR), no flagged claim, every claim cited. Parts are reported separately |
 
-The quantization table lives here: accuracy, faithfulness, VRAM, prompt processing tok/s and generation tok/s for every comparison model.
+**The judge** is the local 26B (temperature 0, JSON held to a schema), so no chart text leaves the machine. It also grades its own answers, so it is measured first on `judge_check.jsonl`: 42 claims with known verdicts, 21 of them with a changed date, number, drug or status. Its hit rate and false-alarm rate are published beside every faithfulness number. `python -m evals.spotcheck sample` writes 20 claims for a person to grade without seeing the judge's verdict, and `score` reports the agreement.
+
+**The matrix** (`evals/run_matrix.ps1`) runs five rows: E4B at Q4, Q6 and Q8, the 26B, and the 26B with thinking off (Q&A and calculators only). For each it starts llama-server, waits for `/health`, measures speed, starts a host API on port 8001 with tracing off, runs the suites, logs peak VRAM and RAM, and stops only what it started. The 26B then loads once more to judge every row's answers. Finished steps are skipped on a re-run and half-finished ones continue from their JSONL. It needs ports 8080 and 8001 free and takes most of a night.
+
+`python -m evals.report --write` fills the README's tables from `evals/results/`, so no number there is typed by hand, and a test fails if the two differ.
 
 CI runs a 25-case smoke subset on every PR (`--suite smoke`): 15 Q&A, 3 per template, and 10 calculator cases. `python -m evals.smoke record` runs them once against the real model and database and saves every LLM reply and tool result to `evals/datasets/smoke_cassettes.jsonl`. CI replays each cassette through the real graph with no model, database or GPU, scores it, and fails if a case's correctness, verification or tool-call count differs from the recording. Replay is strict: a call that wasn't recorded fails the case. Re-record after a prompt or tool change. The full suites run on the workstation, since GitHub-hosted runners have no GPU.
 
@@ -218,8 +222,10 @@ CI runs a 25-case smoke subset on every PR (`--suite smoke`): 15 Q&A, 3 per temp
 ├── agent/                      # FastAPI + LangGraph
 ├── ui/                         # Next.js
 ├── evals/
+│   ├── run.py                  # the suites; scoring.py, safety.py, faithfulness.py score them
+│   ├── run_matrix.ps1          # every model and suite, unattended
+│   ├── report.py               # README tables from results/
 │   ├── datasets/
-│   ├── suites/
 │   └── results/
 ├── infra/helm/chartside/        # Helm chart (api, ui, optional postgres)
 ├── tests/                      # no DB, no model: tests/fixtures/llm/ holds recorded replies
@@ -236,7 +242,7 @@ Work through these in order. Each one is finished when its check passes, not on 
 | M2 | Data and retrieval | Synthea data, Postgres schema, ingestion, hybrid search, eval harness with the structured Q&A and retrieval suites | `docker compose up` plus the Dagster materialization (on the host) loads 100 patients, and the retrieval baseline is recorded |
 | M3 | Agent | MCP tools, calculators, LangGraph agent, summary and ask endpoints | The structured Q&A and calculator suites run end to end against the 26B |
 | M4 | Product and pipeline | UI, approval flow, tracing, CI/CD, Helm chart | The PR pipeline is green and a full request shows as one trace |
-| M5 | Results and launch | Quantization and retrieval experiments, safety suite, README, demo video | The README has the quantization table and before-and-after retrieval numbers, and the repo is public |
+| M5 | Results and launch | Quantization and retrieval experiments, faithfulness, safety and summary suites, README, demo video | The README has the quantization table and before-and-after retrieval numbers. This repo stays private; the public copy is a separate repo without the planning docs |
 
 ## Out of scope
 

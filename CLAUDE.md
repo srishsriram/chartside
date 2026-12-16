@@ -75,7 +75,7 @@ Done when the README holds real numbers from `evals/results/`.
 
 Cut: fine-tuning, images and audio, vLLM, and anything else marked out of scope in `ARCHITECTURE.md`.
 
-Open decision: `ARCHITECTURE.md` says M5 ends with the repo public, but the docs in it (this file, `PLAYBOOK.md`, `ARCHITECTURE.md`, `PARKING_LOT.md`, the build log) are meant to stay private. Settle this before anything is made public.
+Decided: this repo stays private, because this file, `PLAYBOOK.md`, `ARCHITECTURE.md`, `PARKING_LOT.md` and the build log are private. The public copy is a separate repo without them, created only when the owner asks. The README must stand alone, with no links to those files.
 
 Items parked for M5 in `PARKING_LOT.md`: retrieval experiments and a clinical-wording retrieval set, faster embedding, calculators without the tool, thinking off, short citation handles, chart-based scores vs the 3-call budget, the judgement gaps from the M3 hand check and the M4 draft (both for the safety suite), and the guideline table alignment before the faithfulness suite.
 
