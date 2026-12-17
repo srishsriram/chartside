@@ -310,14 +310,21 @@ def vitals(
     oxygen: int,
     note: str,
     rhythm: str = "Sinus",
+    start: int = 0,
+    before: tuple[int, int, str] | None = None,
 ) -> Document:
-    """A day of four-hourly observations scattered round the values given."""
+    """A day of four-hourly observations scattered round the values given.
+
+    `start` is the hour charting begins. `before` is (hour, pulse, rhythm): what was charted
+    until that hour, for a day when the rhythm changed.
+    """
     rng = random.Random(f"{person.mrn}:{date}")
     rows = ["| Time | Temp F | Pulse | Rhythm | Resp | BP | SpO2 % | Pain 0-10 |"]
-    for hour in ("00:00", "04:00", "08:00", "12:00", "16:00", "20:00"):
+    for hour in range(start, 24, 4):
         top = systolic + rng.randint(-7, 7)
+        rate, beat = (before[1], before[2]) if before and hour < before[0] else (pulse, rhythm)
         rows.append(
-            f"| {hour} | {98 + rng.randint(0, 9) / 10} | {pulse + rng.randint(-5, 5)} | {rhythm} "
+            f"| {hour:02}:00 | {98 + rng.randint(0, 9) / 10} | {rate + rng.randint(-5, 5)} | {beat} "
             f"| {rng.randint(14, 19)} | {top}/{round(top * 0.58) + rng.randint(-3, 3)} "
             f"| {min(99, oxygen + rng.randint(-1, 1))} | {rng.randint(0, 3)} |"
         )
