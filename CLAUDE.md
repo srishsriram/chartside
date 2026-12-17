@@ -65,18 +65,13 @@ Guardrails against overengineering:
 
 ## Current milestone
 
-M5: results and launch.
-- **Eval suites:** faithfulness (with human spot-check sampling), safety (out-of-chart questions, prompt injection in notes, saves without approval), and summaries for 30 patients scored with the rubric.
-- **Quantization matrix:** `evals/run_matrix.ps1` restarts llama-server for each profile, waits for `/health`, runs the full suite and logs VRAM and tok/s. It runs unattended and is resumable.
-- **Retrieval experiments,** one at a time and each recorded: chunk size, vector-only vs hybrid, with and without a reranker.
-- **README:** the problem, an architecture diagram, how to run it, the quantization table, retrieval before and after, what failed and what changed, limits and the HIPAA-aligned note, and a short demo script.
+None. M1 to M5 are done. Don't start new work from `PARKING_LOT.md` until the owner picks it.
 
-Done when the README holds real numbers from `evals/results/`.
-
-Cut: fine-tuning, images and audio, vLLM, and anything else marked out of scope in `ARCHITECTURE.md`.
+Open, all for the owner:
+- **Human spot check:** the owner fills in `your_verdict` in `evals/results/m5_spotcheck.csv` (never fill it in for them). Then run `uv run python -m evals.spotcheck score` and `uv run python -m evals.report --write`. Until then the README says it is pending.
+- **Demo video:** the script is at the end of the README.
+- **Public repo,** then the `v1.0` tag.
 
 Decided: this repo stays private, because this file, `PLAYBOOK.md`, `ARCHITECTURE.md`, `PARKING_LOT.md` and the build log are private. The public copy is a separate repo without them, created only when the owner asks. The README must stand alone, with no links to those files.
 
-Items parked for M5 in `PARKING_LOT.md`: retrieval experiments and a clinical-wording retrieval set, faster embedding, calculators without the tool, thinking off, short citation handles, chart-based scores vs the 3-call budget, the judgement gaps from the M3 hand check and the M4 draft (both for the safety suite), and the guideline table alignment before the faithfulness suite.
-
-Done: M1 (tag `m1`, `evals/results/m1_baseline.json`), M2 (tag `m2`, `evals/results/m2_retrieval_baseline.json`), M3 (tag `m3`, `evals/results/m3_qa_baseline.json` and `m3_calc_baseline.json`) and M4 (tag `m4`, PR #1 on the private GitHub repo `chartside`). Serve the model with `.\models\serve.ps1 -Profile quality`. Load data with `docker compose up -d`, `uv run --env-file .env python -m db.migrate`, then the Dagster materialization from `ARCHITECTURE.md`. Run the API on the host with `uv run --env-file .env uvicorn agent.api:app --port 8000`, or the API and UI with `docker compose --profile app up -d`; Langfuse is `docker compose --profile tracing up -d`. Thinking mode is on by default, so budget `max_tokens` for reasoning. Work goes on a branch and reaches `main` through a PR.
+Done: M1 (tag `m1`, `evals/results/m1_baseline.json`), M2 (tag `m2`, `evals/results/m2_retrieval_baseline.json`), M3 (tag `m3`, `evals/results/m3_qa_baseline.json` and `m3_calc_baseline.json`), M4 (tag `m4`, PR #1 on the private GitHub repo `chartside`) and M5 (tag `m5`, PR #4, `evals/results/m5_*.json`). Serve the model with `.\models\serve.ps1 -Profile quality`. Load data with `docker compose up -d`, `uv run --env-file .env python -m db.migrate`, then the Dagster materialization from `ARCHITECTURE.md`. Run the API on the host with `uv run --env-file .env uvicorn agent.api:app --port 8000`, or the API and UI with `docker compose --profile app up -d`; Langfuse is `docker compose --profile tracing up -d`. Thinking mode is on by default, so budget `max_tokens` for reasoning. Work goes on a branch and reaches `main` through a PR.
