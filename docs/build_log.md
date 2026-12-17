@@ -195,7 +195,7 @@ Test material for the new direction: a faxed referral packet in, a one-page cite
 **Measured.**
 - 10 packets, 252 pages, 66 findings and 14 decoys. Development: 6 packets, 174 pages, 43 findings. Held out: 4 packets, 78 pages, 23 findings. Every finding kind is in both splits.
 - `build --check` passes for all ten: page counts, evidence on a real page with ink in its box, borrowed pages belonging to someone else, and identical images on a second build.
-- Every kind of evidence box was looked at by eye: text boxes as crops, whole-page findings as tiles. Not every page was read in full after rendering.
+- Evidence boxes were looked at by eye: text boxes as crops (the first two lines of each), whole-page findings as tiles. Not every page was read in full after rendering.
 
 **What broke.**
 - **Unplanned contradictions were the main risk,** because a brief could report them correctly and be scored wrong. Looking at pages found several that the checks can't see: blood drawn before surgery that already showed the loss from it, vitals and medicines charted before the patient arrived, a note quoting a result collected after it was signed, and "a hard fall" (the season) in a chart that says no falls. All fixed.
