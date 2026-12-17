@@ -6,7 +6,7 @@ lowercase substrings of the coded display (and of the note text, which Synthea
 writes in lowercase). Drug classes group several drugs: any of them counts.
 
 Picked from the most frequent conditions, medications and procedures in the
-generated data (see docs/build_log.md, M2).
+generated data (see docs/build_log.md).
 """
 
 from __future__ import annotations

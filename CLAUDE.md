@@ -45,33 +45,33 @@ uv run python -m evals.run --suite full    # nightly, needs llama-server running
 .\models\serve.ps1 -Profile quality       # MedGemma 2 26B-A4B with expert offload
 ```
 
-## Working agreement: one milestone at a time
+## Working agreement: one piece of work at a time
 
-Milestones M1 to M5 are defined in `ARCHITECTURE.md`. Work on exactly one at a time.
+Name each piece by what it is, without milestone numbers. Work on exactly one at a time.
 
-1. **Plan:** propose a plan for the current milestone only, listing the files you'll create or change.
+1. **Plan:** propose a plan for this piece only, listing the files you'll create or change.
 2. **Build:** implement it and commit in small steps.
-3. **Prove it:** run the milestone's "done when" check and show the command and its output. Never just say it's done.
-4. **Stop:** summarize what changed, what you cut or parked, and anything that contradicts `ARCHITECTURE.md`. Wait for approval before starting the next milestone.
+3. **Prove it:** run the plan's "done when" check and show the command and its output. Never just say it's done.
+4. **Stop:** summarize what changed, what you cut or parked, and anything that contradicts `ARCHITECTURE.md`. Wait for approval before starting the next piece.
 
 Guardrails against overengineering:
 
-- Build only what the current milestone's check requires. No code, config or abstractions for later milestones.
+- Build only what the current plan's check requires. No code, config or abstractions for later work.
 - No abstraction until there's a second real use.
 - Every new dependency needs a one-line reason in the commit message.
 - Ideas for later go in `PARKING_LOT.md`, not into the code.
 - If the design has to change, update `ARCHITECTURE.md` in the same commit and point it out in the summary.
-- After each milestone, append one entry to `docs/build_log.md`: what was measured, what broke, what was decided.
+- After each piece, append one entry to `docs/build_log.md`: what was measured, what broke, what was decided.
 
-## Current milestone
+## Current work
 
-None. M1 to M5 are done. Don't start new work from `PARKING_LOT.md` until the owner picks it.
+Next, once the owner approves a plan: varied, longer synthetic documents in each chart, and a summary that reads them. Document upload comes after that. Don't start other work from `PARKING_LOT.md` until the owner picks it.
 
 Open, all for the owner:
 - **Human spot check:** the owner fills in `your_verdict` in `evals/results/m5_spotcheck.csv` (never fill it in for them). Then run `uv run python -m evals.spotcheck score` and `uv run python -m evals.report --write`. Until then the README says it is pending.
-- **Demo video:** the script is at the end of the README.
+- **Demo video:** the script is at the end of the README. Planned for after the new summary.
 - **Public repo,** then the `v1.0` tag.
 
 Decided: this repo stays private, because this file, `PLAYBOOK.md`, `ARCHITECTURE.md`, `PARKING_LOT.md` and the build log are private. The public copy is a separate repo without them, created only when the owner asks. The README must stand alone, with no links to those files.
 
-Done: M1 (tag `m1`, `evals/results/m1_baseline.json`), M2 (tag `m2`, `evals/results/m2_retrieval_baseline.json`), M3 (tag `m3`, `evals/results/m3_qa_baseline.json` and `m3_calc_baseline.json`), M4 (tag `m4`, PR #1 on the private GitHub repo `chartside`) and M5 (tag `m5`, PR #4, `evals/results/m5_*.json`). Serve the model with `.\models\serve.ps1 -Profile quality`. Load data with `docker compose up -d`, `uv run --env-file .env python -m db.migrate`, then the Dagster materialization from `ARCHITECTURE.md`. Run the API on the host with `uv run --env-file .env uvicorn agent.api:app --port 8000`, or the API and UI with `docker compose --profile app up -d`; Langfuse is `docker compose --profile tracing up -d`. Thinking mode is on by default, so budget `max_tokens` for reasoning. Work goes on a branch and reaches `main` through a PR.
+Done: the five build stages in `ARCHITECTURE.md` (tags `m1` to `m5`, results in `evals/results/`), then patient names and the model page. The private GitHub repo is `chartside`. Serve the model with `.\models\serve.ps1 -Profile quality`. Load data with `docker compose up -d`, `uv run --env-file .env python -m db.migrate`, then the Dagster materialization from `ARCHITECTURE.md`. Run the API on the host with `uv run --env-file .env uvicorn agent.api:app --port 8000`, or the API and UI with `docker compose --profile app up -d`; Langfuse is `docker compose --profile tracing up -d`. Thinking mode is on by default, so budget `max_tokens` for reasoning. Work goes on a branch and reaches `main` through a PR.

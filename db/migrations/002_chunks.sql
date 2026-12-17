@@ -1,6 +1,6 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 
--- Retrieval units for hybrid search. patient_id is null for guideline chunks (M3).
+-- Retrieval units for hybrid search. patient_id is null for guideline chunks.
 -- No ANN index: chart search is always scoped to one patient (a few thousand rows
 -- at most), so an exact cosine scan is fast, and an HNSW scan followed by a
 -- patient_id filter can silently return fewer than k rows.

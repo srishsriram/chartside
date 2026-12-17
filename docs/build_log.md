@@ -165,3 +165,25 @@
 - The 26B with thinking on stays the default.
 - The old medical Llama is out of the comparison.
 - This repo stays private. The public copy will be a separate repo without the planning docs.
+
+## Patient names and the model page (2026-12-16)
+
+From the owner's feedback after using the app: charts had no names, the summary only rewords lists already on the page, and there was no view of the models.
+
+**Measured.**
+- 100 of 100 patients have a name, all different. A search of 59,321 rows and note chunks that the model's tools can return found none of the patients' names.
+- Asked "What is the name of this patient?", the 26B answered that it is not in the chart.
+- The model page followed the server through a swap: 26B, nothing running, still loading, E4B Q4, and back to the 26B.
+- The 25 recorded smoke cases are unchanged. No prompt or tool changed, so the full suites were not re-run.
+
+**What broke.**
+- The names asset wasn't registered in `ingestion/definitions.py`, so the first load did nothing. A filter on the command's output hid the error; the row count caught it.
+
+**Found.**
+- In the 30 summaries of the matrix run, the model read demographics, the problem list and (in 29) medications, and never opened a note. Median time was 64 s. The notes are also all one templated type.
+
+**Decided.**
+- Names are for the screen only. A test fails if a model tool selects them.
+- The model page is informational. One-click switching is parked, because it needs a helper on Windows.
+- No more milestone numbers. The `m1` to `m5` tags and result files keep their names.
+- Next: varied, longer synthetic documents and a summary that reads them, then document upload.

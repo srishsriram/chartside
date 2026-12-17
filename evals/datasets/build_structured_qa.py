@@ -3,7 +3,7 @@
 Ground truth is read from the raw Synthea bundles, not from Postgres, so a bug in
 the flattening code can't leak into the answer key. Three questions per patient:
 always one latest-lab question, plus two from the other templates. Scoring needs
-the model and arrives in M3.
+the model.
 
 Run:  uv run python -m evals.datasets.build_structured_qa
 """

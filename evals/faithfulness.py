@@ -9,7 +9,7 @@ model reads each claim next to its sources. The answers come from the `summary` 
 
 An answer is split into claims, one per sentence or bullet, and each claim keeps the
 headings above it: "Active Medications (Prescribed 2026-12-12)" is a claim about every
-drug listed below it, and was wrong for four of nine in M4.
+drug listed below it, and was wrong for four of nine.
 
 "No active medications are listed" cites nothing and no source can confirm it, so such
 statements are counted as absences and not judged. A summary that wrongly says there are

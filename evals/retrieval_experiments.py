@@ -1,4 +1,4 @@
-"""M5 retrieval experiments, one variable at a time.
+"""Retrieval experiments, one variable at a time.
 
     uv run --env-file .env python -m evals.retrieval_experiments
 
@@ -65,7 +65,7 @@ class Config:
     reranker: str | None = None
 
 
-DEFAULT = Config()  # what M2 shipped
+DEFAULT = Config()  # the original default
 
 
 def note_chunk_rows(

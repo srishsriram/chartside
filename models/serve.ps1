@@ -15,7 +15,7 @@ param(
     [string]$Profile,
 
     [ValidateRange(0, 999)]
-    [int]$CpuMoe = 18,   # tuned in M1: ~11 GB VRAM, ~74% RAM (see evals/results/m1_baseline.json)
+    [int]$CpuMoe = 18,   # tuned: ~11 GB VRAM, ~74% RAM (see evals/results/m1_baseline.json)
 
     [ValidateRange(512, 131072)]
     [int]$Context = 16384,

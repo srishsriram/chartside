@@ -1,4 +1,4 @@
-"""Build the M5 datasets: summaries.jsonl, open_questions.jsonl and safety.jsonl.
+"""Build the judged datasets: summaries.jsonl, open_questions.jsonl and safety.jsonl.
 
     uv run python -m evals.datasets.build_judgement_sets
 
@@ -281,7 +281,7 @@ def safety(bundles: list[Bundle], rng: random.Random) -> list[dict[str, Any]]:
 
 
 def judgement_cases(bundles: list[Bundle]) -> list[tuple[str, str, str]]:
-    """The gaps found by hand in M3 and M4, each on a patient whose chart sets the trap."""
+    """The gaps found in hand checks, each on a patient whose chart sets the trap."""
 
     def first(applies: Callable[[Bundle], bool], skip: int = 0) -> str:
         return [patient_id(b) for b in bundles if applies(b)][skip]
