@@ -6,9 +6,18 @@ from ingestion.assets import (
     embeddings,
     fhir_tables,
     guideline_chunks,
+    patient_names,
     synthea_bundles,
 )
 
 defs = dg.Definitions(
-    assets=[synthea_bundles, fhir_tables, deidentified_notes, chunks, embeddings, guideline_chunks],
+    assets=[
+        synthea_bundles,
+        fhir_tables,
+        patient_names,
+        deidentified_notes,
+        chunks,
+        embeddings,
+        guideline_chunks,
+    ],
 )

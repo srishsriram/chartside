@@ -24,6 +24,7 @@ export default function PatientPicker() {
       <h1>Patients</h1>
       <div className="row">
         <input
+          style={{ width: "18rem" }}
           placeholder="Search by name, sex or age"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}

@@ -40,7 +40,7 @@ function Card({ card, running }: { card: ModelCard; running: boolean }) {
     <section className={running ? "card running" : "card"}>
       <h2>
         {card.name} {running && <span className="badge ok">running now</span>}
-        {card.default && <span className="badge">default</span>}
+        {card.default && <span className="badge plain">default</span>}
       </h2>
       <p>{card.summary}</p>
       <p>

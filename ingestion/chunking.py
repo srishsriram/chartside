@@ -4,7 +4,7 @@ Synthea notes are markdown-like: a date line, then top-level `# Section` headers
 `## Plan` stays inside "Assessment and Plan" so a diagnosis and what was done
 about it land in the same chunk. Long sections are split into overlapping word
 windows. Every chunk starts with a `[date | section]` header so it carries its
-own context. Chunk size is an M5 experiment variable; these are the defaults.
+own context. These are the defaults; other sizes were tried in evals/retrieval_experiments.py.
 """
 
 from __future__ import annotations

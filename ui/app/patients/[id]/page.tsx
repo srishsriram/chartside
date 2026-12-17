@@ -83,7 +83,7 @@ export default function PatientPage() {
             <button disabled={busy} onClick={() => void run("summary", SUMMARY_LABEL)}>
               Summarize chart
             </button>
-            <span className="muted">Answers stream from the local model; expect 10–60 s.</span>
+            <span className="muted">Questions usually take a few seconds. A summary can take over a minute.</span>
           </div>
           {turns.map((turn) => (
             <TurnView key={turn.key} turn={turn} onCite={setSource} />

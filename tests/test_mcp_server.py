@@ -1,12 +1,14 @@
 """MCP server pieces that need no database: lab lookup, escaping, auditing."""
 
+import re
+from pathlib import Path
 from typing import Any
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from mcp_server.audit import audited, result_hash
-from mcp_server.fhir_queries import lab_filter, like_pattern
+from mcp_server.fhir_queries import DEMOGRAPHICS_SQL, lab_filter, like_pattern
 
 
 def test_lab_alias_maps_to_loinc_codes() -> None:
@@ -73,3 +75,13 @@ def test_crash_is_audited_and_not_reworded() -> None:
     with pytest.raises(RuntimeError):
         audited(conn, "agent", "fhir_search", {}, crash)  # type: ignore[arg-type]
     assert len(conn.rows) == 1
+
+
+def test_no_model_tool_can_read_the_patient_name() -> None:
+    root = Path(__file__).parents[1]
+    sources = [
+        p.read_text("utf-8") for d in ("mcp_server", "retrieval") for p in (root / d).rglob("*.py")
+    ]
+    assert sum(text.count("FROM patients") for text in sources) == 1
+    selected = DEMOGRAPHICS_SQL.split("FROM patients")[0]
+    assert not re.search(r"\bname\b|\*", selected)
