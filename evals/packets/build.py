@@ -25,6 +25,7 @@ from evals.packets import cases
 from evals.packets.case import Borrowed, Packet
 from evals.packets.fax import HEADER_HEIGHT, fax, refax
 from evals.packets.fetch import CLINOCR, RAW
+from evals.packets.forms import PAGES
 from evals.packets.render import HEIGHT, WIDTH, Box, font, render
 
 SEED = 20261217
@@ -70,7 +71,7 @@ def build(packet: Packet) -> Built:
                     "text": truth.read_text(encoding="utf-8-sig").strip(),
                 }
             else:
-                drawn = render(body, doc.style)
+                drawn = render(body.replace(PAGES, str(total)), doc.style)
                 boxes = [box for mark in drawn.marks for box in mark.boxes]
                 seed = f"{SEED}:{packet.id}:{number}"
                 image, moved = fax(drawn.image, boxes, doc.damage, seed, header)

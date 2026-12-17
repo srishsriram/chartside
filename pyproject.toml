@@ -36,6 +36,7 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
 "evals/packets/cases/*" = ["E501"]  # document text
+"evals/packets/forms.py" = ["E501"]
 
 [tool.pyright]
 pythonVersion = "3.12"
