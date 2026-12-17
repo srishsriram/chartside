@@ -14,7 +14,8 @@ from psycopg.types.json import Jsonb
 
 DRAFT_COLUMNS = (
     "id::text AS id, patient_id, thread_id, title, body, citations, status, "
-    "created_at, decided_at, decided_by, approved_body, edited"
+    "created_at, decided_at, decided_by, approved_body, edited, "
+    "(SELECT p.name FROM patients p WHERE p.id = drafts.patient_id) AS patient_name"
 )
 # On approval, approved_body is the physician's edit if there is one, else the draft.
 DECIDE_SQL = (

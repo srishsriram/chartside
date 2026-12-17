@@ -8,6 +8,7 @@ import { Answer } from "@/components/Answer";
 import { SourceDrawer } from "@/components/SourceDrawer";
 import { useAgentStream, type Turn } from "@/components/useAgentStream";
 import { getJson, type Overview } from "@/lib/api";
+import { label } from "@/lib/patients";
 
 const SUMMARY_LABEL = "Summary of the chart";
 
@@ -36,9 +37,7 @@ export default function PatientPage() {
 
   return (
     <>
-      <h1>
-        Patient <code>{patient.id.slice(0, 13)}…</code>
-      </h1>
+      <h1>{label(patient.name, patient.id)}</h1>
       <p className="muted">
         {patient.gender}, {patient.age_years} years (born {patient.birth_date})
         {patient.deceased_on && `, died ${patient.deceased_on}`}

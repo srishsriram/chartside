@@ -2,7 +2,8 @@
 source behind a citation. No model is involved.
 
 Every query that touches patient data is filtered by patient_id in SQL. The overview
-reuses the MCP server's fixed queries, so the UI and the agent read the same rows.
+reuses the MCP server's fixed queries, so the UI and the agent read the same rows. The
+patient's name is the one addition: it is for the screen, and no model tool returns it.
 Notes are served de-identified (document_references.text_deid), never the raw text.
 """
 
@@ -19,7 +20,7 @@ from mcp_server.fhir_queries import run_fhir_query
 TIMELINE_VISITS = 20
 
 PATIENTS_SQL: LiteralString = """
-SELECT p.id, p.gender,
+SELECT p.id, p.name, p.gender,
        date_part('year', age(coalesce(p.deceased_at::date, current_date), p.birth_date))::int
            AS age_years,
        (SELECT count(*) FROM conditions c
@@ -29,6 +30,8 @@ SELECT p.id, p.gender,
 FROM patients p
 ORDER BY last_visit DESC NULLS LAST, p.id
 """
+
+NAME_SQL: LiteralString = "SELECT name FROM patients WHERE id = %(patient_id)s"
 
 # One lookup per FHIR table, each scoped to the patient. Observations can have several
 # rows per id (blood pressure components), so every lookup returns a list of rows.
@@ -89,8 +92,10 @@ class ChartReader:
                 demographics = run_fhir_query(conn, patient_id, "demographics")
                 if not demographics:
                     return None
+                params = {"patient_id": patient_id}
+                name = conn.cursor(row_factory=dict_row).execute(NAME_SQL, params).fetchone()
                 return {
-                    "patient": demographics[0],
+                    "patient": {**demographics[0], **(name or {})},
                     "problems": run_fhir_query(conn, patient_id, "problem_list"),
                     "medications": run_fhir_query(conn, patient_id, "active_medications"),
                     "encounters": run_fhir_query(

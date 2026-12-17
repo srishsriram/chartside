@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { getJson, postJson, type Draft } from "@/lib/api";
+import { label } from "@/lib/patients";
 
 const PHYSICIAN_KEY = "chartside.physician";
 
@@ -57,7 +58,7 @@ export default function DraftReview() {
       </p>
       <h1>{draft.title}</h1>
       <p className="muted">
-        Patient <Link href={`/patients/${draft.patient_id}`}>{draft.patient_id.slice(0, 13)}…</Link> · drafted{" "}
+        Patient <Link href={`/patients/${draft.patient_id}`}>{label(draft.patient_name, draft.patient_id)}</Link> · drafted{" "}
         {new Date(draft.created_at).toLocaleString()} · status <strong>{draft.status}</strong>
         {draft.decided_by && ` by ${draft.decided_by}`}
       </p>

@@ -47,6 +47,7 @@ from agent.checkpoint import ThreadedPostgresSaver
 from agent.config import load_settings
 from agent.graph import AgentState, build_graph
 from agent.llm import Message
+from agent.models import ModelCatalog
 from agent.prompts import ASK_SYSTEM, SUMMARY_REQUEST, SUMMARY_SYSTEM
 from agent.store import DraftStore
 from agent.tools import McpToolRunner
@@ -70,11 +71,16 @@ class Chart(Protocol):
     async def source(self, patient_id: str, source_id: str) -> dict[str, Any] | None: ...
 
 
+class Models(Protocol):
+    async def overview(self) -> dict[str, Any]: ...
+
+
 @dataclass(frozen=True)
 class Services:
     graph: Graph
     drafts: Drafts
     chart: Chart
+    models: Models
 
 
 class AskRequest(BaseModel):
@@ -113,7 +119,12 @@ async def production_lifespan(app: FastAPI) -> AsyncGenerator[None]:
                 settings.llm_base_url, settings.llm_model, settings.llm_max_tokens
             )
             graph = build_graph(llm, McpToolRunner(client), drafts, saver)
-            app.state.services = Services(graph, drafts, ChartReader(settings.database_url))
+            app.state.services = Services(
+                graph,
+                drafts,
+                ChartReader(settings.database_url),
+                ModelCatalog(settings.llm_base_url),
+            )
             try:
                 yield
             finally:
@@ -218,6 +229,10 @@ def create_app(lifespan: Lifespan = production_lifespan) -> FastAPI:
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:  # pyright: ignore[reportUnusedFunction]
         return {"status": "ok"}
+
+    @app.get("/models")
+    async def models(request: Request) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]
+        return await services(request).models.overview()
 
     @app.get("/patients")
     async def patients(request: Request) -> list[dict[str, Any]]:  # pyright: ignore[reportUnusedFunction]

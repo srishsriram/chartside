@@ -1,0 +1,98 @@
+[
+  {
+    "id": "quality",
+    "name": "MedGemma 2 26B",
+    "build": "26B-A4B, UD-Q4_K_XL",
+    "file": "medgemma-2-26B-A4B-it-UD-Q4_K_XL.gguf",
+    "default": true,
+    "summary": "The most accurate of the four, and the default.",
+    "good_at": "Picking the right inputs for calculators, and citing the source that backs each claim.",
+    "weak_at": "Slowest to read and write, and it nearly fills a 12 GB graphics card.",
+    "download_gb": 17.0,
+    "estimated_needs": "An NVIDIA card with 12 GB and 32 GB of RAM. Part of the model sits in RAM, so both matter.",
+    "measured": {
+      "gpu_gb_in_use": 10.0,
+      "ram_gb_in_use": 20,
+      "load_s": 97,
+      "question_s": 6.4,
+      "summary_s": 63.5,
+      "read_ten_pages_s": 11.3,
+      "calculators": 0.971,
+      "calculator_cases": 70,
+      "claims_supported": 0.973,
+      "claims": 220
+    }
+  },
+  {
+    "id": "e4b-q8",
+    "name": "MedGemma 2 E4B, Q8",
+    "build": "E4B, UD-Q8_K_XL",
+    "file": "medgemma-2-E4B-it-UD-Q8_K_XL.gguf",
+    "default": false,
+    "summary": "The small model with the least compression.",
+    "good_at": "Quick chart lookups.",
+    "weak_at": "Calculators: it can pick the wrong inputs. It didn't beat the smaller Q6 and Q4 builds overall.",
+    "download_gb": 8.7,
+    "estimated_needs": "An NVIDIA card with 8 GB, and 16 GB of RAM if little else is open.",
+    "measured": {
+      "gpu_gb_in_use": 6.7,
+      "ram_gb_in_use": 15,
+      "load_s": 52,
+      "question_s": 5.1,
+      "summary_s": 33.0,
+      "read_ten_pages_s": 1.2,
+      "calculators": 0.743,
+      "calculator_cases": 70,
+      "claims_supported": 0.88,
+      "claims": 283
+    }
+  },
+  {
+    "id": "e4b-q6",
+    "name": "MedGemma 2 E4B, Q6",
+    "build": "E4B, UD-Q6_K_XL",
+    "file": "medgemma-2-E4B-it-UD-Q6_K_XL.gguf",
+    "default": false,
+    "summary": "The small model with medium compression.",
+    "good_at": "Quick chart lookups.",
+    "weak_at": "Calculators, and summaries that leave out more than the others do.",
+    "download_gb": 7.4,
+    "estimated_needs": "An NVIDIA card with 8 GB, and 16 GB of RAM if little else is open.",
+    "measured": {
+      "gpu_gb_in_use": 6.1,
+      "ram_gb_in_use": 14,
+      "load_s": 49,
+      "question_s": 5.2,
+      "summary_s": 31.4,
+      "read_ten_pages_s": 1.2,
+      "calculators": 0.857,
+      "calculator_cases": 70,
+      "claims_supported": 0.887,
+      "claims": 266
+    }
+  },
+  {
+    "id": "e4b-q4",
+    "name": "MedGemma 2 E4B, Q4",
+    "build": "E4B, UD-Q4_K_XL",
+    "file": "medgemma-2-E4B-it-UD-Q4_K_XL.gguf",
+    "default": false,
+    "summary": "The smallest and fastest of the four.",
+    "good_at": "Quick chart lookups on a modest graphics card.",
+    "weak_at": "Citations: it most often cites a source that doesn't back the claim. It sometimes does arithmetic itself.",
+    "download_gb": 5.1,
+    "estimated_needs": "An NVIDIA card with 8 GB, and 16 GB of RAM if little else is open.",
+    "measured": {
+      "gpu_gb_in_use": 4.8,
+      "ram_gb_in_use": 14,
+      "load_s": 34,
+      "question_s": 4.8,
+      "summary_s": 25.9,
+      "read_ten_pages_s": 1.3,
+      "calculators": 0.829,
+      "calculator_cases": 70,
+      "claims_supported": 0.832,
+      "claims": 297
+    }
+  }
+]

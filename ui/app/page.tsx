@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { getJson, type PatientRow } from "@/lib/api";
+import { label, matches } from "@/lib/patients";
 
 export default function PatientPicker() {
   const router = useRouter();
@@ -15,20 +17,17 @@ export default function PatientPicker() {
     getJson<PatientRow[]>("/patients").then(setPatients, (e: Error) => setError(e.message));
   }, []);
 
-  const needle = filter.trim().toLowerCase();
-  const shown = (patients ?? []).filter(
-    (p) => !needle || p.id.includes(needle) || p.gender.startsWith(needle) || String(p.age_years) === needle,
-  );
+  const shown = (patients ?? []).filter((p) => matches(p, filter));
 
   return (
     <>
       <h1>Patients</h1>
       <div className="row">
         <input
-          placeholder="Filter by id, sex or age"
+          placeholder="Search by name, sex or age"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          aria-label="Filter patients"
+          aria-label="Search patients"
         />
         <span className="muted">{patients ? `${shown.length} of ${patients.length}` : "Loading…"}</span>
       </div>
@@ -47,7 +46,7 @@ export default function PatientPicker() {
           {shown.map((p) => (
             <tr key={p.id} className="clickable" onClick={() => router.push(`/patients/${p.id}`)}>
               <td>
-                <code>{p.id.slice(0, 13)}…</code>
+                <Link href={`/patients/${p.id}`}>{label(p.name, p.id)}</Link>
               </td>
               <td>{p.gender}</td>
               <td>{p.age_years}</td>

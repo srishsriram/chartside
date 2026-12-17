@@ -1,6 +1,6 @@
-"""Fill the README's result tables from evals/results/, so no number is typed by hand.
+"""Fill the README's tables and the model page from evals/results/, so no number is typed by hand.
 
-    uv run python -m evals.report --write   # rewrite the tables and m5_matrix.json
+    uv run python -m evals.report --write   # rewrite the tables, model cards and m5_matrix.json
     uv run python -m evals.report --check   # exit 1 if the README differs from the results
 
 A table sits between `<!-- results:<name> -->` and `<!-- /results -->` in README.md.
@@ -18,7 +18,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 RESULTS = ROOT / "evals" / "results"
+MODEL_CARDS = ROOT / "agent" / "models.json"
 RUN = "m5"
+# For the model page's reading-time estimate. 1.74 tokens per word was measured with
+# llama-server's /tokenize on 27 synthetic notes; 500 words is a typical printed page.
+TEN_PAGES_TOKENS = 10 * 500 * 1.74
 ROWS = {
     "quality": "26B-A4B Q4 (default)",
     "quality-nothink": "26B-A4B Q4, thinking off",
@@ -147,6 +151,29 @@ def safety(data: Json) -> str:
     return table(header, rows, f"`evals/results/{RUN}_<profile>_safety.json`")
 
 
+def measured(data: Json) -> Json:
+    """One model's numbers for the model page."""
+    speed = data["speed"]
+    return {
+        "gpu_gb_in_use": round(speed["vram_used_total_mib"] / 1024, 1),
+        "ram_gb_in_use": round(speed["ram_used_pct"] / 100 * 32),
+        "load_s": speed["load_seconds"],
+        "question_s": dig(data, "qa", "latency_s", "p50"),
+        "summary_s": dig(data, "summary", "latency_s", "p50"),
+        "read_ten_pages_s": round(TEN_PAGES_TOKENS / speed["prompt_tok_s"], 1),
+        "calculators": dig(data, "calc", "accuracy"),
+        "calculator_cases": dig(data, "calc", "n"),
+        "claims_supported": dig(data, "faithfulness", "all", "supported"),
+        "claims": dig(data, "faithfulness", "all", "claims"),
+    }
+
+
+def rendered_cards(text: str, data: Json) -> str:
+    """agent/models.json with each card's "measured" block filled in from the results."""
+    cards = [{**card, "measured": measured(data[card["id"]])} for card in json.loads(text)]
+    return json.dumps(cards, indent=2, ensure_ascii=False) + "\n"
+
+
 def config_label(config: Json) -> str:
     label = {"hybrid": "Hybrid", "vector": "Vector only", "fulltext": "Full text only"}
     text = f"{label[config['ranking']]}, {config['words']}-word chunks"
@@ -215,15 +242,20 @@ def main() -> None:
     data = matrix()
     current = README.read_text(encoding="utf-8")
     expected = rendered(current, data)
+    cards = MODEL_CARDS.read_text(encoding="utf-8")
+    expected_cards = rendered_cards(cards, data)
     if args.check:
         if current != expected:
             sys.exit("README tables differ from evals/results/; run evals.report --write")
-        print("README tables match evals/results/")
+        if cards != expected_cards:
+            sys.exit("agent/models.json differs from evals/results/; run evals.report --write")
+        print("README tables and agent/models.json match evals/results/")
         return
     README.write_text(expected, encoding="utf-8", newline="\n")
+    MODEL_CARDS.write_text(expected_cards, encoding="utf-8", newline="\n")
     text = json.dumps(data, indent=2) + "\n"
     (RESULTS / f"{RUN}_matrix.json").write_text(text, encoding="utf-8", newline="\n")
-    print("README.md and m5_matrix.json written")
+    print("README.md, agent/models.json and m5_matrix.json written")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 
 export type PatientRow = {
   id: string;
+  name: string | null;
   gender: string;
   age_years: number;
   active_problems: number;
@@ -10,7 +11,14 @@ export type PatientRow = {
 };
 
 export type Overview = {
-  patient: { id: string; birth_date: string; gender: string; age_years: number; deceased_on: string | null };
+  patient: {
+    id: string;
+    name: string | null;
+    birth_date: string;
+    gender: string;
+    age_years: number;
+    deceased_on: string | null;
+  };
   problems: { id: string; display: string; onset: string | null }[];
   medications: { id: string; display: string; prescribed_on: string | null }[];
   encounters: {
@@ -40,6 +48,7 @@ export type FinalAnswer = {
 export type Draft = {
   id: string;
   patient_id: string;
+  patient_name: string | null;
   thread_id: string;
   title: string;
   body: string;
@@ -63,6 +72,34 @@ export type Source = {
   note_date?: string;
   note_text?: string;
 };
+
+export type ModelCard = {
+  id: string;
+  name: string;
+  build: string;
+  file: string;
+  default: boolean;
+  summary: string;
+  good_at: string;
+  weak_at: string;
+  download_gb: number;
+  estimated_needs: string;
+  measured: {
+    gpu_gb_in_use: number;
+    ram_gb_in_use: number;
+    load_s: number;
+    question_s: number;
+    summary_s: number;
+    read_ten_pages_s: number;
+    calculators: number;
+    calculator_cases: number;
+    claims_supported: number;
+    claims: number;
+  };
+};
+
+// running is the loaded model's card id; running_name is also set for a model without a card.
+export type Models = { models: ModelCard[]; running: string | null; running_name: string | null };
 
 export async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(`/api${path}`, { cache: "no-store" });
