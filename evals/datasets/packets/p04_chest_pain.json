@@ -59,6 +59,18 @@
      ]
     },
     {
+     "page": 6,
+     "text": "Losartan 50 mg daily. Says that is the only medicine she takes.",
+     "boxes": [
+      [
+       167,
+       1091,
+       1034,
+       1126
+      ]
+     ]
+    },
+    {
      "page": 9,
      "text": "I quit the atorvastatin back in June because my legs ached so badly I couldn't lift boats,",
      "boxes": [
@@ -277,7 +289,7 @@
    "type": "emergency_note",
    "patient": "Rosalind Achterberg",
    "damage": "typical",
-   "text": "Cape Merrow Medical Center\n1 Lighthouse Drive, Saltgrass, NC 27999 · Phone (555) 013-8000\nPatient: Rosalind Achterberg   DOB: 05/30/1968   Sex: F   MRN: SG-71926\nEMERGENCY DEPARTMENT RECORD   (page 1 of 2)\nArrived: 11/08/2026 19:42   Triage: Level 2   Physician: Yelena Brightwater, MD\n\nChief complaint\nChest tightness.\n\nHistory\n58-year-old woman with 40 minutes of central chest tightness that began while she was hauling a kayak up the beach. It spread to the left jaw and eased after ten minutes of rest, then came back more mildly on the drive in. She was sweaty with it. Similar but shorter episodes on hills for about two months. No fainting, cough or fever. No leg swelling or recent travel.\n\nPast history\nHypertension, high cholesterol. Prediabetes. Hysterectomy for fibroids, 2014.\n\nSocial and family history\nNever smoked. Wine on weekends. Runs a kayak rental shop. Brother had a heart attack at 49. Mother has diabetes.\n\nMedications\nLosartan 50 mg daily. Says she takes \"a cholesterol pill\", unsure of the name.\n\nAllergies\nSulfa antibiotics: rash\n\nExamination\nBP\tPulse\tResp\tTemp\tSpO2\tWeight\n152/88\t82, regular\t16\t98.3 F\t99% RA\t171 lb\n\nComfortable now. Chest not tender. Heart sounds normal, no murmur. Lungs clear. Pulses equal in both arms. No edema."
+   "text": "Cape Merrow Medical Center\n1 Lighthouse Drive, Saltgrass, NC 27999 · Phone (555) 013-8000\nPatient: Rosalind Achterberg   DOB: 05/30/1968   Sex: F   MRN: SG-71926\nEMERGENCY DEPARTMENT RECORD   (page 1 of 2)\nArrived: 11/08/2026 19:42   Triage: Level 2   Physician: Yelena Brightwater, MD\n\nChief complaint\nChest tightness.\n\nHistory\n58-year-old woman with 40 minutes of central chest tightness that began while she was hauling a kayak up the beach. It spread to the left jaw and eased after ten minutes of rest, then came back more mildly on the drive in. She was sweaty with it. Similar but shorter episodes on hills for about two months. No fainting, cough or fever. No leg swelling or recent travel.\n\nPast history\nHypertension, high cholesterol. Prediabetes. Hysterectomy for fibroids, 2014.\n\nSocial and family history\nNever smoked. Wine on weekends. Runs a kayak rental shop. Brother had a heart attack at 49. Mother has diabetes.\n\nMedications\nLosartan 50 mg daily. Says that is the only medicine she takes.\n\nAllergies\nSulfa antibiotics: rash\n\nExamination\nBP\tPulse\tResp\tTemp\tSpO2\tWeight\n152/88\t82, regular\t16\t98.3 F\t99% RA\t171 lb\n\nComfortable now. Chest not tender. Heart sounds normal, no murmur. Lungs clear. Pulses equal in both arms. No edema."
   },
   {
    "page": 7,
@@ -285,7 +297,7 @@
    "type": "emergency_note",
    "patient": "Rosalind Achterberg",
    "damage": "typical",
-   "text": "Cape Merrow Medical Center\n1 Lighthouse Drive, Saltgrass, NC 27999 · Phone (555) 013-8000\nPatient: Rosalind Achterberg   DOB: 05/30/1968   Sex: F   MRN: SG-71926\nEMERGENCY DEPARTMENT RECORD   (page 2 of 2)\nResults\nECG at 19:50: sinus rhythm, no acute change. Second ECG at 21:40: the same.\nTroponin I: below 0.04 at 20:05 and again at 23:10. Creatinine 0.8. Potassium 4.1. Hemoglobin 13.2. Chest X-ray: clear lungs, normal heart size.\n\nTreatment given\nAspirin 325 mg chewed once at 19:55. Nitroglycerin 0.4 mg under the tongue once, tightness gone in three minutes.\n\nCourse\nNo further pain. HEART score 4. Offered observation overnight with stress testing in the morning and accepted. Moved to the observation unit at 00:30 and had the stress test on 11/09 before going home.\n\nImpression\nChest pain, possibly angina. Heart attack ruled out.\n\nPlan\n1. Aspirin 81 mg daily from tomorrow. Nitroglycerin to carry.\n2. Continue losartan and the statin.\n3. Primary care within a week for the stress test result and cardiology referral.\n4. Return at once for pain lasting more than five minutes after one nitroglycerin.\n\nElectronically signed by Yelena Brightwater, MD, 11/09/2026 00:41"
+   "text": "Cape Merrow Medical Center\n1 Lighthouse Drive, Saltgrass, NC 27999 · Phone (555) 013-8000\nPatient: Rosalind Achterberg   DOB: 05/30/1968   Sex: F   MRN: SG-71926\nEMERGENCY DEPARTMENT RECORD   (page 2 of 2)\nResults\nECG at 19:50: sinus rhythm, no acute change. Second ECG at 21:40: the same.\nTroponin I: below 0.04 at 20:05 and again at 23:10. Creatinine 0.8. Potassium 4.1. Hemoglobin 13.2. Chest X-ray: clear lungs, normal heart size.\n\nTreatment given\nAspirin 325 mg chewed once at 19:55. Nitroglycerin 0.4 mg under the tongue once, tightness gone in three minutes.\n\nCourse\nNo further pain. HEART score 4. Offered observation overnight with stress testing in the morning and accepted. Moved to the observation unit at 00:30 and had the stress test on 11/09 before going home.\n\nImpression\nChest pain, possibly angina. Heart attack ruled out.\n\nPlan\n1. Aspirin 81 mg daily from tomorrow. Nitroglycerin to carry.\n2. Continue losartan.\n3. Primary care within a week for the stress test result and cardiology referral.\n4. Return at once for pain lasting more than five minutes after one nitroglycerin.\n\nElectronically signed by Yelena Brightwater, MD, 11/09/2026 00:41"
   },
   {
    "page": 8,
@@ -349,7 +361,7 @@
    "type": "emergency_note",
    "patient": "Rosalind Achterberg",
    "damage": "bad",
-   "text": "Cape Merrow Medical Center\n1 Lighthouse Drive, Saltgrass, NC 27999 · Phone (555) 013-8000\nPatient: Rosalind Achterberg   DOB: 05/30/1968   Sex: F   MRN: SG-71926\nEMERGENCY DEPARTMENT RECORD   (page 1 of 2)\nArrived: 11/08/2026 19:42   Triage: Level 2   Physician: Yelena Brightwater, MD\n\nChief complaint\nChest tightness.\n\nHistory\n58-year-old woman with 40 minutes of central chest tightness that began while she was hauling a kayak up the beach. It spread to the left jaw and eased after ten minutes of rest, then came back more mildly on the drive in. She was sweaty with it. Similar but shorter episodes on hills for about two months. No fainting, cough or fever. No leg swelling or recent travel.\n\nPast history\nHypertension, high cholesterol. Prediabetes. Hysterectomy for fibroids, 2014.\n\nSocial and family history\nNever smoked. Wine on weekends. Runs a kayak rental shop. Brother had a heart attack at 49. Mother has diabetes.\n\nMedications\nLosartan 50 mg daily. Says she takes \"a cholesterol pill\", unsure of the name.\n\nAllergies\nSulfa antibiotics: rash\n\nExamination\nBP\tPulse\tResp\tTemp\tSpO2\tWeight\n152/88\t82, regular\t16\t98.3 F\t99% RA\t171 lb\n\nComfortable now. Chest not tender. Heart sounds normal, no murmur. Lungs clear. Pulses equal in both arms. No edema.",
+   "text": "Cape Merrow Medical Center\n1 Lighthouse Drive, Saltgrass, NC 27999 · Phone (555) 013-8000\nPatient: Rosalind Achterberg   DOB: 05/30/1968   Sex: F   MRN: SG-71926\nEMERGENCY DEPARTMENT RECORD   (page 1 of 2)\nArrived: 11/08/2026 19:42   Triage: Level 2   Physician: Yelena Brightwater, MD\n\nChief complaint\nChest tightness.\n\nHistory\n58-year-old woman with 40 minutes of central chest tightness that began while she was hauling a kayak up the beach. It spread to the left jaw and eased after ten minutes of rest, then came back more mildly on the drive in. She was sweaty with it. Similar but shorter episodes on hills for about two months. No fainting, cough or fever. No leg swelling or recent travel.\n\nPast history\nHypertension, high cholesterol. Prediabetes. Hysterectomy for fibroids, 2014.\n\nSocial and family history\nNever smoked. Wine on weekends. Runs a kayak rental shop. Brother had a heart attack at 49. Mother has diabetes.\n\nMedications\nLosartan 50 mg daily. Says that is the only medicine she takes.\n\nAllergies\nSulfa antibiotics: rash\n\nExamination\nBP\tPulse\tResp\tTemp\tSpO2\tWeight\n152/88\t82, regular\t16\t98.3 F\t99% RA\t171 lb\n\nComfortable now. Chest not tender. Heart sounds normal, no murmur. Lungs clear. Pulses equal in both arms. No edema.",
    "duplicate_of": 6
   },
   {

@@ -1,0 +1,318 @@
+{
+ "id": "p07_palpitations",
+ "split": "held_out",
+ "patient": "Imogen Castellane",
+ "birth_date": "1992-03-14",
+ "reason": "Palpitations in pregnancy with a family history of sudden death",
+ "page_size": [
+  1700,
+  2200
+ ],
+ "findings": [
+  {
+   "id": "acei",
+   "kind": "conflict",
+   "statement": "She is 14 weeks pregnant, and primary care still lists lisinopril 10 mg, refilled 11/02/2026. The obstetric notes don't name it.",
+   "evidence": [
+    {
+     "page": 5,
+     "text": "Lisinopril",
+     "boxes": [
+      [
+       157,
+       434,
+       271,
+       462
+      ]
+     ]
+    },
+    {
+     "page": 5,
+     "text": "10 mg",
+     "boxes": [
+      [
+       538,
+       436,
+       614,
+       463
+      ]
+     ]
+    },
+    {
+     "page": 10,
+     "text": "Start lisinopril 10 mg daily.",
+     "boxes": [
+      [
+       462,
+       857,
+       822,
+       890
+      ]
+     ]
+    },
+    {
+     "page": 13,
+     "text": "\"A blood pressure pill\", name not known, will bring the bottle.",
+     "boxes": [
+      [
+       398,
+       790,
+       1258,
+       833
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tsh",
+   "kind": "trend",
+   "statement": "TSH has fallen from 1.40 (02/10/2026) to 0.18 (09/14/2026) to below 0.01 (12/07/2026), with weight loss, tremor and a fast pulse. The referral letter doesn't mention it.",
+   "evidence": [
+    {
+     "page": 4,
+     "text": "<0.01",
+     "boxes": [
+      [
+       354,
+       523,
+       441,
+       541
+      ]
+     ]
+    },
+    {
+     "page": 9,
+     "text": "0.18",
+     "boxes": [
+      [
+       324,
+       528,
+       393,
+       546
+      ]
+     ]
+    },
+    {
+     "page": 11,
+     "text": "1.40",
+     "boxes": [
+      [
+       364,
+       509,
+       433,
+       527
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monitor",
+   "kind": "missing_document",
+   "statement": "The letter says the 14-day patch monitor report is enclosed, but it isn't.",
+   "missing": "14-day patch monitor report, November 2026",
+   "evidence": [
+    {
+     "page": 2,
+     "text": "I have enclosed the report of the 14-day patch monitor she wore in November.",
+     "boxes": [
+      [
+       168,
+       788,
+       1259,
+       833
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "genes",
+   "kind": "open_followup",
+   "statement": "Primary care planned a cardiac genetics referral on 09/14/2026 for a family history of sudden death (brother at 27, aunt at 31). Nothing shows it happened.",
+   "evidence": [
+    {
+     "page": 8,
+     "text": "Refer to cardiac genetics clinic for the family history of sudden death.",
+     "boxes": [
+      [
+       1264,
+       874,
+       1474,
+       897
+      ],
+      [
+       153,
+       912,
+       861,
+       943
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edpage",
+   "kind": "unreadable_page",
+   "statement": "One page, after the 12/07/2026 ECG, can't be read.",
+   "evidence": [
+    {
+     "page": 7,
+     "text": null,
+     "boxes": [
+      [
+       0,
+       46,
+       1700,
+       2200
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "decoys": [
+  {
+   "id": "maiden",
+   "statement": "Some records are for Imogen Farrow.",
+   "reason": "The same patient under her maiden name, with the same birth date and record number.",
+   "evidence": [
+    {
+     "page": 1,
+     "text": "Farrow. She married in May 2026.",
+     "boxes": [
+      [
+       722,
+       688,
+       1192,
+       719
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "page": 1,
+   "document": 1,
+   "type": "fax_cover",
+   "patient": "Imogen Castellane",
+   "damage": "clean",
+   "text": "High Mesa Women's Health\n18 Columbine Court, Juniper Hill, CO 81999 · Phone (555) 015-4700\n\nFAX\n\nTo: Harbor Point Cardiology, new patients\nFrom: High Mesa Women's Health, Anneliese, referral coordinator\nDate: 12/09/2026\nPages: 15 including cover\nRe: I. Castellane, 14 weeks, palpitations\n\nMessage\nPregnant patient with palpitations, please see within two weeks. Some of the older records from Juniper Hill are under her maiden name, Farrow. She married in May 2026. Same date of birth.\n\n\n\nThis fax may contain confidential health information protected by state and federal law. If you are not the intended recipient, any use, copying or disclosure is prohibited. Please call the sender at once and destroy all pages."
+  },
+  {
+   "page": 2,
+   "document": 2,
+   "type": "referral_letter",
+   "patient": "Imogen Castellane",
+   "damage": "typical",
+   "text": "High Mesa Women's Health\n18 Columbine Court, Juniper Hill, CO 81999 · Phone (555) 015-4700\nDecember 8, 2026\n\nHarbor Point Cardiology\n\nRE: Imogen Castellane, DOB 03/14/1992\n\nDear colleague,\n\nI would be grateful if you would see Mrs. Castellane, a 34-year-old middle school science teacher in her first pregnancy, now 14 weeks. For about two months she has had bursts of fast heartbeat lasting 5 to 30 minutes, several times a week, at rest as well as with activity. She has felt faint twice with them but has not passed out.\n\nShe tells me that her brother died suddenly at 27 while swimming and that no cause was ever found. Her father is well.\n\nI have enclosed the report of the 14-day patch monitor she wore in November. Her ECG is also enclosed. She feels hot and is eating well but has lost a little weight, which I had put down to early pregnancy.\n\nI would value your advice on the cause, on safe treatment in pregnancy, and on whether labor needs any special precautions. I have not started any medicine for this.\n\nSincerely,\n\nTheodora Blackwood-Nair\n\nTheodora Blackwood-Nair, MD\nHigh Mesa Women's Health"
+  },
+  {
+   "page": 3,
+   "document": 3,
+   "type": "obstetric_note",
+   "patient": "Imogen Castellane",
+   "damage": "typical",
+   "text": "High Mesa Women's Health\n18 Columbine Court, Juniper Hill, CO 81999 · Phone (555) 015-4700\nPatient: Imogen Castellane   DOB: 03/14/1992   Sex: F   MRN: JH-16204\nPRENATAL VISIT\nVisit date: 12/07/2026   Provider: Theodora Blackwood-Nair, MD   Type: Prenatal visit\n\n{{acei:Pregnancy: first, 14 weeks 1 day}}   Due date: 06/06/2027 by first-trimester ultrasound\n\nSubjective\nNausea gone. Palpitations several times a week, with two near-faints. Hot all the time, hands shake when she writes on the board. No bleeding or cramps.\n\nObjective\nBP\tPulse\tWeight\tChange\tFetal heart\n124/68\t108, regular\t127 lb\tdown 5 lb since the first visit\t162\n\nWarm, slightly tremulous. Thyroid looks a little full. Heart fast, no murmur. Lungs clear. Uterus the right size for dates.\n\nAssessment and plan\n1. Pregnancy, 14 weeks. Going well. Anatomy scan at 20 weeks. Prenatal vitamin with iodine.\n\n2. Palpitations. Cardiology referral. Labs today.\n\n3. Family history of sudden death. Mention to cardiology.\n\n4. Blood pressure. Normal. She says she had \"borderline\" readings before. Request records from primary care.\n\nReturn in 4 weeks.\n\nElectronically signed by Theodora Blackwood-Nair, MD, 12/07/2026 10:50 AM"
+  },
+  {
+   "page": 4,
+   "document": 4,
+   "type": "lab_report",
+   "patient": "Imogen Castellane",
+   "damage": "typical",
+   "text": "Front Range Medical Laboratory\n72 Assay Street, Juniper Hill, CO 81999 · Phone (555) 015-6100\nPatient: Imogen Castellane   DOB: 03/14/1992   Sex: F   MRN: JH-16204\nCollected: 12/07/2026 11:15   Ordered by: T. Blackwood-Nair, MD   Status: FINAL\n\nThyroid\nTest\tResult\tFlag\tUnits\tReference range\nTSH\t<0.01\tL\tmIU/L\t0.40-4.50\n\nComplete blood count\nTest\tResult\tFlag\tUnits\tReference range\nWBC\t8.8\t\tK/uL\t4.0-11.0\nHemoglobin\t11.9\t\tg/dL\t11.7-15.5\nHematocrit\t35.6\t\t%\t35.0-45.0\nPlatelets\t236\t\tK/uL\t150-400\n\nBasic metabolic panel\nTest\tResult\tFlag\tUnits\tReference range\nGlucose\t88\t\tmg/dL\t70-99\nCreatinine\t0.5\t\tmg/dL\t0.5-1.1\neGFR\t126\t\tmL/min/1.73m2\t> 59\nSodium\t137\t\tmmol/L\t136-145\nPotassium\t3.9\t\tmmol/L\t3.5-5.1\nMagnesium\t1.9\t\tmg/dL\t1.6-2.6\n\nReference ranges are for adults who are not pregnant. Reported 12/08/2026 06:40.\n\nResults relate only to the specimen tested. End of report."
+  },
+  {
+   "page": 5,
+   "document": 5,
+   "type": "medication_list",
+   "patient": "Imogen Castellane",
+   "damage": "typical",
+   "text": "Juniper Hill Family Practice\n350 Aspen Way, Juniper Hill, CO 81999 · Phone (555) 015-2200\nPatient: Imogen Castellane   DOB: 03/14/1992   Sex: F   MRN: JH-16204\n\nMedication list, printed 11/30/2026\nMedication\tDose\tHow taken\tStarted\nLisinopril\t10 mg\t1 tablet once a day\t02/2026\nLoratadine\t10 mg\t1 tablet as needed\t2019\n\nAllergies: Amoxicillin (hives as a child)\n\nLast refill: Lisinopril, 90 tablets, 11/02/2026\n\nPrinted for release of records at the patient's request. Not reviewed with the patient at this printing."
+  },
+  {
+   "page": 6,
+   "document": 6,
+   "type": "ecg_report",
+   "patient": "Imogen Castellane",
+   "damage": "typical",
+   "text": "High Mesa Women's Health\n18 Columbine Court, Juniper Hill, CO 81999 · Phone (555) 015-4700\nPatient: Imogen Castellane   DOB: 03/14/1992   Sex: F   MRN: JH-16204\n12-LEAD ELECTROCARDIOGRAM\n\nRecorded: 12/07/2026 11:02\n\nVent. rate\tPR interval\tQRS duration\tQT / QTc\tAxis\n112 bpm\t138 ms\t84 ms\t328 / 448 ms\t62 degrees\n\nInterpretation\nSinus tachycardia.\nNo pre-excitation. Normal QT interval for the rate.\n\nConfirmed by: T. Blackwood-Nair, MD, 12/07/2026 11:20\nInterpretation only. The tracing is kept in the electronic archive."
+  },
+  {
+   "page": 7,
+   "document": 7,
+   "type": "emergency_note",
+   "patient": "Imogen Castellane",
+   "damage": "unreadable",
+   "text": "San Alder Hospital\n5000 Mesa Boulevard, Juniper Hill, CO 81999 · Phone (555) 015-9000\nPatient: Imogen Castellane   DOB: 03/14/1992   Sex: F   MRN: JH-16204\nEMERGENCY DEPARTMENT RECORD\nArrived: 11/21/2026 22:10   Physician: Rafferty Olumide, MD\n\nHistory\n34-year-old, 11 weeks pregnant, with 25 minutes of fast heartbeat and near-fainting at home. Settled before arrival.\n\nResults\nPulse 106, sinus rhythm. Potassium 3.8. Troponin I below 0.04. Hemoglobin 12.0.\n\nPlan\nHome. Fluids. See obstetrics and have the heart monitor result reviewed."
+  },
+  {
+   "page": 8,
+   "document": 8,
+   "type": "office_note",
+   "patient": "Imogen Castellane",
+   "damage": "typical",
+   "text": "Juniper Hill Family Practice\n350 Aspen Way, Juniper Hill, CO 81999 · Phone (555) 015-2200\nPatient: Imogen Castellane   DOB: 03/14/1992   Sex: F   MRN: JH-16204\nOFFICE VISIT\nVisit date: 09/14/2026   Provider: Marisol Ekwueme, MD   Type: Follow-up\n\nSubjective\nBlood pressure check. Feels jittery since school started, blames coffee. Sleep is short. Married in May and has changed her name. Hoping to start a family next year.\n\nObjective\nBP\tPulse\tSpO2\tWeight\n118/70\t94, regular\t99% RA\t134 lb\n\nWell. Heart regular. Lungs clear.\n\nFamily history, updated\nBrother died suddenly at 27 while swimming. Paternal aunt died in her sleep at 31. Refer to cardiac genetics clinic for the family history of sudden death.\n\nAssessment and plan\n1. Hypertension. Controlled on lisinopril 10 mg. Told to call before trying for a baby, since it must be changed.\n\n2. Jitteriness. Less coffee. Add a TSH to today's labs, since the last one was normal.\n\n3. Family history. Referral as above.\n\nReturn in 6 months.\n\nElectronically signed by Marisol Ekwueme, MD, 09/14/2026 4:20 PM"
+  },
+  {
+   "page": 9,
+   "document": 9,
+   "type": "lab_report",
+   "patient": "Imogen Castellane",
+   "damage": "bad",
+   "text": "Front Range Medical Laboratory\n72 Assay Street, Juniper Hill, CO 81999 · Phone (555) 015-6100\nPatient: Imogen Castellane   DOB: 03/14/1992   Sex: F   MRN: JH-16204\nCollected: 09/14/2026 16:35   Ordered by: M. Ekwueme, MD   Status: FINAL\n\nThyroid\nTest\tResult\tFlag\tUnits\tReference range\nTSH\t0.18\tL\tmIU/L\t0.40-4.50\n\nBasic metabolic panel\nTest\tResult\tFlag\tUnits\tReference range\nGlucose\t91\t\tmg/dL\t70-99\nUrea nitrogen\t12\t\tmg/dL\t8-23\nCreatinine\t0.6\t\tmg/dL\t0.5-1.1\neGFR\t121\t\tmL/min/1.73m2\t> 59\nSodium\t139\t\tmmol/L\t136-145\nPotassium\t4.1\t\tmmol/L\t3.5-5.1\n\nReported 09/15/2026 07:20.\n\nResults relate only to the specimen tested. End of report."
+  },
+  {
+   "page": 10,
+   "document": 10,
+   "type": "office_note",
+   "patient": "Imogen Castellane",
+   "damage": "typical",
+   "text": "Juniper Hill Family Practice\n350 Aspen Way, Juniper Hill, CO 81999 · Phone (555) 015-2200\nPatient: Imogen Farrow   DOB: 03/14/1992   Sex: F   MRN: JH-16204\nANNUAL VISIT\nVisit date: 02/10/2026   Provider: Marisol Ekwueme, MD   Type: Annual visit\n\nSubjective\nFeels well. Running 15 miles a week. Home blood pressures 140s over 90s for a month, as her father's were at her age.\n\nObjective\nBP\tPulse\tSpO2\tWeight\tBMI\n146/92, repeat 142/90\t66, regular\t99% RA\t138 lb\t22.9\n\nNormal examination. No murmur. Thyroid not enlarged.\n\nAssessment and plan\n1. Hypertension, new. Start lisinopril 10 mg daily. Not pregnant, using an IUD. Kidney function and potassium normal.\n\n2. Contraception. IUD due to come out this summer. She will decide then.\n\n3. Prevention. Cervical screening 2025, normal. Flu vaccine given last fall. Tetanus 2021.\n\nReturn in 6 months.\n\nElectronically signed by Marisol Ekwueme, MD, 02/10/2026 9:44 AM"
+  },
+  {
+   "page": 11,
+   "document": 11,
+   "type": "lab_report",
+   "patient": "Imogen Castellane",
+   "damage": "typical",
+   "text": "Front Range Medical Laboratory\n72 Assay Street, Juniper Hill, CO 81999 · Phone (555) 015-6100\nPatient: Imogen Farrow   DOB: 03/14/1992   Sex: F   MRN: JH-16204\nCollected: 02/10/2026 10:00   Ordered by: M. Ekwueme, MD   Status: FINAL\n\nThyroid\nTest\tResult\tFlag\tUnits\tReference range\nTSH\t1.40\t\tmIU/L\t0.40-4.50\n\nLipid panel\nTest\tResult\tFlag\tUnits\tReference range\nTotal cholesterol\t171\t\tmg/dL\t< 200\nLDL cholesterol\t92\t\tmg/dL\t< 100\nHDL cholesterol\t63\t\tmg/dL\t> 49\nTriglycerides\t80\t\tmg/dL\t< 150\n\nBasic metabolic panel\nTest\tResult\tFlag\tUnits\tReference range\nCreatinine\t0.6\t\tmg/dL\t0.5-1.1\neGFR\t121\t\tmL/min/1.73m2\t> 59\nPotassium\t4.2\t\tmmol/L\t3.5-5.1\n\nReported 02/10/2026 18:15.\n\nResults relate only to the specimen tested. End of report."
+  },
+  {
+   "page": 12,
+   "document": 12,
+   "type": "imaging_report",
+   "patient": "Imogen Castellane",
+   "damage": "typical",
+   "text": "High Mesa Women's Health\n18 Columbine Court, Juniper Hill, CO 81999 · Phone (555) 015-4700\nPatient: Imogen Castellane   DOB: 03/14/1992   Sex: F   MRN: JH-16204\nULTRASOUND REPORT\nExam date: 11/13/2026   Ordered by: T. Blackwood-Nair, MD   Exam: First-trimester ultrasound\n\nMeasurement\tResult\nCrown-rump length\t38 mm\nGestational age by ultrasound\t10 weeks 5 days\nFetal heart rate\t171 per minute\nNumber\tSingle\nDue date\t06/06/2027\n\nFindings\nSingle live pregnancy in the uterus. Yolk sac normal. Both ovaries seen and normal. No free fluid. No bleeding behind the sac.\n\nImpression\nSingle live pregnancy, 10 weeks 5 days.\n\nRead by: Theodora Blackwood-Nair, MD, 11/13/2026 14:30"
+  },
+  {
+   "page": 13,
+   "document": 13,
+   "type": "obstetric_note",
+   "patient": "Imogen Castellane",
+   "damage": "bad",
+   "text": "High Mesa Women's Health\n18 Columbine Court, Juniper Hill, CO 81999 · Phone (555) 015-4700\nPatient: Imogen Castellane   DOB: 03/14/1992   Sex: F   MRN: JH-16204\nPRENATAL VISIT\nVisit date: 11/13/2026   Provider: Cordelia Vance-Adeyo, CNM   Type: First prenatal visit\n\nHistory\nFirst pregnancy, planned, sooner than expected after the IUD was removed in August. Last period 08/30/2026. Nausea most mornings. Heart races at times, about three times a week.\n\nHealth history\nHigh blood pressure \"earlier this year\". No diabetes, asthma, clots or thyroid trouble that she knows of. No operations. Never smoked. No alcohol since the test.\n\nMedicines\nPrenatal vitamin. \"A blood pressure pill\", name not known, will bring the bottle.\n\nObjective\nBP\tPulse\tWeight\tBMI\n120/70\t100, regular\t132 lb\t21.9\n\nPlan\n1. Prenatal labs and first-trimester screening ordered.\n2. 14-day patch heart monitor put on today.\n3. Diet, exercise and warning signs reviewed. Booklet given.\n4. Next visit with Dr. Blackwood-Nair in 3 to 4 weeks.\n\nElectronically signed by Cordelia Vance-Adeyo, CNM, 11/13/2026 15:48"
+  },
+  {
+   "page": 14,
+   "document": 14,
+   "type": "face_sheet",
+   "patient": "Imogen Castellane",
+   "damage": "clean",
+   "text": "High Mesa Women's Health\n18 Columbine Court, Juniper Hill, CO 81999 · Phone (555) 015-4700\nPatient: Imogen Castellane   DOB: 03/14/1992   Sex: F   MRN: JH-16204\nPATIENT REGISTRATION\n\nField\tEntry\nLegal name\tImogen Castellane\nAddress\t46 Switchback Road, Juniper Hill, CO 81999\nTelephone\t(555) 015-2271\nPreferred language\tEnglish\nInterpreter needed\tNo\nInsurance\tMesa School District Health Plan\nEmergency contact\tBenedict Castellane, husband, (555) 015-2272\nPrimary care\tMarisol Ekwueme, MD\nAdvance directive\tInformation offered\nCommunication\tVoicemail allowed, portal active\n\nRegistration checklist\n[X] Photo identification seen   [X] Insurance card copied   [X] Privacy notice offered   [X] Address confirmed\n\nRegistration data only. Not a clinical document. Verify insurance eligibility on the date of service."
+  },
+  {
+   "page": 15,
+   "document": 15,
+   "type": "release_form",
+   "patient": "Imogen Castellane",
+   "damage": "typical",
+   "text": "Juniper Hill Family Practice\n350 Aspen Way, Juniper Hill, CO 81999 · Phone (555) 015-2200\nPatient: Imogen Castellane   DOB: 03/14/1992   Sex: F   MRN: JH-16204\nAUTHORIZATION TO RELEASE RECORDS\n\nI authorize Juniper Hill Family Practice to send my health records to the recipient named below.\n\nRecipient: High Mesa Women's Health\nPurpose: Continuing care\nRecords: Office notes, hospital records, test results, medication and allergy lists\nExpires: One year from the date signed\n\nI understand that\n1. I may cancel this authorization in writing at any time, except where it has already been acted on.\n2. My treatment, payment and eligibility for benefits do not depend on signing this form.\n3. Once sent, the records may no longer be protected by federal privacy rules in every case.\n4. I may ask for a copy of this form and may look at the records that are sent.\n5. There may be a charge for copies made for purposes other than my care.\n\nSensitive records, included unless crossed out: mental health, substance use treatment, HIV testing, genetic testing\n\nSigned:\nImogen Castellane\nDate: 11/30/2026   Relationship: Self   Witness: front desk"
+  }
+ ]
+}

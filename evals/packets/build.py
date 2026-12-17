@@ -186,7 +186,10 @@ def problems(packet: Packet, built: Built) -> list[str]:
                 x0, y0, x1, y1 = box
                 if not (0 <= x0 < x1 <= WIDTH and HEADER_HEIGHT <= y0 < y1 <= HEIGHT):
                     found.append(f"{item['id']}: box {box} is off page {spot['page']}")
-                elif ink(built.images[spot["page"] - 1], (x0, y0, x1, y1)) < 0.02:
+                    continue
+                # A whole page is mostly paper, so it needs less ink than a phrase.
+                least = 0.005 if tuple(box) == WHOLE_PAGE else 0.02
+                if ink(built.images[spot["page"] - 1], (x0, y0, x1, y1)) < least:
                     found.append(f"{item['id']}: box {box} on page {spot['page']} is blank")
         if item.get("kind") == "missing_document" and not item.get("missing"):
             found.append(f"{item['id']}: does not say what is missing")
@@ -237,9 +240,9 @@ def main() -> None:
             failed = failed or bool(issues)
             print("  ok" if not issues else "\n".join(f"  PROBLEM {i}" for i in issues))
     if args.check:
-        # Reported, not failed, until the held-out packets are written.
         for kind in sorted(kinds["dev"] ^ kinds["held_out"]):
-            print(f"  {kind}: not yet in both splits")
+            failed = True
+            print(f"PROBLEM {kind}: not in both splits")
     if failed:
         raise SystemExit(1)
 
