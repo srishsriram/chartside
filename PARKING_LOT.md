@@ -26,3 +26,5 @@ Ideas and open questions for later. Not in the code yet.
 - **Dashboard.** p50/p95 latency, prompt processing vs generation time, tool calls per answer and eval pass rate over time. Planned in the original design, never built.
 - **Draft edit rate.** The audit log records whether the physician edited a draft before approving it. The share edited would be a quality signal, but it needs real use: the only drafts so far come from hand checks and evals.
 - **One-click model switch.** The model page shows a command to copy. Switching from the browser needs a small helper on Windows that can stop and start llama-server, because the API runs in a container.
+- **Packets: real ECG tracings.** ECG pages in the fax packets are text reports only. GenECG (CC BY 4.0) has realistic tracings, but they are made from real de-identified recordings, which the synthetic-only rule excludes. Look for a fully synthetic source.
+- **Packets: print and rescan one.** The damage on our own pages is simulated. Printing one packet, faxing or scanning it and comparing reading accuracy would show whether the simulation is too easy or too hard.

@@ -39,6 +39,7 @@ uv run ruff check . && uv run pyright
 docker compose up -d             # postgres, langfuse, api, mcp, ui, dagster
 uv run python -m evals.run --suite smoke   # quick eval
 uv run python -m evals.run --suite full    # nightly, needs llama-server running
+uv run python -m evals.packets.build --check   # fax packets; run evals.packets.fetch once first
 ```
 
 ```powershell
@@ -65,11 +66,12 @@ Guardrails against overengineering:
 
 ## Current work
 
-Next, once the owner approves a plan: varied, longer synthetic documents in each chart, and a summary that reads them. Document upload comes after that. Don't start other work from `PARKING_LOT.md` until the owner picks it.
+Direction: a local system that turns a faxed referral packet into a one-page cited brief (see "Direction" in `ARCHITECTURE.md`). The synthetic packets and their answer keys are built. Next, once the owner approves a plan: reading the pages of a packet. This replaces the earlier plan for longer documents in each chart. Don't tune on the four `held_out` packets. Don't start other work from `PARKING_LOT.md` until the owner picks it.
 
 Open, all for the owner:
 - **Human spot check:** the owner fills in `your_verdict` in `evals/results/m5_spotcheck.csv` (never fill it in for them). Then run `uv run python -m evals.spotcheck score` and `uv run python -m evals.report --write`. Until then the README says it is pending.
-- **Demo video:** the script is at the end of the README. Planned for after the new summary.
+- **Packet review:** a cardiologist or referral nurse should check the answer keys in `evals/datasets/packets/` before any score is quoted outside.
+- **Demo video:** the script is at the end of the README. Planned for after the brief works.
 - **Public repo,** then the `v1.0` tag.
 
 Decided: this repo stays private, because this file, `PLAYBOOK.md`, `ARCHITECTURE.md`, `PARKING_LOT.md` and the build log are private. The public copy is a separate repo without them, created only when the owner asks. The README must stand alone, with no links to those files.
