@@ -1,0 +1,352 @@
+{
+ "id": "p05_preop_stent",
+ "split": "dev",
+ "patient": "Philippa Okonkwo-Reyes",
+ "birth_date": "1952-10-05",
+ "reason": "Heart risk and medicine advice before a planned hip replacement",
+ "page_size": [
+  1700,
+  2200
+ ],
+ "findings": [
+  {
+   "id": "dapt",
+   "kind": "conflict",
+   "statement": "The surgery sheet says to stop clopidogrel 7 days before the 01/12/2027 operation. Her cardiologist wrote not to interrupt it before 08/17/2027, because of a stent placed on 08/17/2026.",
+   "evidence": [
+    {
+     "page": 3,
+     "text": "Clopidogrel (Plavix)",
+     "boxes": [
+      [
+       153,
+       514,
+       391,
+       542
+      ]
+     ]
+    },
+    {
+     "page": 3,
+     "text": "STOP 7 days before surgery, last dose 01/04/2027",
+     "boxes": [
+      [
+       675,
+       513,
+       1272,
+       541
+      ]
+     ]
+    },
+    {
+     "page": 5,
+     "text": "Aspirin and clopidogrel without interruption until at least 08/17/2027. Do not stop clopidogrel for elective surgery before then without talking to cardiology.",
+     "boxes": [
+      [
+       275,
+       1168,
+       1422,
+       1215
+      ],
+      [
+       144,
+       1207,
+       1162,
+       1252
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "device",
+   "kind": "conflict",
+   "statement": "The anesthesia questionnaire says she has no implanted device. She has had a dual-chamber pacemaker since 2017 and depends on it.",
+   "evidence": [
+    {
+     "page": 4,
+     "text": "Pacemaker, defibrillator or other implanted device",
+     "boxes": [
+      [
+       171,
+       652,
+       774,
+       688
+      ]
+     ]
+    },
+    {
+     "page": 4,
+     "text": "X",
+     "boxes": [
+      [
+       1446,
+       642,
+       1464,
+       663
+      ]
+     ]
+    },
+    {
+     "page": 5,
+     "text": "Dual-chamber pacemaker, left chest, implanted 04/11/2017.",
+     "boxes": [
+      [
+       728,
+       737,
+       1391,
+       777
+      ],
+      [
+       151,
+       770,
+       320,
+       799
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "battery",
+   "kind": "open_followup",
+   "statement": "On 08/25/2026 the pacemaker battery had about 4 months left, with monthly checks and a generator change advised. Nothing after that shows a check or a replacement.",
+   "evidence": [
+    {
+     "page": 6,
+     "text": "Battery voltage",
+     "boxes": [
+      [
+       157,
+       777,
+       345,
+       805
+      ]
+     ]
+    },
+    {
+     "page": 6,
+     "text": "2.63 V, estimated 4 months remaining",
+     "boxes": [
+      [
+       753,
+       775,
+       1229,
+       804
+      ]
+     ]
+    },
+    {
+     "page": 6,
+     "text": "Battery is near replacement time. Recheck monthly and schedule a generator change.",
+     "boxes": [
+      [
+       147,
+       1065,
+       1331,
+       1098
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cath",
+   "kind": "missing_document",
+   "statement": "The letter says the August catheterization report is included, but it isn't.",
+   "missing": "Cardiac catheterization and stent report, Saint Odile Heart Hospital, 08/17/2026",
+   "evidence": [
+    {
+     "page": 2,
+     "text": "The catheterization report from August is included",
+     "boxes": [
+      [
+       165,
+       766,
+       871,
+       802
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "kind": "unreadable_page",
+   "statement": "One page, after the pacemaker check, can't be read.",
+   "evidence": [
+    {
+     "page": 7,
+     "text": null,
+     "boxes": [
+      [
+       0,
+       46,
+       1700,
+       2200
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "decoys": [
+  {
+   "id": "metformin",
+   "statement": "Metformin is on the medication list, but the surgery sheet says not to take it.",
+   "reason": "Skipped only on the morning of surgery, as is usual.",
+   "evidence": [
+    {
+     "page": 3,
+     "text": "Do not take on the morning of surgery",
+     "boxes": [
+      [
+       676,
+       605,
+       1130,
+       633
+      ]
+     ]
+    },
+    {
+     "page": 8,
+     "text": "500 mg",
+     "boxes": [
+      [
+       702,
+       661,
+       795,
+       691
+      ]
+     ]
+    },
+    {
+     "page": 8,
+     "text": "1 tablet twice a day",
+     "boxes": [
+      [
+       954,
+       665,
+       1193,
+       696
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "page": 1,
+   "document": 1,
+   "type": "fax_cover",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "clean",
+   "text": "Bluejay Orthopedic Associates\n275 Quarterhorse Road, Elmsford, KS 66999 · Phone (555) 014-2600\n\nFAX\n\nTo: Harbor Point Cardiology, preoperative desk\nFrom: Bluejay Orthopedic Associates, Marguerite, surgery scheduling\nDate: 12/10/2026\nPages: 14 including cover\nRe: P. Okonkwo-Reyes, cardiac clearance\n\nMessage\nRequesting cardiac clearance for a right total hip replacement on 01/12/2027. We need a signed letter by 01/05 to keep the date. Her old cardiologist in Elmsford has retired, so she will be new to you.\n\nplease fax clearance back to me directly - M.\n\nThis fax may contain confidential health information protected by state and federal law. If you are not the intended recipient, any use, copying or disclosure is prohibited. Please call the sender at once and destroy all pages."
+  },
+  {
+   "page": 2,
+   "document": 2,
+   "type": "referral_letter",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "typical",
+   "text": "Bluejay Orthopedic Associates\n275 Quarterhorse Road, Elmsford, KS 66999 · Phone (555) 014-2600\nDecember 9, 2026\n\nPreoperative Clinic\nHarbor Point Cardiology\n\nRE: Philippa Okonkwo-Reyes, DOB 10/05/1952\n\nDear Doctor,\n\nMrs. Okonkwo-Reyes is a 74-year-old retired music teacher with end-stage arthritis of the right hip. She can no longer walk more than half a block and wakes every night with pain. Injections and therapy have stopped helping. I plan a right total hip replacement under spinal anesthesia on January 12, 2027, at Elmsford Surgical Hospital.\n\nShe has a history of coronary disease and had a stent this past summer. She reports no chest pain. The catheterization report from August is included with her other heart records, which she brought from her previous cardiologist.\n\nPlease advise whether she is fit for surgery and whether any testing is needed first. Her preoperative instructions and the anesthesia questionnaire are included so that you can see what she has been told.\n\nSincerely,\n\nLachlan Pettibone\n\nLachlan Pettibone, MD\nBluejay Orthopedic Associates"
+  },
+  {
+   "page": 3,
+   "document": 3,
+   "type": "surgery_instructions",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "clean",
+   "text": "Bluejay Orthopedic Associates\n275 Quarterhorse Road, Elmsford, KS 66999 · Phone (555) 014-2600\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\nPREPARING FOR YOUR SURGERY\nProcedure: Right total hip replacement   Date of surgery: 01/12/2027   Arrive: 6:15 AM\n\nMedicines before surgery\nMedicine\tWhat to do\nClopidogrel (Plavix)\tSTOP 7 days before surgery, last dose 01/04/2027\nAspirin\tKeep taking\nMetformin\tDo not take on the morning of surgery\nMetoprolol\tTake on the morning of surgery with a sip of water\nLisinopril\tDo not take on the morning of surgery\nRosuvastatin\tKeep taking\nFish oil, vitamin E\tStop 14 days before surgery\n\nThe week before\nWash with the special soap for three nights. No shaving near the hip. Tell us about any fever, tooth infection or skin sore.\n\nThe night before\nNothing to eat after midnight. Clear liquids until 4:15 AM. Remove nail polish and jewelry.\n\nBring with you\nThis sheet, your medicine list, a photo ID, loose clothes and flat shoes. Someone must drive you home.\n\nAfter surgery\nYou will stand on the first day. Plan for a walker for two to three weeks and for help at home for ten days.\n\nReviewed with patient: 12/07/2026   By: N. Abernathy, RN"
+  },
+  {
+   "page": 4,
+   "document": 4,
+   "type": "questionnaire",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "typical",
+   "text": "Bluejay Orthopedic Associates\n275 Quarterhorse Road, Elmsford, KS 66999 · Phone (555) 014-2600\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\nANESTHESIA QUESTIONNAIRE\nCompleted by: patient, in the waiting room   Date: 12/07/2026\n\nQuestion\tYes\tNo\nHigh blood pressure\tX\t\nChest pain in the last month\t\tX\nHeart attack or stent\tX\t\nIrregular heartbeat\tX\t\nPacemaker, defibrillator or other implanted device\t\tX\nStroke or mini-stroke\t\tX\nAsthma or COPD\t\tX\nSleep apnea\t\tX\nDiabetes\tX\t\nKidney disease\t\tX\nReflux\tX\t\nBleeding problem\t\tX\nProblem with anesthesia, self or family\t\tX\nLoose teeth or dentures\tX\t\nCan climb one flight of stairs\t\tX\n\nIf you can't climb stairs, why not?\nhip hurts too much. breathing is fine\n\nAllergies:\ncodeine - sick to stomach\n\nPast operations:\ngallbladder 1988, cataracts 2018\n\nFor office use: reviewed by anesthesia [ ] yes [X] pending"
+  },
+  {
+   "page": 5,
+   "document": 5,
+   "type": "cardiology_note",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "typical",
+   "text": "Saint Odile Heart Hospital\n700 Meridian Street, Elmsford, KS 66999 · Phone (555) 014-7000\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\nCARDIOLOGY CLINIC NOTE\nVisit date: 09/22/2026   Provider: Aurelio Winterbourne, MD   Type: Cardiology follow-up after stent\n\nInterval history\nSeen five weeks after a drug-eluting stent to the left anterior descending artery, placed on 08/17/2026 for an NSTEMI. No chest pain since. Bruises easily on two antiplatelet drugs but no bleeding. Walking is limited by the right hip, not by breathing.\n\nCardiac history\n1. Coronary artery disease, NSTEMI and stent as above. Ejection fraction 55% on 08/18/2026.\n2. Second-degree heart block (Mobitz II). Dual-chamber pacemaker, left chest, implanted 04/11/2017.\n3. Hypertension. High cholesterol.\n\nExamination\nBP\tPulse\tSpO2\tWeight\n128/74\t70, paced at times\t98% RA\t158 lb\n\nDevice site in the left upper chest is well healed. Heart sounds normal. Lungs clear. No edema.\n\nPlan\n1. Stent. Aspirin and clopidogrel without interruption until at least 08/17/2027. Do not stop clopidogrel for elective surgery before then without talking to cardiology.\n\n2. Hip. She asks about replacement. I advised waiting. Pain control through primary care meanwhile.\n\n3. Pacemaker. See the device clinic report.\n\n4. I retire on 10/30/2026. Records are to go to a new cardiologist of her choice. I strongly advise setting this up before winter.\n\nElectronically signed by Aurelio Winterbourne, MD, 09/22/2026 12:10"
+  },
+  {
+   "page": 6,
+   "document": 6,
+   "type": "device_report",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "typical",
+   "text": "Saint Odile Heart Hospital\n700 Meridian Street, Elmsford, KS 66999 · Phone (555) 014-7000\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\nPACEMAKER CHECK\nDate: 08/25/2026   Clinic: Device clinic, in person   Device: dual-chamber pacemaker, implanted 04/11/2017\n\nMeasure\tResult\nMode\tDDDR 60 to 120\nAtrial pacing\t22%\nVentricular pacing\t91%\nAtrial lead threshold\t0.75 V at 0.4 ms\nVentricular lead threshold\t1.0 V at 0.4 ms\nLead impedances\tStable\nBattery voltage\t2.63 V, estimated 4 months remaining\nArrhythmia log\tTwo brief atrial runs, longest 14 seconds\n\nUnderlying rhythm\n2:1 heart block at 38 per minute when pacing is turned down. She feels lightheaded within seconds.\n\nPlan\nBattery is near replacement time. Recheck monthly and schedule a generator change. Next check 09/25/2026.\n\nChecked by: P. Soares-Whitlock, CCDS. Reviewed by: A. Winterbourne, MD, 08/26/2026"
+  },
+  {
+   "page": 7,
+   "document": 7,
+   "type": "discharge_summary",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "unreadable",
+   "text": "Saint Odile Heart Hospital\n700 Meridian Street, Elmsford, KS 66999 · Phone (555) 014-7000\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\nDISCHARGE SUMMARY\nAdmitted: 08/16/2026   Discharged: 08/19/2026   Attending: Aurelio Winterbourne, MD\n\nPrincipal diagnosis\nNSTEMI, treated with a drug-eluting stent to the left anterior descending artery.\n\nCourse\nCame in with two hours of chest pressure. Troponin I peaked at 4.2. Stent placed on 08/17 through the right wrist without complication. Echocardiogram 08/18: ejection fraction 55%, mild hypokinesis of the front wall. No arrhythmia.\n\nMedicines\nAspirin 81 mg, clopidogrel 75 mg, metoprolol succinate 50 mg, lisinopril 10 mg, rosuvastatin 20 mg, metformin 500 mg twice a day.\n\nFollow-up\nCardiology in 5 weeks. Cardiac rehabilitation when the hip allows."
+  },
+  {
+   "page": 8,
+   "document": 8,
+   "type": "medication_list",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "typical",
+   "text": "Elmsford Senior Health\n19 Prairie Avenue, Elmsford, KS 66999 · Phone (555) 014-1100\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\n\nMedication list, printed 12/02/2026\nMedication\tDose\tHow taken\tStarted\nAspirin\t81 mg\t1 tablet once a day\t08/2026\nClopidogrel\t75 mg\t1 tablet once a day\t08/2026\nMetoprolol succinate ER\t50 mg\t1 tablet once a day\t08/2026\nLisinopril\t10 mg\t1 tablet once a day\t2012\nRosuvastatin\t20 mg\t1 tablet once a day\t08/2026\nMetformin\t500 mg\t1 tablet twice a day\t2016\nAcetaminophen\t1000 mg\tup to 3 times a day\t2025\nFish oil\t1 capsule\tonce a day\t2015\nVitamin E\t400 units\tonce a day\t2015\n\nAllergies: Codeine (nausea)"
+  },
+  {
+   "page": 9,
+   "document": 9,
+   "type": "lab_report",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "typical",
+   "text": "Plains Diagnostic Laboratory\n41 Depot Street, Elmsford, KS 66999 · Phone (555) 014-6400\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\nCollected: 12/02/2026 09:25   Ordered by: T. Macalister, NP   Status: FINAL\n\nComplete blood count\nTest\tResult\tFlag\tUnits\tReference range\nWBC\t6.8\t\tK/uL\t4.0-11.0\nHemoglobin\t12.6\t\tg/dL\t11.7-15.5\nHematocrit\t38.0\t\t%\t35.0-45.0\nPlatelets\t204\t\tK/uL\t150-400\n\nBasic metabolic panel\nTest\tResult\tFlag\tUnits\tReference range\nGlucose\t128\tH\tmg/dL\t70-99\nUrea nitrogen\t18\t\tmg/dL\t8-23\nCreatinine\t0.9\t\tmg/dL\t0.5-1.1\neGFR\t67\t\tmL/min/1.73m2\t> 59\nSodium\t139\t\tmmol/L\t136-145\nPotassium\t4.4\t\tmmol/L\t3.5-5.1\n\nOther\nTest\tResult\tFlag\tUnits\tReference range\nINR\t1.0\t\tratio\t0.9-1.1\nHemoglobin A1c\t6.9\tH\t%\t< 5.7\n\nPreoperative panel. Reported 12/02/2026 17:30. Copy to: Bluejay Orthopedic Associates.\n\nResults relate only to the specimen tested. End of report."
+  },
+  {
+   "page": 10,
+   "document": 10,
+   "type": "ecg_report",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "typical",
+   "text": "Elmsford Senior Health\n19 Prairie Avenue, Elmsford, KS 66999 · Phone (555) 014-1100\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\n12-LEAD ELECTROCARDIOGRAM\n\nRecorded: 12/02/2026 10:02\n\nVent. rate\tPR interval\tQRS duration\tQT / QTc\tAxis\n72 bpm\t180 ms\t154 ms\t436 / 477 ms\t-68 degrees\n\nInterpretation\nAtrial-sensed, ventricular-paced rhythm.\nNo further analysis of a paced rhythm.\n\nConfirmed by: T. Macalister, NP, 12/02/2026 10:30\nInterpretation only. The tracing is kept in the electronic archive."
+  },
+  {
+   "page": 11,
+   "document": 11,
+   "type": "office_note",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "typical",
+   "text": "Elmsford Senior Health\n19 Prairie Avenue, Elmsford, KS 66999 · Phone (555) 014-1100\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\nOFFICE VISIT\nVisit date: 12/02/2026   Provider: Thomasina Macalister, NP   Type: Preoperative visit\n\nSubjective\nHip pain 8 of 10 at night. Sleeps in a chair. Uses a cane. No chest pain, breathlessness, fainting or palpitations. Widowed, her son will stay for two weeks after the operation. Wants it done before spring recital season.\n\nObjective\nBP\tPulse\tResp\tSpO2\tWeight\tBMI\n132/76\t72, regular\t16\t98% RA\t156 lb\t26.8\n\nIn pain on standing. Lungs clear. Heart regular. Right hip: almost no rotation, painful. Skin over the hip is healthy. Dentures, no sores. Short steps with a cane.\n\nAssessment and plan\n1. Right hip arthritis, planned replacement. Medically stable from a primary care view. Cardiac clearance is up to cardiology.\n\n2. Type 2 diabetes. A1c 6.9%, good for surgery.\n\n3. Hypertension. Controlled.\n\n4. Function before surgery. Less than 4 METs because of the hip.\n\nElectronically signed by Thomasina Macalister, NP, 12/02/2026 1:18 PM"
+  },
+  {
+   "page": 12,
+   "document": 12,
+   "type": "imaging_report",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "bad",
+   "text": "Bluejay Orthopedic Associates\n275 Quarterhorse Road, Elmsford, KS 66999 · Phone (555) 014-2600\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\nX-RAY REPORT\nExam date: 11/05/2026   Ordered by: L. Pettibone, MD   Exam: Pelvis and right hip, two views\n\nFindings\nSevere narrowing of the right hip joint with bone on bone contact at the top. Large bone spurs and cysts on both sides of the joint. Slight flattening of the femoral head. No fracture. The left hip has mild narrowing. Bone density looks adequate for a press-fit stem. Degenerative change in the lower lumbar spine.\n\nImpression\n1. End-stage osteoarthritis of the right hip.\n2. Mild osteoarthritis of the left hip.\n\nRead by: Lachlan Pettibone, MD, 11/05/2026 11:20"
+  },
+  {
+   "page": 13,
+   "document": 13,
+   "type": "consent_form",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "typical",
+   "text": "Bluejay Orthopedic Associates\n275 Quarterhorse Road, Elmsford, KS 66999 · Phone (555) 014-2600\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\nCONSENT TO PROCEDURE\n\nProcedure: Right total hip replacement\nPerformed by: Lachlan Pettibone, MD and assistants chosen by the doctor\n\nI have talked with my doctor about this procedure. The reason for it, how it is done, its likely benefits, the other choices and what may happen without it have been explained in words I understand.\n\nRisks discussed\nBleeding, infection, reaction to medicines or contrast, injury to nearby structures, blood clots, irregular heartbeat, kidney injury, stroke, heart attack, the need for further procedures, and death.\n\nI also agree to\n[X] Sedation or anesthesia as judged necessary\n[X] Blood or blood products if needed\n[X] Examination and disposal of any tissue removed\n[ ] Presence of observers for teaching\n\nI know that medicine is not an exact science and that no one has promised me a particular result. My questions have been answered. I may change my mind at any time before the procedure begins.\n\nPatient signature:\nPhilippa Okonkwo-Reyes\nDate: 12/07/2026   Interpreter used: No   Witness: RN on duty"
+  },
+  {
+   "page": 14,
+   "document": 14,
+   "type": "face_sheet",
+   "patient": "Philippa Okonkwo-Reyes",
+   "damage": "clean",
+   "text": "Bluejay Orthopedic Associates\n275 Quarterhorse Road, Elmsford, KS 66999 · Phone (555) 014-2600\nPatient: Philippa Okonkwo-Reyes   DOB: 10/05/1952   Sex: F   MRN: BJ-40388\nPATIENT REGISTRATION\n\nField\tEntry\nLegal name\tPhilippa Okonkwo-Reyes\nAddress\t8 Cottonwood Circle, Elmsford, KS 66999\nTelephone\t(555) 014-1166\nPreferred language\tEnglish\nInterpreter needed\tNo\nInsurance\tMedicare with Sunflower State supplement\nEmergency contact\tEmeka Okonkwo-Reyes, son, (555) 014-1167\nPrimary care\tThomasina Macalister, NP\nAdvance directive\tInformation offered\nCommunication\tVoicemail allowed, portal active\n\nRegistration checklist\n[X] Photo identification seen   [X] Insurance card copied   [X] Privacy notice offered   [X] Address confirmed\n\nRegistration data only. Not a clinical document. Verify insurance eligibility on the date of service."
+  }
+ ]
+}

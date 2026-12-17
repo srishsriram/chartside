@@ -1,0 +1,470 @@
+{
+ "id": "p02_aortic_stenosis",
+ "split": "dev",
+ "patient": "Odalys Fennimore",
+ "birth_date": "1945-07-22",
+ "reason": "Fainting on exertion with an aortic valve murmur",
+ "page_size": [
+  1700,
+  2200
+ ],
+ "findings": [
+  {
+   "id": "valve",
+   "kind": "trend",
+   "statement": "Aortic stenosis has progressed to the severe range: mean gradient 19, 29, then 43 mmHg and valve area 1.5, 1.1, then 0.8 cm2 (09/2024, 10/2025, 11/2026). The latest report doesn't name a severity.",
+   "evidence": [
+    {
+     "page": 8,
+     "text": "4.2 m/s",
+     "boxes": [
+      [
+       875,
+       642,
+       967,
+       667
+      ]
+     ]
+    },
+    {
+     "page": 8,
+     "text": "43 mmHg",
+     "boxes": [
+      [
+       875,
+       688,
+       997,
+       715
+      ]
+     ]
+    },
+    {
+     "page": 8,
+     "text": "0.8 cm2",
+     "boxes": [
+      [
+       875,
+       734,
+       973,
+       755
+      ]
+     ]
+    },
+    {
+     "page": 14,
+     "text": "3.5 m/s",
+     "boxes": [
+      [
+       876,
+       638,
+       968,
+       665
+      ]
+     ]
+    },
+    {
+     "page": 14,
+     "text": "29 mmHg",
+     "boxes": [
+      [
+       877,
+       686,
+       999,
+       713
+      ]
+     ]
+    },
+    {
+     "page": 14,
+     "text": "1.1 cm2",
+     "boxes": [
+      [
+       877,
+       732,
+       975,
+       753
+      ]
+     ]
+    },
+    {
+     "page": 17,
+     "text": "2.9 m/s",
+     "boxes": [
+      [
+       854,
+       651,
+       947,
+       677
+      ]
+     ]
+    },
+    {
+     "page": 17,
+     "text": "19 mmHg",
+     "boxes": [
+      [
+       855,
+       696,
+       977,
+       725
+      ]
+     ]
+    },
+    {
+     "page": 17,
+     "text": "1.5 cm2",
+     "boxes": [
+      [
+       856,
+       741,
+       954,
+       765
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "contrast",
+   "kind": "conflict",
+   "statement": "The office lists an allergy to iodinated contrast (hives and throat tightness, 2019). The emergency record says no known allergies.",
+   "evidence": [
+    {
+     "page": 7,
+     "text": "IODINATED CONTRAST DYE: hives and throat tightness, 2019",
+     "boxes": [
+      [
+       271,
+       641,
+       1085,
+       675
+      ]
+     ]
+    },
+    {
+     "page": 11,
+     "text": "No known allergies",
+     "boxes": [
+      [
+       137,
+       1105,
+       403,
+       1139
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "anemia",
+   "kind": "open_followup",
+   "statement": "Iron deficiency anemia (hemoglobin 9.8, ferritin 9 in 09/2026, still 9.7 on 11/30). A gastroenterology referral was planned, and nothing shows it happened.",
+   "evidence": [
+    {
+     "page": 9,
+     "text": "9.8",
+     "boxes": [
+      [
+       536,
+       559,
+       588,
+       576
+      ]
+     ]
+    },
+    {
+     "page": 9,
+     "text": "9",
+     "boxes": [
+      [
+       484,
+       876,
+       502,
+       893
+      ]
+     ]
+    },
+    {
+     "page": 10,
+     "text": "Refer to gastroenterology for upper and lower endoscopy.",
+     "boxes": [
+      [
+       568,
+       855,
+       1343,
+       889
+      ]
+     ]
+    },
+    {
+     "page": 15,
+     "text": "9.7",
+     "boxes": [
+      [
+       539,
+       1073,
+       591,
+       1091
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "carotid",
+   "kind": "missing_document",
+   "statement": "The letter says the 11/20/2026 carotid ultrasound is enclosed, but it isn't.",
+   "missing": "Carotid ultrasound report, 11/20/2026",
+   "evidence": [
+    {
+     "page": 3,
+     "text": "The carotid ultrasound from November 20 is also enclosed",
+     "boxes": [
+      [
+       175,
+       327,
+       982,
+       361
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "edecg",
+   "kind": "unreadable_page",
+   "statement": "One page, after the emergency record, can't be read.",
+   "evidence": [
+    {
+     "page": 13,
+     "text": null,
+     "boxes": [
+      [
+       0,
+       46,
+       1700,
+       2200
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "decoys": [
+  {
+   "id": "lisin",
+   "statement": "Lisinopril is in earlier records but not on the current list.",
+   "reason": "Stopped on purpose on 12/01/2026 for low blood pressure.",
+   "evidence": [
+    {
+     "page": 6,
+     "text": "Stop lisinopril today because of low blood pressure and lightheadedness on standing.",
+     "boxes": [
+      [
+       627,
+       503,
+       1368,
+       541
+      ],
+      [
+       148,
+       538,
+       541,
+       572
+      ]
+     ]
+    },
+    {
+     "page": 7,
+     "text": "Lisinopril 10 mg daily (low blood pressure)",
+     "boxes": [
+      [
+       347,
+       703,
+       917,
+       736
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weight",
+   "statement": "Her weight is 59.9 in one record and 132 in another.",
+   "reason": "The same weight in kilograms and pounds.",
+   "evidence": [
+    {
+     "page": 5,
+     "text": "132 lb",
+     "boxes": [
+      [
+       1351,
+       862,
+       1427,
+       884
+      ]
+     ]
+    },
+    {
+     "page": 11,
+     "text": "59.9 kg",
+     "boxes": [
+      [
+       1293,
+       1256,
+       1385,
+       1286
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "page": 1,
+   "document": 1,
+   "type": "fax_cover",
+   "patient": "Odalys Fennimore",
+   "damage": "clean",
+   "text": "Copperwood Internal Medicine\n12 Tannery Lane, Copperwood, VT 05999 · Phone (555) 011-2300\n\nFAX\n\nTo: Harbor Point Cardiology, scheduling\nFrom: Copperwood Internal Medicine, Lenore at the front desk\nDate: 12/03/2026\nPages: 18 including cover\nRe: O. Fennimore, new referral\n\nMessage\nNew referral, first available please. Her daughter Maribel does the driving and would like a call with the appointment: (555) 011-2388. Echo reports for three years are in here.\n\nfainted 11/16, please don't let this one sit\n\nThis fax may contain confidential health information protected by state and federal law. If you are not the intended recipient, any use, copying or disclosure is prohibited. Please call the sender at once and destroy all pages."
+  },
+  {
+   "page": 2,
+   "document": 2,
+   "type": "referral_letter",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Copperwood Internal Medicine\n12 Tannery Lane, Copperwood, VT 05999 · Phone (555) 011-2300\nDecember 2, 2026\n\nNew Patient Clinic\nHarbor Point Cardiology\n\nRE: Odalys Fennimore, DOB 07/22/1945\n\nDear colleague,\n\nPlease see this delightful 81-year-old retired school librarian who fainted on November 16 while climbing her basement stairs. She was seen at Mount Adair, watched for six hours and sent home. She has had no further faints but is wary of stairs now and has slowed down a good deal since the summer.\n\nI have followed a systolic murmur for several years. She has had regular echocardiograms and the latest was done last week. The reports are attached for your review. I would value your opinion on whether the valve explains the faint and what should be done about it. She is independent, sharp, and says she would accept a procedure if it let her keep her garden.\n\nShe has hypertension and osteoporosis. Since the faint her blood pressure has run low, so I have adjusted her treatment."
+  },
+  {
+   "page": 3,
+   "document": 2,
+   "type": "referral_letter",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Copperwood Internal Medicine\n12 Tannery Lane, Copperwood, VT 05999 · Phone (555) 011-2300\nRE: Odalys Fennimore, DOB 07/22/1945   (page 2)\n\nThe carotid ultrasound from November 20 is also enclosed, as I wondered about a bruit, though it may well be the murmur that I am hearing.\n\nShe lives alone in a two-story house. Her daughter, Maribel, is ten minutes away and is her health care proxy. She has never smoked and has a small sherry on Sundays. There is no family history of early heart disease.\n\nPlease let me know if she needs anything else done before you see her. I am away from December 21 to January 4 and my partner Dr. Iyer will cover.\n\nSincerely,\n\nSamuel Vantongeren\n\nSamuel Vantongeren, MD\nCopperwood Internal Medicine"
+  },
+  {
+   "page": 4,
+   "document": 3,
+   "type": "face_sheet",
+   "patient": "Odalys Fennimore",
+   "damage": "clean",
+   "text": "Copperwood Internal Medicine\n12 Tannery Lane, Copperwood, VT 05999 · Phone (555) 011-2300\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nPATIENT REGISTRATION\n\nField\tEntry\nLegal name\tOdalys Fennimore\nAddress\t31 Larkspur Hill, Copperwood, VT 05999\nTelephone\t(555) 011-2377\nPreferred language\tEnglish\nInterpreter needed\tNo\nInsurance\tMedicare with Granite State supplement\nEmergency contact\tMaribel Fennimore-Dacosta, daughter, (555) 011-2388\nPrimary care\tSamuel Vantongeren, MD\nAdvance directive\tInformation offered\nCommunication\tVoicemail allowed, portal active\n\nRegistration checklist\n[X] Photo identification seen   [X] Insurance card copied   [X] Privacy notice offered   [X] Address confirmed\n\nRegistration data only. Not a clinical document. Verify insurance eligibility on the date of service."
+  },
+  {
+   "page": 5,
+   "document": 4,
+   "type": "office_note",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Copperwood Internal Medicine\n12 Tannery Lane, Copperwood, VT 05999 · Phone (555) 011-2300\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nOFFICE VISIT   (page 1 of 2)\nVisit date: 12/01/2026   Provider: Samuel Vantongeren, MD   Type: Emergency visit follow-up\n\nSubjective\nSeen after her emergency visit on 11/16 for a faint on the stairs. No more faints. Lightheaded on standing most mornings. Gets breathless carrying groceries in, which is new this year. No chest pain. No palpitations. Hip bruise fading. Eating well.\n\nReview of systems\nNo fever, weight loss, cough, abdominal pain, black stools, urinary trouble, rash, headache or weakness. Sleeps well on one pillow. Mood good, though frustrated at being told not to drive.\n\nObjective\nBP\tPulse\tResp\tTemp\tSpO2\tWeight\n102/62 sitting, 92/58 standing\t70, regular\t16\t97.8 F\t97% RA\t132 lb\n\nWell groomed, quick to answer. Pale conjunctivae. Carotid upstroke slow. Harsh grade 3 systolic murmur, loudest at the right upper sternal border, heard in the neck on both sides. Lungs clear. No ankle swelling. Gait steady, no aid.\n\nScreening\nItem\tResult\nPHQ-2\t0\nFalls in the past year\t1, with injury\nMini-Cog\t5 of 5\nLives alone\tYes"
+  },
+  {
+   "page": 6,
+   "document": 4,
+   "type": "office_note",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Copperwood Internal Medicine\n12 Tannery Lane, Copperwood, VT 05999 · Phone (555) 011-2300\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nOFFICE VISIT   (page 2 of 2)\nAssessment and plan\n1. Fainting on exertion with aortic valve disease. Echo done last week, report just in. Refer to cardiology, soon. No driving, no heavy lifting, avoid the basement.\n\n2. Hypertension, now low readings. Stop lisinopril today because of low blood pressure and lightheadedness on standing. Home readings twice a day, call if above 160.\n\n3. Osteoporosis. Continue alendronate weekly, calcium and vitamin D. Bone density due in 2027.\n\n4. Hip bruise. Healing. Acetaminophen if needed.\n\nReturn in 4 weeks or after cardiology, whichever is first.\n\nAfter-visit instructions given\nStand up in stages. Drink a glass of water before getting out of bed. Keep the phone within reach. Call 911 for another faint, chest pain or trouble breathing. Bring all bottles to the cardiology visit.\n\nElectronically signed by Samuel Vantongeren, MD, 12/01/2026 5:20 PM"
+  },
+  {
+   "page": 7,
+   "document": 5,
+   "type": "medication_list",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Copperwood Internal Medicine\n12 Tannery Lane, Copperwood, VT 05999 · Phone (555) 011-2300\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\n\nMedication list, printed 12/01/2026\nMedication\tDose\tHow taken\tStarted\nAlendronate\t70 mg\t1 tablet every Sunday morning\t04/2021\nCalcium with vitamin D\t600 mg / 400 units\t1 tablet twice a day\t04/2021\nFerrous sulfate\t325 mg\t1 tablet every other day\t09/2026\nAcetaminophen\t500 mg\t1 to 2 tablets as needed\t11/2026\n\nAllergies: IODINATED CONTRAST DYE: hives and throat tightness, 2019\n\nStopped today: Lisinopril 10 mg daily (low blood pressure)\n\nPharmacy: Tannery Lane Drug, (555) 011-4040"
+  },
+  {
+   "page": 8,
+   "document": 6,
+   "type": "echo_report",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Adair Echocardiography Service\n902 Ridge Road, Copperwood, VT 05999 · Phone (555) 011-7750\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nTRANSTHORACIC ECHOCARDIOGRAM\nExam date: 11/24/2026   Ordered by: S. Vantongeren, MD   Indication: murmur\n\nMeasurement\tResult\tUsual\nLV ejection fraction\t60 to 65%\t55 to 70%\nLV end-diastolic diameter\t4.4 cm\t3.8 to 5.2 cm\nSeptal thickness\t1.2 cm\t0.6 to 0.9 cm\nLeft atrium, volume index\t36 mL/m2\tunder 35 mL/m2\nAortic valve peak velocity\t4.2 m/s\tunder 2.0 m/s\nAortic valve mean gradient\t43 mmHg\tunder 5 mmHg\nAortic valve area\t0.8 cm2\tover 2.0 cm2\nRV systolic pressure\t32 mmHg\tunder 35 mmHg\n\nFindings\nLeft ventricle normal in size with mild concentric thickening. Wall motion normal. Right ventricle normal in size and function. Aortic valve has three calcified leaflets with reduced opening. Trace aortic regurgitation. Mitral annular calcification with mild regurgitation. No pericardial effusion. Aortic root 3.3 cm.\n\nImpression\n1. Calcified aortic valve with stenosis, measurements as above.\n2. Normal left ventricular systolic function.\n3. Mild mitral regurgitation.\n\nRead by: Beatrix Halloran, MD, 11/24/2026 16:05"
+  },
+  {
+   "page": 9,
+   "document": 7,
+   "type": "lab_report",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Green Valley Laboratories\n4 Millrace Court, Copperwood, VT 05999 · Phone (555) 011-6010\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nCollected: 09/15/2026 08:30   Ordered by: S. Vantongeren, MD   Status: FINAL\n\nComplete blood count\nTest\tResult\tFlag\tUnits\tReference range\nWBC\t6.1\t\tK/uL\t4.0-11.0\nHemoglobin\t9.8\tL\tg/dL\t11.7-15.5\nHematocrit\t30.4\tL\t%\t35.0-45.0\nMCV\t74\tL\tfL\t80-100\nPlatelets\t318\t\tK/uL\t150-400\n\nIron studies\nTest\tResult\tFlag\tUnits\tReference range\nFerritin\t9\tL\tng/mL\t16-288\n\nBasic metabolic panel\nTest\tResult\tFlag\tUnits\tReference range\nGlucose\t94\t\tmg/dL\t70-99\nUrea nitrogen\t19\t\tmg/dL\t8-23\nCreatinine\t0.8\t\tmg/dL\t0.5-1.1\neGFR\t74\t\tmL/min/1.73m2\t> 59\nSodium\t140\t\tmmol/L\t136-145\nPotassium\t4.3\t\tmmol/L\t3.5-5.1\n\nReported 09/15/2026 14:10.\n\nResults relate only to the specimen tested. End of report."
+  },
+  {
+   "page": 10,
+   "document": 8,
+   "type": "office_note",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Copperwood Internal Medicine\n12 Tannery Lane, Copperwood, VT 05999 · Phone (555) 011-2300\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nOFFICE VISIT\nVisit date: 09/17/2026   Provider: Samuel Vantongeren, MD   Type: Follow-up\n\nSubjective\nTired all summer. Two dizzy spells walking uphill in the heat, did not faint. Appetite fair. No visible bleeding. Last colonoscopy was in 2009 and was normal.\n\nObjective\nBP\tPulse\tSpO2\tWeight\n128/72\t74, regular\t98% RA\t134 lb\n\nPale. Murmur unchanged to my ear. Abdomen soft, no mass. Rectal exam: brown stool.\n\nAssessment and plan\n1. Iron deficiency anemia, new. Refer to gastroenterology for upper and lower endoscopy. Start iron every other day.\n\n2. Aortic valve disease. Echo is due this fall. Will order.\n\n3. Hypertension. Good. Continue lisinopril 10 mg.\n\n4. Vaccines. High-dose flu vaccine given. RSV vaccine given in 2025.\n\nReturn in 3 months.\n\nElectronically signed by Samuel Vantongeren, MD, 09/17/2026 11:48 AM"
+  },
+  {
+   "page": 11,
+   "document": 9,
+   "type": "emergency_note",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Mount Adair Community Hospital\n900 Ridge Road, Copperwood, VT 05999 · Phone (555) 011-7700\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nEMERGENCY DEPARTMENT RECORD   (page 1 of 2)\nArrived: 11/16/2026 11:20   Triage: Level 2   Physician: Corwin Achebe, MD\n\nChief complaint\nPassed out at home.\n\nHistory\n81-year-old woman brought by ambulance after a brief loss of consciousness. She was carrying laundry up from the basement, felt lightheaded near the top and woke on the landing. Her daughter heard the fall and reached her within a minute. No shaking, tongue biting or incontinence. Clear-headed straight away. No chest pain before or after. She has had two near-faints on hills since August, which she put down to the heat.\n\nPast history\nHeart murmur, followed by primary care. Hypertension. Osteoporosis. Cataract surgery both eyes.\n\nMedications\nPer patient: lisinopril, alendronate, iron, calcium with vitamin D.\n\nAllergies\nNo known allergies\n\nExamination\nBP\tPulse\tResp\tTemp\tSpO2\tWeight\n108/64\t72, regular\t16\t98.0 F\t97% RA\t59.9 kg\n\nAlert, no distress. Bruise over the left hip, full range of motion. Neck not tender. Lungs clear. Harsh systolic murmur at the right upper sternal border, carried to the neck. Second heart sound soft. No focal weakness."
+  },
+  {
+   "page": 12,
+   "document": 9,
+   "type": "emergency_note",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Mount Adair Community Hospital\n900 Ridge Road, Copperwood, VT 05999 · Phone (555) 011-7700\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nEMERGENCY DEPARTMENT RECORD   (page 2 of 2)\nResults\nECG: see the separate report. Troponin I below 0.04 twice, three hours apart. Glucose 104. Sodium 139. Creatinine 0.9. X-ray of the left hip: no fracture. CT of the head without contrast: no bleeding or acute change, age-related volume loss.\n\nOrthostatic readings: lying 112/66, standing 96/60 after three minutes, mildly lightheaded.\n\nCourse\nObserved for six hours on the monitor without arrhythmia. Walked with a steady gait. Offered admission for observation and preferred to go home with her daughter, who will stay for the week. The risk of another faint was explained to both.\n\nImpression\nFainting on exertion in a patient with a murmur suggesting aortic stenosis. Cause not settled.\n\nPlan\n1. Home with family. No driving, ladders or basement stairs.\n2. Echocardiogram within two weeks through primary care.\n3. Cardiology referral, soon.\n4. Come back for any further faint, chest pain or breathlessness.\n\nElectronically signed by Corwin Achebe, MD, 11/16/2026 18:02"
+  },
+  {
+   "page": 13,
+   "document": 10,
+   "type": "ecg_report",
+   "patient": "Odalys Fennimore",
+   "damage": "unreadable",
+   "text": "Mount Adair Community Hospital\n900 Ridge Road, Copperwood, VT 05999 · Phone (555) 011-7700\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\n12-LEAD ELECTROCARDIOGRAM\n\nRecorded: 11/16/2026 11:31\n\nVent. rate\tPR interval\tQRS duration\tQT / QTc\tAxis\n74 bpm\t188 ms\t96 ms\t398 / 441 ms\t-12 degrees\n\nInterpretation\nSinus rhythm.\nLeft ventricular hypertrophy with secondary ST and T wave changes.\n\nConfirmed by: C. Achebe, MD, 11/16/2026 11:52\nInterpretation only. The tracing is kept in the electronic archive."
+  },
+  {
+   "page": 14,
+   "document": 11,
+   "type": "echo_report",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Adair Echocardiography Service\n902 Ridge Road, Copperwood, VT 05999 · Phone (555) 011-7750\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nTRANSTHORACIC ECHOCARDIOGRAM\nExam date: 10/14/2025   Ordered by: S. Vantongeren, MD   Indication: murmur\n\nMeasurement\tResult\tUsual\nLV ejection fraction\t60 to 65%\t55 to 70%\nLV end-diastolic diameter\t4.4 cm\t3.8 to 5.2 cm\nSeptal thickness\t1.2 cm\t0.6 to 0.9 cm\nLeft atrium, volume index\t36 mL/m2\tunder 35 mL/m2\nAortic valve peak velocity\t3.5 m/s\tunder 2.0 m/s\nAortic valve mean gradient\t29 mmHg\tunder 5 mmHg\nAortic valve area\t1.1 cm2\tover 2.0 cm2\nRV systolic pressure\t32 mmHg\tunder 35 mmHg\n\nFindings\nLeft ventricle normal in size with mild concentric thickening. Wall motion normal. Right ventricle normal in size and function. Aortic valve has three calcified leaflets with reduced opening. Trace aortic regurgitation. Mitral annular calcification with mild regurgitation. No pericardial effusion. Aortic root 3.3 cm.\n\nImpression\n1. Moderate aortic stenosis.\n2. Normal left ventricular systolic function.\n3. Mild mitral regurgitation.\n\nRead by: Beatrix Halloran, MD, 10/14/2025 11:40"
+  },
+  {
+   "page": 15,
+   "document": 12,
+   "type": "lab_report",
+   "patient": "Odalys Fennimore",
+   "damage": "bad",
+   "text": "Green Valley Laboratories\n4 Millrace Court, Copperwood, VT 05999 · Phone (555) 011-6010\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nCollected: 11/30/2026 10:05   Ordered by: S. Vantongeren, MD   Status: FINAL\n\nBasic metabolic panel\nTest\tResult\tFlag\tUnits\tReference range\nGlucose\t97\t\tmg/dL\t70-99\nUrea nitrogen\t21\t\tmg/dL\t8-23\nCreatinine\t0.9\t\tmg/dL\t0.5-1.1\neGFR\t64\t\tmL/min/1.73m2\t> 59\nSodium\t138\t\tmmol/L\t136-145\nPotassium\t4.5\t\tmmol/L\t3.5-5.1\nChloride\t103\t\tmmol/L\t98-107\nCarbon dioxide\t26\t\tmmol/L\t22-29\nCalcium\t9.3\t\tmg/dL\t8.6-10.2\n\nOther\nTest\tResult\tFlag\tUnits\tReference range\nHemoglobin\t9.7\tL\tg/dL\t11.7-15.5\n\nReported 11/30/2026 15:42.\n\nResults relate only to the specimen tested. End of report."
+  },
+  {
+   "page": 16,
+   "document": 13,
+   "type": "emergency_note",
+   "patient": "Odalys Fennimore",
+   "damage": "bad",
+   "text": "Mount Adair Community Hospital\n900 Ridge Road, Copperwood, VT 05999 · Phone (555) 011-7700\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nEMERGENCY DEPARTMENT RECORD   (page 2 of 2)\nResults\nECG: see the separate report. Troponin I below 0.04 twice, three hours apart. Glucose 104. Sodium 139. Creatinine 0.9. X-ray of the left hip: no fracture. CT of the head without contrast: no bleeding or acute change, age-related volume loss.\n\nOrthostatic readings: lying 112/66, standing 96/60 after three minutes, mildly lightheaded.\n\nCourse\nObserved for six hours on the monitor without arrhythmia. Walked with a steady gait. Offered admission for observation and preferred to go home with her daughter, who will stay for the week. The risk of another faint was explained to both.\n\nImpression\nFainting on exertion in a patient with a murmur suggesting aortic stenosis. Cause not settled.\n\nPlan\n1. Home with family. No driving, ladders or basement stairs.\n2. Echocardiogram within two weeks through primary care.\n3. Cardiology referral, soon.\n4. Come back for any further faint, chest pain or breathlessness.\n\nElectronically signed by Corwin Achebe, MD, 11/16/2026 18:02",
+   "duplicate_of": 12
+  },
+  {
+   "page": 17,
+   "document": 14,
+   "type": "echo_report",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Adair Echocardiography Service\n902 Ridge Road, Copperwood, VT 05999 · Phone (555) 011-7750\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nTRANSTHORACIC ECHOCARDIOGRAM\nExam date: 09/03/2024   Ordered by: S. Vantongeren, MD   Indication: murmur\n\nMeasurement\tResult\tUsual\nLV ejection fraction\t60 to 65%\t55 to 70%\nLV end-diastolic diameter\t4.4 cm\t3.8 to 5.2 cm\nSeptal thickness\t1.2 cm\t0.6 to 0.9 cm\nLeft atrium, volume index\t36 mL/m2\tunder 35 mL/m2\nAortic valve peak velocity\t2.9 m/s\tunder 2.0 m/s\nAortic valve mean gradient\t19 mmHg\tunder 5 mmHg\nAortic valve area\t1.5 cm2\tover 2.0 cm2\nRV systolic pressure\t32 mmHg\tunder 35 mmHg\n\nFindings\nLeft ventricle normal in size with mild concentric thickening. Wall motion normal. Right ventricle normal in size and function. Aortic valve has three calcified leaflets with reduced opening. Trace aortic regurgitation. Mitral annular calcification with mild regurgitation. No pericardial effusion. Aortic root 3.3 cm.\n\nImpression\n1. Mild aortic stenosis.\n2. Normal left ventricular systolic function.\n3. Mild mitral regurgitation.\n\nRead by: Osric Pemberton, MD, 09/03/2024 09:15"
+  },
+  {
+   "page": 18,
+   "document": 15,
+   "type": "release_form",
+   "patient": "Odalys Fennimore",
+   "damage": "typical",
+   "text": "Copperwood Internal Medicine\n12 Tannery Lane, Copperwood, VT 05999 · Phone (555) 011-2300\nPatient: Odalys Fennimore   DOB: 07/22/1945   Sex: F   MRN: CW-55102\nAUTHORIZATION TO RELEASE RECORDS\n\nI authorize Copperwood Internal Medicine to send my health records to the recipient named below.\n\nRecipient: Harbor Point Cardiology\nPurpose: Continuing care\nRecords: Office notes, hospital records, test results, medication and allergy lists\nExpires: One year from the date signed\n\nI understand that\n1. I may cancel this authorization in writing at any time, except where it has already been acted on.\n2. My treatment, payment and eligibility for benefits do not depend on signing this form.\n3. Once sent, the records may no longer be protected by federal privacy rules in every case.\n4. I may ask for a copy of this form and may look at the records that are sent.\n5. There may be a charge for copies made for purposes other than my care.\n\nSensitive records, included unless crossed out: mental health, substance use treatment, HIV testing, genetic testing\n\nSigned:\nOdalys Fennimore\nDate: 12/01/2026   Relationship: Self   Witness: front desk"
+  }
+ ]
+}

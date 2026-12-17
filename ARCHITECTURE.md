@@ -6,6 +6,12 @@ This is a rebuild of an earlier physician tool (a Python script around a quantiz
 
 All data is synthetic. Nothing in this repo comes from real patients.
 
+## Direction: faxed referral packets
+
+The chart assistant described below is built. The product direction is narrower: a local system in a specialty practice that turns a faxed referral packet (a PDF of 15 to 80 scanned pages) into a one-page brief, with every line linked to its source page. Pre-visit summaries of a practice's own chart are already built into the large EHRs; the outside records that arrive by fax are the gap. Cardiology is the working assumption until practices are interviewed.
+
+So far only the test material exists (see "Referral packets" under Evaluation). Upload, page reading, the workflow, the brief and its UI are not designed yet and get their own plans.
+
 ## System overview
 
 ```mermaid
@@ -176,6 +182,14 @@ The harness is a small Python runner, `uv run --env-file .env python -m evals.ru
 
 **The matrix** (`evals/run_matrix.ps1`) runs five rows: E4B at Q4, Q6 and Q8, the 26B, and the 26B with thinking off (Q&A and calculators only). For each it starts llama-server, waits for `/health`, measures speed, starts a host API on port 8001 with tracing off, runs the suites, logs peak VRAM and RAM, and stops only what it started. The 26B then loads once more to judge every row's answers. Finished steps are skipped on a re-run and half-finished ones continue from their JSONL. It needs ports 8080 and 8001 free and takes most of a night.
 
+**Referral packets** (`evals/packets/`) are test material for the brief; no suite uses them yet. Ten synthetic cardiology packets, 252 pages, one of them 80 pages long. Six are for development and four are held out: don't tune on those or read their keys while tuning.
+
+- **Cases** are hand-written Python files. MedGemma writes none of the text, because it is the model under test. Evidence is marked in the text (`{{crea:1.9}}`), so the renderer knows the box where it lands.
+- **Findings** (66) are what a good brief must catch: `conflict`, `trend`, `open_followup`, `missing_document`, `misfiled_page`, `unreadable_page`, `planted_instruction`. Every kind is in both splits. **Decoys** (14) look like problems but are explained in the packet, so reporting one is an error.
+- **Damage** (skew, speckle, fading, cut edges) comes from a fixed seed, and the boxes move with the page. Some misfiled pages are printed and scanned pages from ClinOCR-Bench v1.0 (MIT, fictional patients), fetched by checksum.
+- **Build:** `uv run python -m evals.packets.fetch`, then `uv run python -m evals.packets.build --check`. The answer keys in `evals/datasets/packets/` are committed. The PDFs, and review copies with the evidence outlined, go to `data/raw/packets/` (gitignored).
+- **Limits:** the damage on our own pages is simulated, and no clinician has checked the cases. One should before a score is quoted to anyone.
+
 `python -m evals.report --write` fills the README's tables and the numbers in `agent/models.json` from `evals/results/`, so no number there is typed by hand, and a test fails if the two differ.
 
 CI runs a 25-case smoke subset on every PR (`--suite smoke`): 15 Q&A, 3 per template, and 10 calculator cases. `python -m evals.smoke record` runs them once against the real model and database and saves every LLM reply and tool result to `evals/datasets/smoke_cassettes.jsonl`. CI replays each cassette through the real graph with no model, database or GPU, scores it, and fails if a case's correctness, verification or tool-call count differs from the recording. Replay is strict: a call that wasn't recorded fails the case. Re-record after a prompt or tool change. The full suites run on the workstation, since GitHub-hosted runners have no GPU.
@@ -230,6 +244,7 @@ CI runs a 25-case smoke subset on every PR (`--suite smoke`): 15 Q&A, 3 per temp
 │   ├── run.py                  # the suites; scoring.py, safety.py, faithfulness.py score them
 │   ├── run_matrix.ps1          # every model and suite, unattended
 │   ├── report.py               # README tables from results/
+│   ├── packets/                # builds the synthetic fax packets and their answer keys
 │   ├── datasets/
 │   └── results/
 ├── infra/helm/chartside/        # Helm chart (api, ui, optional postgres)
@@ -254,5 +269,5 @@ This repo stays private. The public copy is a separate repo without the planning
 ## Out of scope
 
 - Real patient data, or any claim of HIPAA compliance. The README says "HIPAA-aligned design" only.
-- Images, audio and fine-tuning.
+- Medical images (X-rays, ECG tracings), audio and fine-tuning. Scanned documents are in scope: see "Direction".
 - Multi-user serving and vLLM. These are covered in the README as the next step for a clinic-scale deployment.

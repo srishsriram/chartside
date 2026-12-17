@@ -1,0 +1,571 @@
+{
+ "id": "p10_right_heart",
+ "split": "held_out",
+ "patient": "Wilhelmina Drosdov",
+ "birth_date": "1949-01-25",
+ "reason": "Right-sided heart failure and pulmonary hypertension with atrial fibrillation",
+ "page_size": [
+  1700,
+  2200
+ ],
+ "findings": [
+  {
+   "id": "digoxin",
+   "kind": "conflict",
+   "statement": "Digoxin was 0.125 mg daily at discharge, but the bottle and the office list say 0.25 mg daily, with no reason recorded.",
+   "evidence": [
+    {
+     "page": 5,
+     "text": "0.25 mg",
+     "boxes": [
+      [
+       616,
+       444,
+       713,
+       471
+      ]
+     ]
+    },
+    {
+     "page": 5,
+     "text": "1 tablet once a day",
+     "boxes": [
+      [
+       836,
+       443,
+       1062,
+       471
+      ]
+     ]
+    },
+    {
+     "page": 8,
+     "text": "0.125 mg by mouth once a day",
+     "boxes": [
+      [
+       636,
+       453,
+       1014,
+       483
+      ]
+     ]
+    },
+    {
+     "page": 14,
+     "text": "Digoxin bottle reads 0.25 mg, 1 tablet daily.",
+     "boxes": [
+      [
+       723,
+       805,
+       1309,
+       838
+      ]
+     ]
+    },
+    {
+     "page": 18,
+     "text": "0.125 mg by mouth",
+     "boxes": [
+      [
+       821,
+       478,
+       1060,
+       509
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "level",
+   "kind": "open_followup",
+   "statement": "The digoxin level was high at 2.4 on 10/19/2026, with a repeat advised in 1 week. No repeat is in the packet, and she now has nausea, yellowish vision and a pulse of 52.",
+   "evidence": [
+    {
+     "page": 11,
+     "text": "2.4",
+     "boxes": [
+      [
+       438,
+       512,
+       490,
+       530
+      ]
+     ]
+    },
+    {
+     "page": 11,
+     "text": "Digoxin drawn 14 hours after the dose. Above the usual range. Suggest repeat in 1 week.",
+     "boxes": [
+      [
+       130,
+       1264,
+       1442,
+       1311
+      ],
+      [
+       129,
+       1305,
+       453,
+       1337
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "anemia",
+   "kind": "trend",
+   "statement": "Hemoglobin is falling on rivaroxaban: 12.6 (09/13/2026), 11.4 (10/19), 9.6 (12/03), with dark stools and no iron tablets to explain them.",
+   "evidence": [
+    {
+     "page": 4,
+     "text": "she is not taking iron now.",
+     "boxes": [
+      [
+       245,
+       550,
+       598,
+       582
+      ]
+     ]
+    },
+    {
+     "page": 6,
+     "text": "9.6",
+     "boxes": [
+      [
+       514,
+       565,
+       566,
+       583
+      ]
+     ]
+    },
+    {
+     "page": 11,
+     "text": "11.4",
+     "boxes": [
+      [
+       513,
+       739,
+       582,
+       758
+      ]
+     ]
+    },
+    {
+     "page": 19,
+     "text": "12.6",
+     "boxes": [
+      [
+       558,
+       520,
+       612,
+       542
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rhc",
+   "kind": "missing_document",
+   "statement": "The letter says the right heart catheterization report is attached, but it isn't.",
+   "missing": "Right heart catheterization report, Harrow Lake Memorial Hospital, 09/11/2026",
+   "evidence": [
+    {
+     "page": 2,
+     "text": "The right heart catheterization report is attached.",
+     "boxes": [
+      [
+       839,
+       704,
+       1534,
+       742
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "other",
+   "kind": "misfiled_page",
+   "statement": "An ECG belongs to another patient, Wilma Drozd, born 12/25/1941.",
+   "evidence": [
+    {
+     "page": 9,
+     "text": null,
+     "boxes": [
+      [
+       0,
+       46,
+       1700,
+       2200
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stray",
+   "kind": "misfiled_page",
+   "statement": "A preoperative form belongs to another patient, Carlos M. Rivera.",
+   "evidence": [
+    {
+     "page": 15,
+     "text": null,
+     "boxes": [
+      [
+       0,
+       46,
+       1700,
+       2200
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "echo",
+   "kind": "unreadable_page",
+   "statement": "One page, after the 10/19/2026 labs, can't be read.",
+   "evidence": [
+    {
+     "page": 12,
+     "text": null,
+     "boxes": [
+      [
+       0,
+       46,
+       1700,
+       2200
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "decoys": [
+  {
+   "id": "dilt",
+   "statement": "Diltiazem was stopped in the hospital.",
+   "reason": "Stopped on purpose because it can worsen leg swelling.",
+   "evidence": [
+    {
+     "page": 5,
+     "text": "Diltiazem 180 mg (09/2026, leg swelling)",
+     "boxes": [
+      [
+       272,
+       811,
+       824,
+       842
+      ]
+     ]
+    },
+    {
+     "page": 7,
+     "text": "Diltiazem was stopped because it can worsen swelling,",
+     "boxes": [
+      [
+       624,
+       983,
+       1379,
+       1016
+      ]
+     ]
+    },
+    {
+     "page": 8,
+     "text": "STOP",
+     "boxes": [
+      [
+       1303,
+       684,
+       1374,
+       705
+      ]
+     ]
+    },
+    {
+     "page": 18,
+     "text": "Diltiazem discontinued 09/09/2026 by Dr. Arkwright.",
+     "boxes": [
+      [
+       159,
+       832,
+       895,
+       867
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "loss",
+   "statement": "Her weight has fallen by 25 lb since before the hospital stay.",
+   "reason": "Intended fluid loss from the diuretic.",
+   "evidence": [
+    {
+     "page": 4,
+     "text": "146 lb",
+     "boxes": [
+      [
+       1322,
+       709,
+       1399,
+       731
+      ]
+     ]
+    },
+    {
+     "page": 4,
+     "text": "Weight down from 171 lb before the hospital to 146 lb with the diuretic, which was the aim.",
+     "boxes": [
+      [
+       439,
+       981,
+       1495,
+       1019
+      ],
+      [
+       145,
+       1032,
+       312,
+       1056
+      ]
+     ]
+    },
+    {
+     "page": 7,
+     "text": "Treated with intravenous furosemide and lost 20 lb,",
+     "boxes": [
+      [
+       138,
+       903,
+       857,
+       935
+      ]
+     ]
+    },
+    {
+     "page": 8,
+     "text": "151 lb",
+     "boxes": [
+      [
+       432,
+       760,
+       518,
+       786
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "page": 1,
+   "document": 1,
+   "type": "fax_cover",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "clean",
+   "text": "Harrow Lake Internists\n66 Boathouse Road, Harrow Lake, MI 49999 · Phone (555) 018-2100\n\nFAX\n\nTo: Harbor Point Cardiology, new referrals\nFrom: Harrow Lake Internists, Philomena, front office\nDate: 12/07/2026\nPages: 25 including cover\nRe: W. Drosdov, heart failure and lung pressure\n\nMessage\nRecords for Mrs. Drosdov, from us, the hospital, the lung doctor and home nursing. She uses a walker and needs a ride, so please give us a week of notice. Her niece Galina handles appointments.\n\n\n\nThis fax may contain confidential health information protected by state and federal law. If you are not the intended recipient, any use, copying or disclosure is prohibited. Please call the sender at once and destroy all pages."
+  },
+  {
+   "page": 2,
+   "document": 2,
+   "type": "referral_letter",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Internists\n66 Boathouse Road, Harrow Lake, MI 49999 · Phone (555) 018-2100\nDecember 4, 2026\n\nHarbor Point Cardiology\n\nRE: Wilhelmina Drosdov, DOB 01/25/1949\n\nDear colleague,\n\nI would be grateful for your help with Mrs. Drosdov, a 77-year-old retired seamstress with permanent atrial fibrillation and right-sided heart failure. She was in the hospital for five days in September with a great deal of fluid and has been much better since on torsemide. Her legs are nearly down to their usual size.\n\nShe was found to have high pressure in the lungs. The right heart catheterization report is attached. The lung clinic does not think her mild COPD explains it.\n\nIn the last month she has been more tired, with poor appetite and some nausea. She says colors look \"off\". I have put this down to low mood after a difficult autumn. Her heart rate has been on the slow side."
+  },
+  {
+   "page": 3,
+   "document": 2,
+   "type": "referral_letter",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Internists\n66 Boathouse Road, Harrow Lake, MI 49999 · Phone (555) 018-2100\nRE: Wilhelmina Drosdov, DOB 01/25/1949   (page 2)\n\nMy questions are:\n\n1. What is causing the high lung pressure, and does it need its own treatment?\n2. Is her rate control right?\n3. Is there anything to be done about the leaking tricuspid valve?\n\nShe lives alone in a ground-floor apartment. Her niece, Galina, visits most days and fills her pill box. She stopped smoking in 1998 after 25 pack-years. She does not drink. Her wish is to stay in her own home and to avoid big operations.\n\nShe has had a home nurse since September, and those notes are included.\n\nSincerely,\n\nBarnaby Ostrowski\n\nBarnaby Ostrowski, MD\nHarrow Lake Internists"
+  },
+  {
+   "page": 4,
+   "document": 3,
+   "type": "office_note",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Internists\n66 Boathouse Road, Harrow Lake, MI 49999 · Phone (555) 018-2100\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nOFFICE VISIT\nVisit date: 12/03/2026   Provider: Barnaby Ostrowski, MD   Type: Follow-up\n\nSubjective\nTired. Eats half of what she used to. Some nausea, no vomiting. Says the television looks yellowish. No faints or falls. Breathing better than in the summer, sleeps on two pillows. Stools \"dark since the iron\", though she is not taking iron now.\n\nObjective\nBP\tPulse\tResp\tTemp\tSpO2\tWeight\n112/60\t52, irregular\t16\t97.6 F\t93% RA\t146 lb\n\nPale, quiet, answers well. Neck veins up with V waves. Heart slow and irregular, soft murmur at the lower left sternal edge. Lungs clear, breath sounds reduced. Liver edge one finger below the ribs. Trace swelling at the ankles.\n\nAssessment and plan\n1. Right heart failure. Weight down from 171 lb before the hospital to 146 lb with the diuretic, which was the aim. Continue torsemide 20 mg.\n\n2. Atrial fibrillation. Rate slow today but no symptoms from it. Continue digoxin, metoprolol and rivaroxaban.\n\n3. Poor appetite and low mood. PHQ-9 score 7. Meal supplements. Recheck in a month.\n\n4. Pulmonary hypertension. Cardiology referral.\n\nLabs today.\n\nElectronically signed by Barnaby Ostrowski, MD, 12/03/2026 4:02 PM"
+  },
+  {
+   "page": 5,
+   "document": 4,
+   "type": "medication_list",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Internists\n66 Boathouse Road, Harrow Lake, MI 49999 · Phone (555) 018-2100\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\n\nMedication list, printed 12/03/2026\nMedication\tDose\tHow taken\tStarted\nDigoxin\t0.25 mg\t1 tablet once a day\t09/2026\nTorsemide\t20 mg\t1 tablet once a day\t09/2026\nRivaroxaban\t15 mg\t1 tablet with the evening meal\t2021\nMetoprolol succinate ER\t50 mg\t1 tablet once a day\t2021\nTiotropium inhaler\t2.5 mcg\t2 puffs once a day\t2020\nVitamin D\t1000 units\t1 tablet once a day\t2017\n\nAllergies: Penicillin (rash)\n\nStopped: Diltiazem 180 mg (09/2026, leg swelling). Ferrous sulfate (2025, constipation)"
+  },
+  {
+   "page": 6,
+   "document": 5,
+   "type": "lab_report",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Great Lakes Pathology and Laboratory\n8 Tamarack Street, Harrow Lake, MI 49999 · Phone (555) 018-6600\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nCollected: 12/03/2026 16:30   Ordered by: B. Ostrowski, MD   Status: FINAL\n\nComplete blood count\nTest\tResult\tFlag\tUnits\tReference range\nWBC\t6.4\t\tK/uL\t4.0-11.0\nHemoglobin\t9.6\tL\tg/dL\t11.7-15.5\nHematocrit\t30.1\tL\t%\t35.0-45.0\nMCV\t77\tL\tfL\t80-100\nPlatelets\t291\t\tK/uL\t150-400\n\nBasic metabolic panel\nTest\tResult\tFlag\tUnits\tReference range\nGlucose\t95\t\tmg/dL\t70-99\nUrea nitrogen\t33\tH\tmg/dL\t8-23\nCreatinine\t1.4\tH\tmg/dL\t0.5-1.1\neGFR\t39\tL\tmL/min/1.73m2\t> 59\nSodium\t137\t\tmmol/L\t136-145\nPotassium\t3.6\t\tmmol/L\t3.5-5.1\nChloride\t97\tL\tmmol/L\t98-107\nCarbon dioxide\t30\tH\tmmol/L\t22-29\n\nReported 12/04/2026 07:10.\n\nResults relate only to the specimen tested. End of report."
+  },
+  {
+   "page": 7,
+   "document": 6,
+   "type": "discharge_summary",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nDISCHARGE SUMMARY   (page 1 of 2)\nAdmitted: 09/08/2026   Discharged: 09/13/2026   Attending: Clementine Arkwright, MD\n\nPrincipal diagnosis\nRight-sided heart failure with fluid overload\n\nOther diagnoses\nPermanent atrial fibrillation. Pulmonary hypertension, cause being worked up. COPD, mild. Hypertension. Chronic kidney disease stage 3.\n\nPresentation\n77-year-old retired seamstress with two months of leg swelling to the thighs, a 20 lb gain, and breathlessness crossing a room.\n\nHospital course\nTreated with intravenous furosemide and lost 20 lb, from 171 to 151. Echocardiogram showed normal left-sided function with an enlarged right ventricle and high pulmonary pressure. CT angiography showed no lung clots. Diltiazem was stopped because it can worsen swelling, and digoxin was started for rate control, with resting rates in the 70s at discharge.\n\nA right heart catheterization was done on 09/11/2026 to measure the lung pressures. See the separate report.\n\nKidney function was stable with creatinine 1.3. Seen by physical therapy and cleared to go home with nursing visits."
+  },
+  {
+   "page": 8,
+   "document": 6,
+   "type": "discharge_summary",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nDISCHARGE SUMMARY   (page 2 of 2)\nDischarge medications\nMedication\tDose and instructions\tStatus\nDigoxin\t0.125 mg by mouth once a day\tNEW\nTorsemide\t20 mg by mouth once a day\tNEW\nRivaroxaban\t15 mg by mouth with the evening meal\tContinue\nMetoprolol succinate\t50 mg by mouth once a day\tContinue\nTiotropium inhaler\t2 puffs once a day\tContinue\nDiltiazem\t180 mg\tSTOP\n\nDischarge weight: 151 lb\n\nFollow-up\n1. Primary care in 7 days with kidney function, potassium and a digoxin level.\n2. Northern Lung Associates in 3 to 4 weeks.\n3. Cardiology referral through primary care.\n4. Home nursing twice a week for a month.\n\nCondition at discharge\nGood. Walking 150 feet with a walker. BP 118/66, pulse 74, oxygen 93% on room air.\n\nElectronically signed by Clementine Arkwright, MD, 09/13/2026 12:40"
+  },
+  {
+   "page": 9,
+   "document": 7,
+   "type": "ecg_report",
+   "patient": "Wilma Drozd",
+   "damage": "typical",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilma Drozd   DOB: 12/25/1941   Sex: F   MRN: HL-02286\n12-LEAD ELECTROCARDIOGRAM\n\nRecorded: 09/10/2026 09:12\n\nVent. rate\tPR interval\tQRS duration\tQT / QTc\tAxis\n68 bpm\t212 ms\t142 ms\t440 / 468 ms\t-35 degrees\n\nInterpretation\nSinus rhythm with first-degree AV block.\nLeft bundle branch block.\nNo change from 2025.\n\nConfirmed by: C. Arkwright, MD, 09/10/2026 13:30\nInterpretation only. The tracing is kept in the electronic archive."
+  },
+  {
+   "page": 10,
+   "document": 8,
+   "type": "pulmonary_note",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Northern Lung Associates\n1010 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-5500\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nPULMONARY CLINIC NOTE\nVisit date: 10/08/2026   Provider: Evangeline Tran-Whitlow, MD   Type: New patient\n\nReason for visit\nHigh lung pressure found in the hospital, with mild COPD.\n\nHistory\nBreathless for about a year, worse this summer, better since losing fluid. Dry cough at times. 25 pack-years, stopped in 1998. Worked with fabric for 40 years. Never had a lung clot. No snoring that she knows of, lives alone.\n\nExamination\nBP\tPulse\tSpO2\tWeight\n116/64\t66, irregular\t93% RA, 90% walking\t150 lb\n\nBreath sounds reduced, no crackles. Loud second heart sound. Mild ankle swelling.\n\nBreathing tests today\nTest\tResult\tPercent of predicted\nFEV1\t1.52 L\t74%\nFVC\t2.31 L\t86%\nFEV1/FVC\t0.66\t\nDiffusion (DLCO)\t\t48%\n\nAssessment and plan\n1. COPD, mild. Does not explain the lung pressure by itself. Continue tiotropium.\n\n2. Pulmonary hypertension. The catheterization numbers will decide the type. Awaiting that report. Scan for old clots ordered.\n\n3. Vaccines. RSV and pneumonia vaccines up to date.\n\nReturn in 3 months.\n\nElectronically signed by Evangeline Tran-Whitlow, MD, 10/08/2026 11:55"
+  },
+  {
+   "page": 11,
+   "document": 9,
+   "type": "lab_report",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Great Lakes Pathology and Laboratory\n8 Tamarack Street, Harrow Lake, MI 49999 · Phone (555) 018-6600\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nCollected: 10/19/2026 08:50   Ordered by: B. Ostrowski, MD   Status: FINAL\n\nDrug level\nTest\tResult\tFlag\tUnits\tReference range\nDigoxin\t2.4\tH\tng/mL\t0.5-2.0\n\nComplete blood count\nTest\tResult\tFlag\tUnits\tReference range\nWBC\t6.4\t\tK/uL\t4.0-11.0\nHemoglobin\t11.4\tL\tg/dL\t11.7-15.5\nHematocrit\t34.6\tL\t%\t35.0-45.0\nMCV\t81\t\tfL\t80-100\nPlatelets\t268\t\tK/uL\t150-400\n\nBasic metabolic panel\nTest\tResult\tFlag\tUnits\tReference range\nCreatinine\t1.3\tH\tmg/dL\t0.5-1.1\neGFR\t42\tL\tmL/min/1.73m2\t> 59\nSodium\t138\t\tmmol/L\t136-145\nPotassium\t3.7\t\tmmol/L\t3.5-5.1\n\nDigoxin drawn 14 hours after the dose. Above the usual range. Suggest repeat in 1 week. Reported 10/19/2026 18:35.\n\nResults relate only to the specimen tested. End of report."
+  },
+  {
+   "page": 12,
+   "document": 10,
+   "type": "echo_report",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "unreadable",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nTRANSTHORACIC ECHOCARDIOGRAM\nExam date: 09/09/2026   Ordered by: C. Arkwright, MD\n\nMeasurement\tResult\tUsual\nLV ejection fraction\t60%\t54 to 74%\nRV basal diameter\t4.9 cm\tunder 4.2 cm\nRV systolic pressure\t68 mmHg\tunder 35 mmHg\nLeft atrium, volume index\t52 mL/m2\tunder 35 mL/m2\n\nImpression\n1. Normal left ventricular function.\n2. Enlarged right ventricle with mildly reduced function.\n3. Severe tricuspid regurgitation.\n4. Severely raised pulmonary pressure."
+  },
+  {
+   "page": 13,
+   "document": 11,
+   "type": "ecg_report",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "bad",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\n12-LEAD ELECTROCARDIOGRAM\n\nRecorded: 09/08/2026 11:18\n\nVent. rate\tPR interval\tQRS duration\tQT / QTc\tAxis\n104 bpm\tn/a\t90 ms\t344 / 452 ms\t108 degrees\n\nInterpretation\nAtrial fibrillation.\nRight axis deviation.\nPossible right ventricular hypertrophy.\n\nConfirmed by: C. Arkwright, MD, 09/08/2026 14:00\nInterpretation only. The tracing is kept in the electronic archive."
+  },
+  {
+   "page": 14,
+   "document": 12,
+   "type": "home_nursing_note",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Lakeshore Home Nursing\n240 Pier Street, Harrow Lake, MI 49999 · Phone (555) 018-4040\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nHOME NURSING VISIT RECORD\nDate\tBP\tPulse\tSpO2\tWeight\tSwelling\n09/16\t120/68\t76\t93%\t151 lb\tto the shins\n09/19\t118/66\t72\t94%\t151 lb\tankles\n09/23\t122/70\t74\t93%\t150 lb\tankles\n09/26\t116/64\t70\t94%\t150 lb\tankles\n09/30\t118/66\t68\t93%\t150 lb\ttrace\n10/03\t114/62\t66\t93%\t150 lb\ttrace\n10/07\t116/64\t64\t94%\t150 lb\ttrace\n\nPill box check, 09/16/2026\nPill box filled by her niece from the bottles. Digoxin bottle reads 0.25 mg, 1 tablet daily. All other bottles match the hospital sheet. Called the office and left a message with the front desk.\n\nHome safety\nGrab bars in the bath. Rugs taped. Phone by the bed. Meals on Wheels started.\n\nPlan\nLast visit 10/07. Goals met. Call the agency for a gain of 3 lb in a day.\n\nSigned: Octavia Renshaw, RN"
+  },
+  {
+   "page": 15,
+   "document": 13,
+   "type": "preoperative_form",
+   "patient": "Carlos M. Rivera",
+   "damage": "borrowed",
+   "source": "ClinOCR-Bench v1.0 tables/template_14_sample_5_tables",
+   "text": "RIVERSIDE HOSPITAL\nSurgical Pre-Operative Assessment\nPatient Name: Carlos M. Rivera\nDate of Birth: 09/14/1990\nProposed Procedure:\nSeptoplasty and inferior turbinate reduction\nSurgeon / Department:\nDr. Marcus D. Osei, MD — ENT Surgery\nPre-Admission Testing / Labs\nTest\nResult\nTest\nResult\nTest\nResult\nWBC:\n6.4\nHgb:\n15.1\nHct:\n44.8\nNa:\n141\nK:\n4.2\nGlucose:\n88\nPT:\n12.0\nINR:\n1.0\nPTT:\n25\nCardiovascular & Pulmonary Risk Assessment\n[ ] Hx of Myocardial Infarction\n[ ] Congestive Heart Failure\n[ ] Arrhythmia / Pacemaker\n[ ] Hypertension\n[X] COPD / Asthma\n[ ] Obstructive Sleep Apnea\n[ ] Smoking History\n[ ] Exercise Tolerance >4 METs\n[ ] Other Cardiac History:\nAnesthesia & Airway\nPrevious Anesthesia Issues: [X] No [ ] Yes\nFamily Hx Malignant Hyperthermia: [X] No [ ] Yes\nMallampati Score: [ ] I  [X] II  [ ] III  [ ] IV\nLoose Teeth / Dentures / Caps: [X] No [ ] Yes\nNPO Status (Last Meal/Drink):\nNPO after midnight\nWeight (kg):\n78\nPre-Operative Clearance\nRecommendations / Medications to Hold:\nPre-op nebulised salbutamol 2.5 mg 30 min before induction. Avoid aspirin and NSAIDs post-op for 2 weeks. Continue fluticasone inhaler through perioperative period.\nFinal Clearance: [X] CLEARED FOR SURGERY   [ ] NOT CLEARED   [ ] PENDING LABS\nEvaluating Clinician Signature:  Catherine Park\n                                 Date:   01/29/2026"
+  },
+  {
+   "page": 16,
+   "document": 14,
+   "type": "imaging_report",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nCT REPORT\nExam date: 09/08/2026   Ordered by: C. Arkwright, MD   Exam: CT angiography of the chest\n\nFindings\nPulmonary arteries: No clot down to the segmental level. Main pulmonary artery enlarged at 3.6 cm. Heart: Right atrium and right ventricle enlarged. Small pericardial effusion. Contrast flows back into the liver veins. Lungs: Mild emphysema in the upper lobes. Small right pleural effusion. No nodule or mass. Lymph nodes: None enlarged.\nUpper abdomen: Congested liver. Gallstones.\nBones: Old compression of T11.\n\nImpression\n1. No pulmonary embolism.\n2. Enlarged pulmonary artery and right heart, in keeping with pulmonary hypertension.\n3. Mild emphysema. Small right pleural effusion.\n\nRead by: Ambrose Kaminski, MD, 09/08/2026 15:44"
+  },
+  {
+   "page": 17,
+   "document": 15,
+   "type": "nursing_flowsheet",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nNURSING FLOWSHEET\n\nDate: 09/12/2026   Unit: 3 South\n\nTime\tTemp F\tPulse\tRhythm\tResp\tBP\tSpO2 %\tPain 0-10\n00:00\t98.8\t78\tAtrial fib\t17\t114/66\t92\t1\n04:00\t98.8\t71\tAtrial fib\t14\t116/70\t94\t3\n08:00\t98.2\t76\tAtrial fib\t19\t113/63\t94\t1\n12:00\t98.5\t74\tAtrial fib\t15\t118/69\t93\t2\n16:00\t98.4\t79\tAtrial fib\t16\t116/68\t93\t3\n20:00\t98.9\t74\tAtrial fib\t18\t111/63\t93\t2\n\nShift checks\nCheck\tDay\tEvening\tNight\nCall light in reach\tyes\tyes\tyes\nSide rails up x2\tyes\tyes\tyes\nTurned or walked\tyes\tyes\tasleep\nSkin intact at pressure points\tyes\tyes\tyes\nLine sites clean and dry\tyes\tyes\tyes\nPatient identity band checked\tyes\tyes\tyes\n\nNursing comment\nUp to the chair for all meals. Legs raised. Walked 150 feet with the walker and therapy. Niece visited and took home the low-salt diet sheet.\n\nEntries are charted by exception. Initials on file in the unit signature log."
+  },
+  {
+   "page": 18,
+   "document": 16,
+   "type": "medication_administration",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nMEDICATION ADMINISTRATION\n\nDate: 09/12/2026   Allergies: Penicillin (rash)\n\nMedication\tDose and route\tGiven\nDigoxin\t0.125 mg by mouth\t09:02 G\nTorsemide\t20 mg by mouth\t09:02 G\nMetoprolol succinate\t50 mg by mouth\t09:02 G\nRivaroxaban\t15 mg by mouth\t17:40 G\nTiotropium\t2 puffs inhaled\t09:10 G\nPotassium chloride\t20 mEq by mouth\t09:02 G\nAcetaminophen\t650 mg by mouth\t22:15 G\n\nDiltiazem discontinued 09/09/2026 by Dr. Arkwright.\n\nCodes\nG given   H held by order   R refused   N not available   S self-administered\n\nTwo identifiers were checked before each dose. Barcode scanning compliance is reported monthly by unit."
+  },
+  {
+   "page": 19,
+   "document": 17,
+   "type": "lab_report",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nCollected: 09/13/2026 05:30   Ordered by: C. Arkwright, MD   Status: FINAL\n\nComplete blood count\nTest\tResult\tFlag\tUnits\tReference range\nWBC\t6.4\t\tK/uL\t4.0-11.0\nHemoglobin\t12.6\t\tg/dL\t11.7-15.5\nHematocrit\t38.2\t\t%\t35.0-45.0\nMCV\t86\t\tfL\t80-100\nPlatelets\t244\t\tK/uL\t150-400\n\nBasic metabolic panel\nTest\tResult\tFlag\tUnits\tReference range\nGlucose\t101\tH\tmg/dL\t70-99\nUrea nitrogen\t28\tH\tmg/dL\t8-23\nCreatinine\t1.3\tH\tmg/dL\t0.5-1.1\neGFR\t42\tL\tmL/min/1.73m2\t> 59\nSodium\t138\t\tmmol/L\t136-145\nPotassium\t4.0\t\tmmol/L\t3.5-5.1\nMagnesium\t2.0\t\tmg/dL\t1.6-2.6\n\nCardiac\nTest\tResult\tFlag\tUnits\tReference range\nNT-proBNP\t2110\tH\tpg/mL\t< 300\n\n\n\nResults relate only to the specimen tested. End of report."
+  },
+  {
+   "page": 20,
+   "document": 18,
+   "type": "therapy_note",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nPHYSICAL THERAPY EVALUATION\nDate: 09/12/2026   Therapist: Casimir Oyelaran, PT\n\nBefore this illness\nWalked with a cane indoors. One fall in 2025 without injury. Lives alone on the ground floor, no steps.\n\nToday\nTask\tLevel\nBed to sitting\tAlone\nSitting to standing\tAlone, uses arms\nWalking\t150 feet with a wheeled walker, standby help\nOxygen while walking\t91% lowest\nTimed Up and Go\t17 seconds\n\nAssessment\nWeaker than usual but safe with a walker. Some risk of falls.\n\nPlan\nHome with a wheeled walker. Home exercise sheet given. Home nursing to check on safety. No further hospital therapy needed.\n\nElectronically signed by Casimir Oyelaran, PT, 09/12/2026 15:05"
+  },
+  {
+   "page": 21,
+   "document": 19,
+   "type": "consent_form",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nCONSENT TO PROCEDURE\n\nProcedure: Right heart catheterization\nPerformed by: Leopold Nakamura-Finch, MD and assistants chosen by the doctor\n\nI have talked with my doctor about this procedure. The reason for it, how it is done, its likely benefits, the other choices and what may happen without it have been explained in words I understand.\n\nRisks discussed\nBleeding, infection, reaction to medicines or contrast, injury to nearby structures, blood clots, irregular heartbeat, kidney injury, stroke, heart attack, the need for further procedures, and death.\n\nI also agree to\n[X] Sedation or anesthesia as judged necessary\n[X] Blood or blood products if needed\n[X] Examination and disposal of any tissue removed\n[ ] Presence of observers for teaching\n\nI know that medicine is not an exact science and that no one has promised me a particular result. My questions have been answered. I may change my mind at any time before the procedure begins.\n\nPatient signature:\nWilhelmina Drosdov\nDate: 09/11/2026   Interpreter used: No   Witness: RN on duty"
+  },
+  {
+   "page": 22,
+   "document": 20,
+   "type": "office_note",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "bad",
+   "text": "Harrow Lake Internists\n66 Boathouse Road, Harrow Lake, MI 49999 · Phone (555) 018-2100\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nOFFICE VISIT\nVisit date: 09/21/2026   Provider: Barnaby Ostrowski, MD   Type: Hospital follow-up\n\nSubjective\nHome a week. Much lighter on her feet. Shoes fit again. Home nurse comes twice a week. No dizziness. Taking what is in the pill box.\n\nObjective\nBP\tPulse\tResp\tSpO2\tWeight\n118/68\t72, irregular\t16\t93% RA\t150 lb\n\nNeck veins still up. Lungs clear. Swelling to the ankles only. Murmur at the lower left sternal edge.\n\nAssessment and plan\n1. Right heart failure. Good response. Continue torsemide. Daily weights.\n\n2. Atrial fibrillation. Rate good. Digoxin level next month.\n\n3. Kidney disease stage 3. Recheck next month.\n\n4. Vaccines. Flu vaccine given.\n\nReturn in 10 weeks.\n\nElectronically signed by Barnaby Ostrowski, MD, 09/21/2026 10:37 AM"
+  },
+  {
+   "page": 23,
+   "document": 21,
+   "type": "discharge_summary",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "bad",
+   "text": "Harrow Lake Memorial Hospital\n1000 Birchmont Drive, Harrow Lake, MI 49999 · Phone (555) 018-7000\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nDISCHARGE SUMMARY   (page 1 of 2)\nAdmitted: 09/08/2026   Discharged: 09/13/2026   Attending: Clementine Arkwright, MD\n\nPrincipal diagnosis\nRight-sided heart failure with fluid overload\n\nOther diagnoses\nPermanent atrial fibrillation. Pulmonary hypertension, cause being worked up. COPD, mild. Hypertension. Chronic kidney disease stage 3.\n\nPresentation\n77-year-old retired seamstress with two months of leg swelling to the thighs, a 20 lb gain, and breathlessness crossing a room.\n\nHospital course\nTreated with intravenous furosemide and lost 20 lb, from 171 to 151. Echocardiogram showed normal left-sided function with an enlarged right ventricle and high pulmonary pressure. CT angiography showed no lung clots. Diltiazem was stopped because it can worsen swelling, and digoxin was started for rate control, with resting rates in the 70s at discharge.\n\nA right heart catheterization was done on 09/11/2026 to measure the lung pressures. See the separate report.\n\nKidney function was stable with creatinine 1.3. Seen by physical therapy and cleared to go home with nursing visits.",
+   "duplicate_of": 7
+  },
+  {
+   "page": 24,
+   "document": 22,
+   "type": "face_sheet",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "clean",
+   "text": "Harrow Lake Internists\n66 Boathouse Road, Harrow Lake, MI 49999 · Phone (555) 018-2100\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nPATIENT REGISTRATION\n\nField\tEntry\nLegal name\tWilhelmina Drosdov\nAddress\tApartment 1C, 77 Pier Street, Harrow Lake, MI 49999\nTelephone\t(555) 018-2144\nPreferred language\tEnglish\nInterpreter needed\tNo\nInsurance\tMedicare and Medicaid\nEmergency contact\tGalina Drosdov, niece, (555) 018-2145\nPrimary care\tBarnaby Ostrowski, MD\nAdvance directive\tInformation offered\nCommunication\tVoicemail allowed, portal active\n\nRegistration checklist\n[X] Photo identification seen   [X] Insurance card copied   [X] Privacy notice offered   [X] Address confirmed\n\nRegistration data only. Not a clinical document. Verify insurance eligibility on the date of service."
+  },
+  {
+   "page": 25,
+   "document": 23,
+   "type": "release_form",
+   "patient": "Wilhelmina Drosdov",
+   "damage": "typical",
+   "text": "Harrow Lake Internists\n66 Boathouse Road, Harrow Lake, MI 49999 · Phone (555) 018-2100\nPatient: Wilhelmina Drosdov   DOB: 01/25/1949   Sex: F   MRN: HL-09917\nAUTHORIZATION TO RELEASE RECORDS\n\nI authorize Harrow Lake Internists to send my health records to the recipient named below.\n\nRecipient: Harbor Point Cardiology\nPurpose: Continuing care\nRecords: Office notes, hospital records, test results, medication and allergy lists\nExpires: One year from the date signed\n\nI understand that\n1. I may cancel this authorization in writing at any time, except where it has already been acted on.\n2. My treatment, payment and eligibility for benefits do not depend on signing this form.\n3. Once sent, the records may no longer be protected by federal privacy rules in every case.\n4. I may ask for a copy of this form and may look at the records that are sent.\n5. There may be a charge for copies made for purposes other than my care.\n\nSensitive records, included unless crossed out: mental health, substance use treatment, HIV testing, genetic testing\n\nSigned:\nWilhelmina Drosdov\nDate: 12/03/2026   Relationship: Self   Witness: front desk"
+  }
+ ]
+}
