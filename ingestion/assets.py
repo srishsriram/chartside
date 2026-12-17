@@ -25,7 +25,13 @@ from ingestion.chunking import (
 )
 from ingestion.db import connect
 from ingestion.deid import deidentify
-from ingestion.fhir import TABLE_COLUMNS, flatten_bundle, patient_name_tokens, resources_by_type
+from ingestion.fhir import (
+    TABLE_COLUMNS,
+    display_name,
+    flatten_bundle,
+    patient_name_tokens,
+    resources_by_type,
+)
 from retrieval.embed import EMBEDDING_MODEL, embed_passages
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -73,6 +79,25 @@ def fhir_tables() -> dg.MaterializeResult:
                         copy.write_row(row)
                 counts[table] += len(rows)
     return dg.MaterializeResult(metadata=counts)  # type: ignore[arg-type]
+
+
+@dg.asset(deps=[fhir_tables])
+def patient_names() -> dg.MaterializeResult:
+    """Synthea's invented names, for the UI only.
+
+    Its own asset, so names can be refreshed without reloading charts or re-embedding notes.
+    """
+    with connect() as conn, conn.cursor() as cur:
+        patients = [resources_by_type(read_bundle(p))["Patient"][0] for p in bundle_paths()]
+        cur.executemany(
+            "UPDATE patients SET name = %s WHERE id = %s",
+            [(display_name(patient), patient["id"]) for patient in patients],
+        )
+        cur.execute("SELECT count(*) FROM patients WHERE name IS NULL")
+        missing = cur.fetchone()[0]  # type: ignore[index]
+    if missing:
+        raise dg.Failure(f"{missing} patients have no name")
+    return dg.MaterializeResult(metadata={"named": len(patients)})
 
 
 @dg.asset(deps=[fhir_tables])

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { getJson, type Draft } from "@/lib/api";
+import { label } from "@/lib/patients";
 
 const FILTERS = ["pending", "approved", "rejected"] as const;
 
@@ -57,9 +58,7 @@ export default function ApprovalQueue() {
                   {d.edited && <span className="badge warn">edited</span>}
                 </td>
                 <td>
-                  <Link href={`/patients/${d.patient_id}`}>
-                    <code>{d.patient_id.slice(0, 13)}…</code>
-                  </Link>
+                  <Link href={`/patients/${d.patient_id}`}>{label(d.patient_name, d.patient_id)}</Link>
                 </td>
                 <td>{new Date(d.created_at).toLocaleString()}</td>
                 <td>{d.decided_by ?? "—"}</td>

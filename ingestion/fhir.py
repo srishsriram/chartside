@@ -7,6 +7,7 @@ writes them to Postgres.
 from __future__ import annotations
 
 import base64
+import re
 from collections import defaultdict
 from typing import Any
 
@@ -161,6 +162,14 @@ def flatten_bundle(bundle: Resource) -> dict[str, list[Row]]:
         ],
         "document_references": [document_reference_row(r) for r in by_type["DocumentReference"]],
     }
+
+
+def display_name(patient: Resource) -> str | None:
+    """'Adán600 Lira652' -> 'Adán Lira': first given and family name, without Synthea's digits."""
+    names: list[Resource] = patient.get("name", [])
+    name = next((n for n in names if n.get("use") == "official"), names[0] if names else {})
+    parts = [*name.get("given", [])[:1], name.get("family", "")]
+    return re.sub(r"\d+", "", " ".join(parts)).strip() or None
 
 
 def patient_name_tokens(bundle: Resource) -> list[str]:

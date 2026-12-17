@@ -2,7 +2,7 @@
 
 import base64
 
-from ingestion.fhir import flatten_bundle, patient_name_tokens, ref_id
+from ingestion.fhir import display_name, flatten_bundle, patient_name_tokens, ref_id
 
 NOTE = (
     "2024-05-02\n\n# Assessment and Plan\nPatient is presenting with acute bronchitis (disorder).\n"
@@ -135,3 +135,14 @@ def test_medication_reference_is_resolved() -> None:
 
 def test_patient_name_tokens() -> None:
     assert patient_name_tokens(BUNDLE) == ["Fakename45", "Testa123"]
+
+
+def test_display_name_drops_digits_middle_and_maiden_names() -> None:
+    patient = {
+        "name": [
+            {"use": "maiden", "given": ["Testa123"], "family": "Oldname9"},
+            {"use": "official", "given": ["Testa123", "Middle4"], "family": "Fakename45"},
+        ]
+    }
+    assert display_name(patient) == "Testa Fakename"
+    assert display_name({}) is None

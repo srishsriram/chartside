@@ -1,4 +1,4 @@
--- Every MCP tool call is recorded here (written from M3 on).
+-- Every MCP tool call is recorded here.
 CREATE TABLE audit_log (
     id          bigserial PRIMARY KEY,
     ts          timestamptz NOT NULL DEFAULT now(),

@@ -11,7 +11,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from agent.api import Services, create_app
 from agent.graph import build_graph
-from tests.fakes import FakeChart, FakeDrafts, FakeLlm, FakeTools, load, reply_from
+from tests.fakes import FakeChart, FakeDrafts, FakeLlm, FakeModels, FakeTools, load, reply_from
 
 OBS = "3c65036d-d175-f867-c8f4-1e611fd9259a"
 
@@ -29,7 +29,7 @@ def client_for(fixture_name: str) -> tuple[TestClient, FakeDrafts, dict[str, Any
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         chart = FakeChart(fixture["patient_id"], {OBS: {"kind": "observation", "id": OBS}})
-        app.state.services = Services(graph, drafts, chart)
+        app.state.services = Services(graph, drafts, chart, FakeModels())
         yield
 
     return TestClient(create_app(lifespan)), drafts, fixture
@@ -115,6 +115,7 @@ def test_read_only_chart_views() -> None:
     with client:
         assert client.get("/healthz").json() == {"status": "ok"}
         assert [p["id"] for p in client.get("/patients").json()] == [patient]
+        assert client.get("/models").json()["running"] == "quality"
         assert client.get(f"/patients/{patient}/overview").status_code == 200
         assert client.get("/patients/nobody/overview").status_code == 404
         assert client.get(f"/patients/{patient}/sources/{OBS}").json()["kind"] == "observation"

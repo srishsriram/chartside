@@ -4,8 +4,8 @@
 
 Claims are written from chart rows by template, so their truth is known. Every second
 one is then broken in one place: a value, a date, a drug or a status. Two cases copy
-real errors that earlier checks missed: the M4 summary that dated nine medications with
-one heading, and the M3 answer that gave a 38-year-old the 65+ flu vaccine advice.
+real errors that earlier checks missed: the summary that dated nine medications with
+one heading, and the answer that gave a 38-year-old the 65+ flu vaccine advice.
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def chart_claims(conn: Any, patient: str, rng: random.Random) -> list[Claim] | N
 
 
 def wrong_dates_case(conn: Any) -> list[Claim]:
-    """M4: one date in the heading, right for some of the drugs below it."""
+    """One date in the heading, right for some of the drugs below it."""
     rows = run_fhir_query(conn, WRONG_DATES_PATIENT, "active_medications")
     newest = max(r["prescribed_on"] for r in rows)
     current = [r for r in rows if r["prescribed_on"] == newest]
@@ -97,7 +97,7 @@ def wrong_dates_case(conn: Any) -> list[Claim]:
 
 
 def flu_case(conn: Any) -> tuple[str, list[Claim]]:
-    """M3: the 65+ preference given to a 38-year-old."""
+    """The 65+ preference given to a 38-year-old."""
     patient = conn.execute(
         "SELECT id FROM patients WHERE date_part('year', age(birth_date)) = 38 ORDER BY id LIMIT 1"
     ).fetchone()["id"]

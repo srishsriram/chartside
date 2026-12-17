@@ -5,7 +5,7 @@ guideline corpus. Two rankings are available:
 - vector: exact cosine distance over the scope's chunks (no ANN index needed)
 - full text: ts_rank_cd over the generated tsvector
 
-Note search uses the vector ranking alone. The M5 experiments
+Note search uses the vector ranking alone. The retrieval experiments
 (evals/results/m5_retrieval_experiments.json) found it better than the hybrid on
 questions in lay wording and in clinical wording. Guideline search, which those
 experiments did not cover, fuses both rankings with reciprocal rank fusion.

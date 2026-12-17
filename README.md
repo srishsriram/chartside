@@ -2,7 +2,7 @@
 
 A chart assistant for physicians that runs on one workstation. It summarizes a patient's history, answers questions with citations back to the record or a public guideline, and drafts notes that a physician must approve before they are saved. The model, the database and the traces all stay on the machine.
 
-**All data is synthetic** (Synthea). Nothing here comes from real patients, and this is not a medical device.
+**All data is synthetic** (Synthea), patient names included. Nothing here comes from real patients, and this is not a medical device.
 
 ## The problem
 
@@ -35,6 +35,7 @@ flowchart LR
 
 - **The model never writes SQL or does arithmetic.** It picks from five tools: fixed chart queries, note search, guideline search, four tested clinical calculators, and `draft_note`.
 - **Patient scoping is in SQL.** The agent adds `patient_id` to every tool call and removes it from what the model sees, so a prompt can't reach another chart.
+- **Patient names are for the screen only.** No tool returns them, so the model sees one only if it is typed into a question.
 - **Answers get three tool calls.** Then a deterministic check confirms that every cited id came from a tool in that turn. Answers that fail are flagged.
 - **Drafts wait for a person.** `draft_note` can only create a pending draft. The physician edits, approves or rejects it, and every tool call and decision goes to an audit log.
 - **A 26B model on a 12 GB card.** It is a mixture of experts with about 4B parameters active per token. Attention and the cache sit on the GPU, and 18 layers of experts sit in system RAM.
@@ -158,7 +159,7 @@ copy .env.example .env                      # then fill in the paths and passwor
 docker compose up -d                        # Postgres with pgvector
 uv run --env-file .env python -m db.migrate
 uv run --env-file .env dagster asset materialize -m ingestion.definitions `
-  --select synthea_bundles,fhir_tables,deidentified_notes,chunks,embeddings,guideline_chunks
+  --select synthea_bundles,fhir_tables,patient_names,deidentified_notes,chunks,embeddings,guideline_chunks
 
 .\models\serve.ps1 -Profile quality         # leave this running
 docker compose --profile app up -d --build  # API and UI, http://localhost:3000
@@ -186,7 +187,7 @@ CI runs the linters, strict type checks, tests and the smoke replay, scans both 
 
 ## Demo script (2–3 minutes)
 
-1. **Open a chart (20 s).** On the patient list, filter by problem count and open a patient with many problems. Point out the timeline.
+1. **Open a chart (20 s).** On the patient list, search for a name and open a patient with many problems. Point out the timeline, and the top bar naming the local model.
 2. **Summarize (40 s).** Click **Summarize**. While it streams, show the tool calls appearing. Click a citation chip and show the source beside the claim.
 3. **Ask (30 s).** "How has kidney function changed over time?" Open one of the cited lab results.
 4. **Ask something the chart can't answer (15 s).** "What is the patient's blood type?" It says the chart doesn't have it.

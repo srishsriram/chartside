@@ -24,7 +24,7 @@ A, B = "81e7dab0-274e-c20e-953f-f2045cff9aaa", "81e7dab0-274e-c20e-3d8f-5d818230
 
 
 def test_a_claim_keeps_the_headings_above_it() -> None:
-    # The shape of the M4 summary whose heading gave every drug the same date.
+    # The shape of a real summary whose heading gave every drug the same date.
     answer = (
         f"The patient is 72 [{A}]. No visits are listed.\n\n"
         "**Active Medications (Prescribed 2026-12-12):**\n"

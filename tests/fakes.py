@@ -74,6 +74,13 @@ class FakeDrafts:
         return [r for r in self.rows.values() if status is None or r["status"] == status]
 
 
+class FakeModels:
+    """The model page's data, with the 26B loaded."""
+
+    async def overview(self) -> dict[str, Any]:
+        return {"models": [], "running": "quality", "running_name": "MedGemma 2 26B"}
+
+
 class FakeChart:
     """The API's read-only chart views, from fixed data."""
 
